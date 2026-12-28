@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calls.css') }}">
+</head>
+
+<body class="{{ theme }}">
+
+{% include "sidebar.html" %}
+
+
+<main class="frameup-instagram-notifications">
+
+    <div class="notifications-title-row">
+        <h1>Notifications</h1>
+        <button class="notifications-close" type="button" onclick="history.back()" aria-label="Close">
+            ×
+        </button>
+    </div>
+
+    <div class="notification-filters">
+        <button class="notification-filter active" data-filter="all" type="button">
+            All
+        </button>
+
+        <button class="notification-filter" data-filter="people" type="button">
+            People you follow
+        </button>
+
+        <button class="notification-filter" data-filter="comment" type="button">
+            Comments
+        </button>
+
+        <button class="notification-filter" data-filter="follow" type="button">
+            Follows
+        </button>
+        <button class="notification-filter" data-filter="tags_mentions" type="button">
+        Tags & Mentions
+        </button>
+
+       <button class="notification-filter" data-filter="verified" type="button">
+           Verified
+       </button>
+    </div>
+
+
+    {% if notifications %}
+
+        <section class="notifications-list" id="notification-list">
+
+            {% for notification in notifications %}
+
+                <article
+    class="instagram-notification"
+    data-type="{{ notification["type"] }}"
+    data-following="{{ 1 if notification["is_following"] else 0 }}"
+    data-notification-id="{{ notification["id"] }}"
+    data-unread="{{ 1 if not notification["is_read"] else 0 }}"
+>
+
+                    <!-- PROFILE PICTURE -->
+                    <div class="instagram-notification-avatar">
+
+                        {% if notification["sender_profile_picture"] %}
+
+                            <img
+                                src="{{ url_for(
+                                    'static',
+                                    filename='uploads/profile/' ~ notification['sender_profile_picture']
+                                ) }}"
+                                alt="{{ notification['sender_username'] or 'FrameUp user' }}"
+                            >
+
+                        {% else %}
+
+                            <div class="instagram-notification-default-avatar">
+                                {{ (notification["sender_username"] or "F")[0]|upper }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- MESSAGE -->
+                    <div class="instagram-notification-content">
+
+                        <div class="instagram-notification-text">
+
+                            <a
+                                href="{% if notification['sender_username'] %}/profile/{{ notification['sender_username'] }}{% else %}#{% endif %}"
+                                class="instagram-notification-username"
+                            >
+                                {{ notification["sender_username"] or "FrameUp" }}
+                            </a>
+
+                            {% if notification["type"] == "like" %}
+
+                                liked your post
+
+                            {% elif notification["type"] == "comment" %}
+
+                                commented on your post
+
+                            {% elif notification["type"] == "follow" %}
+
+                                started following you
+
+                            {% elif notification["type"] == "verify" %}
+
+                                your account has been verified
+
+                            {% elif notification["type"] == "suspension" %}
+
+                                your account received an account notice
+
+                            {% else %}
+
+                                {{ notification["message"] }}
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- REAL TIME -->
+                        <div
+                            class="instagram-notification-time"
+                            data-created-at="{{ notification['created_at'] }}"
+                        >
+                            {{ notification_time_ago(notification["created_at"]) }}
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACTION -->{% if notification["type"] == "follow_request" %}
+
+    <div class="follow-request-actions">
+
+        <form
+            method="POST"
+            action="/follow-request/{{ notification['sender_id'] }}/confirm"
+        >
+            <button
+                type="submit"
+                class="follow-request-confirm"
+            >
+                Confirm
+            </button>
+        </form>
+
+        <form
+            method="POST"
+            action="/follow-request/{{ notification['sender_id'] }}/delete"
+        >
+            <button
+                type="submit"
+                class="follow-request-delete"
+            >
+                Delete
+            </button>
+        </form>
+
+    </div>
+
+{% elif notification["type"] == "follow" %}
+
+    <a
+        href="/profile/{{ notification['sender_username'] }}"
+        class="instagram-notification-action"
+    >
+        {% if notification["is_following"] %}
+            Following
+        {% else %}
+            Follow Back
+        {% endif %}
+    </a>
+
+                    {% elif notification["type"] == "like" or notification["type"] == "comment" %}
+
+                        {% if notification["post_id"] %}
+
+                            <a
+                                href="/#post-{{ notification['post_id'] }}"
+                                class="instagram-notification-post"
+                                aria-label="View post"
+                            >
+                                View
+                            </a>
+
+                        {% endif %}
+
+                    {% elif notification["type"] == "reel_comment"
+                        or notification["type"] == "reel_reply" %}
+
+                        {% if notification["reel_id"] %}
+
+                            <a
+                                href="/reels#reel-{{ notification['reel_id'] }}"
+                                class="instagram-notification-post instagram-notification-reel"
+                                aria-label="View Reel"
+                            >
+                                View Reel
+                            </a>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+
+    {% else %}
+
+        <section class="instagram-notifications-empty">
+
+            <div class="instagram-empty-bell">
+                ♡
+            </div>
+
+            <h2>You're all caught up</h2>
+
+            <p>
+                When people interact with your posts or follow you,
+                you'll see their activity here.
+            </p>
+
+            <a href="/" class="instagram-empty-button">
+                Back to Home
+            </a>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+
+<script>
+(function () {
+
+    function formatNotificationTime(timestamp) {
+
+        if (!timestamp) {
+            return "";
+        }
+
+        // SQLite CURRENT_TIMESTAMP stores UTC.
+        const created = new Date(
+            timestamp.replace(" ", "T") + "Z"
+        );
+
+        if (isNaN(created.getTime())) {
+            return timestamp;
+        }
+
+        const now = new Date();
+
+        let seconds = Math.floor(
+            (now - created) / 1000
+        );
+
+        if (seconds < 0) {
+            seconds = 0;
+        }
+
+
+        if (seconds < 60) {
+            return "just now";
+        }
+
+
+        const minutes = Math.floor(seconds / 60);
+
+        if (minutes < 60) {
+            return minutes + "m";
+        }
+
+
+        const hours = Math.floor(minutes / 60);
+
+        if (hours < 24) {
+            return hours + "h";
+        }
+
+
+        const days = Math.floor(hours / 24);
+
+        if (days === 1) {
+            return "Yesterday";
+        }
+
+
+        if (days < 7) {
+            return days + "d";
+        }
+
+
+        const weeks = Math.floor(days / 7);
+
+        if (weeks < 5) {
+            return weeks + "w";
+        }
+
+
+        const months = Math.floor(days / 30);
+
+        if (months < 12) {
+            return months + "mo";
+        }
+
+
+        const years = Math.floor(days / 365);
+
+        return years + "y";
+    }
+
+
+    function updateNotificationTimes() {
+
+        document
+            .querySelectorAll(
+                ".instagram-notification-time[data-created-at]"
+            )
+            .forEach(function (element) {
+
+                const timestamp =
+                    element.dataset.createdAt;
+
+                element.textContent =
+                    formatNotificationTime(timestamp);
+
+            });
+    }
+
+
+    updateNotificationTimes();
+
+    // Keep notification times live.
+    setInterval(
+        updateNotificationTimes,
+        10000
+    );
+
+})();
+</script>
+
+
+<script>
+(function () {
+    const filters = document.querySelectorAll(".notification-filter");
+    const notifications = document.querySelectorAll(".instagram-notification");
+
+    filters.forEach(function (button) {
+        button.addEventListener("click", function () {
+
+            const selectedFilter = button.dataset.filter;
+
+            filters.forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            notifications.forEach(function (notification) {
+
+                const type = notification.dataset.type;
+
+                let show = false;
+
+                if (selectedFilter === "all") {
+                    show = true;
+                }
+
+                else if (selectedFilter === "people") {
+                    show = notification.dataset.following === "1";
+                }
+
+                else if (selectedFilter === "comment") {
+                    show = type === "comment";
+                }
+
+                else if (selectedFilter === "follow") {
+                    show =
+                        type === "follow" ||
+                        type === "follow_request" ||
+                        type === "follow_accepted";
+                }
+
+                 else if (selectedFilter === "tags_mentions") {
+                 show =
+                 type === "tag" ||
+                 type === "mention";
+                 }
+
+                 else if (selectedFilter === "verified") {
+                 show = type === "verify";
+                 }
+
+                notification.style.display = show ? "flex" : "none";
+            });
+        });
+    });
+})();
+</script>
+<script>
+(function () {
+    const notifications = document.querySelectorAll(".instagram-notification");
+
+    notifications.forEach(function (notification) {
+        notification.addEventListener("click", function () {
+
+            if (notification.dataset.unread !== "1") {
+                return;
+            }
+
+            const notificationId = notification.dataset.notificationId;
+
+            if (!notificationId) {
+                return;
+            }
+
+            fetch("/notifications/" + notificationId + "/read", {
+                method: "POST",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("Failed to mark notification as read");
+                }
+
+                notification.dataset.unread = "0";
+                notification.classList.remove("notification-unread");
+            })
+            .catch(function (error) {
+                console.error("Notification read error:", error);
+            });
+        });
+    });
+})();
+</script>
+{% include "global_call.html" %}
+    <script src="{{ url_for('static', filename='js/calls.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user["username"] }} • FrameUp</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+</head>
+
+<body class="{{ theme }}">
+
+
+
+
+    <main class="frameup-profile-page">
+
+        <header class="frameup-profile-header">
+
+    <div class="frameup-profile-avatar">
+        {% if user["profile_picture"] %}
+            <img
+                src="{{ url_for(
+                    'static',
+                    filename='uploads/profile/' + user['profile_picture']
+                ) }}"
+                alt="{{ user['username'] }}"
+            >
+        {% else %}
+            <div class="frameup-profile-avatar-empty"></div>
+        {% endif %}
+    </div>
+
+    <div class="frameup-profile-info">
+
+        <div class="frameup-profile-top">
+
+            <h1>
+                {{ user["username"] }}
+                {% if user["is_blue_verified"] %}
+                    <span class="verified-badge"
+                          aria-label="Verified"
+                          title="Verified">✓</span>
+                {% endif %}
+            </h1>
+
+            {% if user["id"] == session["user_id"] %}
+
+                <a class="profile-action-button" href="/edit-profile">
+                    Edit profile
+                </a>
+
+                <a class="profile-settings-button" href="/settings" aria-label="Settings" title="Settings">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19.43 12.98c.04-.32.07-.65.07-.98s-.02-.66-.07-.98l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.1 7.1 0 0 0-1.69-.98L14.5 2.42A.49.49 0 0 0 14.01 2h-4a.49.49 0 0 0-.49.42L9.14 5.07c-.61.25-1.18.58-1.69.98l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.65c-.04.32-.08.65-.08.98s.03.66.08.98l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46c.12.21.37.3.61.22l2.49-1c.51.4 1.08.73 1.69.98l.38 2.65c.04.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.18-.58 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.11-1.65ZM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5Z"/>
+                    </svg>
+                </a>
+
+            {% else %}
+
+                <form action="/follow/{{ user['id'] }}" method="POST">
+                    <button class="profile-action-button profile-follow-button" type="submit">
+                        {% if is_following %}
+                            Following
+                        {% else %}
+                            Follow
+                        {% endif %}
+                    </button>
+                </form>
+
+                <a class="profile-action-button" href="/chat/{{ user['id'] }}">
+                    Message
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <div class="frameup-profile-stats">
+
+            <span>
+                <strong>{{ post_count }}</strong>
+                <span>posts</span>
+            </span>
+
+            <span>
+                <strong>{{ followers }}</strong>
+                <span>followers</span>
+            </span>
+
+            <span>
+                <strong>{{ following }}</strong>
+                <span>following</span>
+            </span>
+
+        </div>
+
+        <div class="frameup-profile-bio">
+
+            {% if user["name"] %}
+                <strong>{{ user["name"] }}</strong>
+            {% endif %}
+
+            {% if user["bio"] %}
+                <p>{{ user["bio"] }}</p>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</header>
+
+   
+
+        <section class="frameup-profile-highlights">
+
+    <!-- Create new highlight -->
+    <a href="/highlights" class="frameup-highlight">
+        <div class="frameup-highlight-cover frameup-highlight-new">
+            <span>+</span>
+        </div>
+        <span class="frameup-highlight-title">New</span>
+    </a>
+
+    <!-- Saved highlights -->
+    {% for highlight in highlights %}
+        <a
+            href="/highlight/{{ highlight['id'] }}"
+            class="frameup-highlight"
+        >
+            <div class="frameup-highlight-cover">
+
+                {% if highlight["cover_filename"] %}
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/highlights/' + highlight['cover_filename']
+                        ) }}"
+                        alt="{{ highlight['title'] }}"
+                    >
+                {% elif highlight["first_story_filename"] %}
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/stories/' + highlight['first_story_filename']
+                        ) }}"
+                        alt="{{ highlight['title'] }}"
+                    >
+                {% else %}
+                    <span>⭐</span>
+                {% endif %}
+
+            </div>
+
+            <span class="frameup-highlight-title">
+                {{ highlight["title"] }}
+            </span>
+        </a>
+    {% endfor %}
+
+</section>
+
+<nav class="frameup-profile-tabs">
+
+    <a href="/profile/{{ user['username'] }}?tab=posts"
+       class="{% if tab == 'posts' %}active{% endif %}">
+        POSTS
+    </a>
+
+    <a href="/profile/{{ user['username'] }}?tab=reels"
+       class="{% if tab == 'reels' %}active{% endif %}">
+        REELS
+    </a>
+
+    <a href="/profile/{{ user['username'] }}?tab=tagged"
+       class="{% if tab == 'tagged' %}active{% endif %}">
+        TAGGED
+    </a>
+
+</nav>
+
+
+{% if tab == "posts" %}
+
+<section class="frameup-profile-grid">
+
+    {% for post in posts %}
+
+        <a href="/post/{{ post['id'] }}" class="frameup-profile-post">
+
+            {% if post["image_filename"] %}
+
+                {% if post["media_type"] == "video" %}
+
+                    {% if post["cover_filename"] %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/post_covers/' + post['cover_filename']) }}"
+                            alt="Post video">
+                    {% else %}
+                        <div class="frameup-profile-reel-placeholder">
+                            <span>▶</span>
+                        </div>
+                    {% endif %}
+
+                {% else %}
+
+                    <img
+                        src="{{ url_for('static', filename='uploads/' + post['image_filename']) }}"
+                        alt="Post">
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="frameup-profile-text-post">
+                    {{ post["content"] }}
+                </div>
+
+            {% endif %}
+
+        </a>
+
+    {% endfor %}
+
+</section>
+
+
+{% elif tab == "reels" %}
+
+<section class="frameup-profile-grid">
+
+    {% for reel in user_reels %}
+
+        <a href="/reels#reel-{{ reel['id'] }}" class="frameup-profile-post">
+
+            {% if reel["cover_filename"] %}
+
+                <img
+                    src="{{ url_for('static', filename='uploads/reels/covers/' + reel['cover_filename']) }}"
+                    alt="Reel">
+
+            {% else %}
+
+                <div class="frameup-profile-reel-placeholder">
+                    <span>▶</span>
+                </div>
+
+            {% endif %}
+
+        </a>
+
+    {% endfor %}
+
+</section>
+
+
+{% elif tab == "tagged" %}
+
+<section class="frameup-profile-grid">
+
+    {% for post in tagged_posts %}
+
+        <a href="/post/{{ post['id'] }}" class="frameup-profile-post">
+
+            {% if post["image_filename"] %}
+
+                {% if post["media_type"] == "video" %}
+
+                    <video
+                        src="{{ url_for('static', filename='uploads/' + post['image_filename']) }}"
+                        muted
+                        playsinline
+                        preload="metadata">
+                    </video>
+
+                {% else %}
+
+                    <img
+                        src="{{ url_for('static', filename='uploads/' + post['image_filename']) }}"
+                        alt="Tagged post">
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="frameup-profile-text-post">
+                    {{ post["content"] }}
+                </div>
+
+            {% endif %}
+
+        </a>
+
+    {% endfor %}
+
+</section>
+
+{% endif %}
+
+</main>
+
+</body>
+</html>

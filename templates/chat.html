@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ other_user["username"] }} • Messages • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/chat.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calls.css') }}">
+</head>
+
+<body class="{{ theme }}">
+
+<div class="frameup-dm">
+
+    <!-- LEFT SIDEBAR -->
+
+    <aside class="frameup-dm-sidebar">
+
+        <div class="frameup-dm-sidebar-top">
+
+            <a href="/" class="frameup-dm-logo">
+                <img
+                    src="{{ url_for('static', filename='images/frameup-logo.svg') }}"
+                    alt="FrameUp"
+                >
+            </a>
+
+            <h2>Messages</h2>
+
+        </div>
+
+
+        <!-- SEARCH -->
+
+        <div class="frameup-dm-search">
+
+            <span>⌕</span>
+
+            <input
+                type="text"
+                id="dmSearch"
+                placeholder="Search"
+                autocomplete="off"
+            >
+
+        </div>
+
+
+        <!-- USERS -->
+
+        <div class="frameup-dm-users" id="dmUsers">
+
+            {% for user in users %}
+
+                <a
+                    href="/chat/{{ user['id'] }}"
+                    class="frameup-dm-user {% if user['id'] == other_user['id'] %}selected{% endif %}"
+                    data-name="{{ user['username']|lower }}"
+                >
+
+                <div class="frameup-dm-avatar">
+
+                    {% if user["profile_picture"] %}
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' + user['profile_picture']
+                        ) }}"
+                        alt="{{ user['username'] }}"
+                    >
+
+                    {% else %}
+
+                    <span>
+                        <img src="{{ url_for('static', filename='images/default-avatar.png') }}"
+         alt="Default avatar">
+                    </span>
+
+                    {% endif %}
+
+                    {% if user["is_online"] %}
+                        <i class="frameup-online"></i>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="frameup-dm-user-info">
+
+                    <div class="frameup-dm-username">
+
+                        <strong>
+                            {{ user["username"] }}
+                        </strong>
+
+                        {% if user["is_blue_verified"] %}
+                            <span class="frameup-blue-tick">✓</span>
+                        {% endif %}
+
+                    </div>
+
+                    {% if user["note"] %}
+
+                    <span class="frameup-dm-note">
+                        {{ user["note"] }}
+                    </span>
+
+                    {% elif user["is_online"] %}
+
+                    <span class="frameup-dm-status">
+                        Active now
+                    </span>
+
+                    {% else %}
+
+                    <span class="frameup-dm-status">
+                        Offline
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    </aside>
+
+
+    <!-- CHAT AREA -->
+
+    <main class="frameup-chat-main">
+
+        <!-- CHAT HEADER -->
+
+        <header class="frameup-chat-header">
+
+            <a href="/messages" class="frameup-chat-back">
+                ←
+            </a>
+
+
+            <div class="frameup-chat-profile-pic">
+
+                {% if other_user["profile_picture"] %}
+
+                <img
+                    src="{{ url_for(
+                        'static',
+                        filename='uploads/profile/' + other_user['profile_picture']
+                    ) }}"
+                    alt="{{ other_user['username'] }}"
+                >
+
+                {% else %}
+
+                <span>
+                    <img src="{{ url_for('static', filename='images/default-avatar.png') }}"
+         alt="Default avatar">
+                </span>
+
+                {% endif %}
+
+                {% if other_user["is_online"] %}
+                    <i class="frameup-online"></i>
+                {% endif %}
+
+            </div>
+
+
+            <div class="frameup-chat-user-info">
+
+                <div class="frameup-chat-name">
+
+                    <strong>
+                        {{ other_user["username"] }}
+                    </strong>
+
+                    {% if other_user["is_blue_verified"] %}
+                        <span class="frameup-blue-tick">✓</span>
+                    {% endif %}
+
+                </div>
+
+
+                {% if other_user["is_online"] %}
+
+                <span>
+                    Active now
+                </span>
+
+                {% else %}
+
+                <span>
+                    Offline
+                </span>
+
+                {% endif %}
+
+            </div>
+
+
+                
+            <div class="frameup-chat-actions">
+
+<button type="button"
+        id="voiceCallButton"
+        class="frameup-chat-action"
+        title="Voice call"
+        aria-label="Voice call">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6.6 10.8c1.5 3 3.6 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.4.7 3.6.7.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.2 21 3 12.8 3 2.9c0-.6.4-1 1-1h3.3c.6 0 1 .4 1 1 0 1.2.2 2.4.7 3.6.1.4.1.8-.2 1.1l-2.2 2.2z"/>
+    </svg>
+</button>
+
+<button type="button"
+        id="videoCallButton"
+        class="frameup-chat-action"
+        title="Video call"
+        aria-label="Video call">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5h11c1.1 0 2 .9 2 2v2.2l3.2-2.1c.8-.5 1.8.1 1.8 1v7.8c0 .9-1 1.5-1.8 1l-3.2-2.1V17c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V7c0-1.1.9-2-2-2z"/>
+    </svg>
+</button>
+    <a href="/profile/{{ other_user['username'] }}"
+       class="frameup-view-profile">
+        View profile
+    </a>
+
+</div>
+
+        </header>
+
+
+        <!-- MESSAGES -->
+
+        <section class="frameup-chat-messages" id="chatMessages">
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                <div class="
+                    frameup-message-row
+                    {% if message['sender_id'] == session['user_id'] %}
+                        mine
+                    {% else %}
+                        theirs
+                    {% endif %}
+                ">
+
+                    <div class="frameup-message-bubble">
+                        {% if message["shared_reel"] %}
+                            <a href="/reels?reel={{ message['shared_reel']['id'] }}"
+                               class="shared-reel-card">
+
+                                <div class="shared-reel-preview">
+                                    <video
+                                        src="{{ url_for('static', filename='uploads/reels/' + message['shared_reel']['video_filename']) }}"
+                                        {% if message['shared_reel']['cover_filename'] %}
+                                        poster="{{ url_for('static', filename='uploads/reels/covers/' + message['shared_reel']['cover_filename']) }}"
+                                        {% endif %}
+                                        muted
+                                        playsinline
+                                        preload="metadata">
+                                    </video>
+
+                                    <div class="shared-reel-play">▶</div>
+                                </div>
+
+                                <div class="shared-reel-info">
+
+                                    <div class="shared-reel-creator">
+
+                                        {% if message["shared_reel"]["profile_picture"] %}
+                                            <img
+                                                src="{{ url_for('static', filename='uploads/profile/' + message['shared_reel']['profile_picture']) }}"
+                                                class="shared-reel-avatar"
+                                                alt="">
+                                        {% else %}
+                                            <div class="shared-reel-avatar shared-reel-avatar-empty">
+                                                {{ message["shared_reel"]["username"][0]|upper }}
+                                            </div>
+                                        {% endif %}
+
+                                        <strong>
+                                            @{{ message["shared_reel"]["username"] }}
+
+                                            {% if message["shared_reel"]["is_blue_verified"] or message["shared_reel"]["is_verified"] %}
+                                                <span class="verified-badge">✓</span>
+                                            {% endif %}
+                                        </strong>
+
+                                    </div>
+
+                                    {% if message["shared_reel"]["caption"] %}
+                                        <div class="shared-reel-caption">
+                                            {{ message["shared_reel"]["caption"] }}
+                                        </div>
+                                    {% else %}
+                                        <div class="shared-reel-caption">
+                                            Shared a Reel
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="shared-reel-watch">
+                                        ▶ Watch Reel
+                                    </div>
+
+                                </div>
+
+                            </a>
+                        {% elif message["audio_filename"] %}
+                            <audio
+                                class="frameup-voice-note"
+                                controls
+                                preload="metadata"
+                                src="{{ url_for('static', filename='uploads/voice_notes/' + message['audio_filename']) }}">
+                            </audio>
+                        {% else %}
+                            {{ message["content"] }}
+                        {% endif %}
+                    </div>
+                    <div class="frameup-message-meta">
+                        <span class="frameup-message-time">
+                            {{ message_local_time(message["created_at"]) }}
+                        </span>
+                        {% if message["sender_id"] == session["user_id"] %}
+                            <span class="frameup-message-status">
+                                {% if message["is_read"] %}Seen{% else %}Sent{% endif %}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+            <div class="frameup-empty-chat">
+
+                <div class="frameup-empty-avatar">
+
+                    {% if other_user["profile_picture"] %}
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' + other_user['profile_picture']
+                        ) }}"
+                        alt="{{ other_user['username'] }}"
+                    >
+
+                    {% else %}
+
+                    <img src="{{ url_for('static', filename='images/default-avatar.png') }}"
+         alt="Default avatar">
+
+                    {% endif %}
+
+                </div>
+
+                <h2>
+                    {{ other_user["username"] }}
+                </h2>
+
+                {% if other_user["is_blue_verified"] %}
+                    <span class="frameup-blue-tick">✓</span>
+                {% endif %}
+
+                <p>
+                    Start a conversation with {{ other_user["username"] }}.
+                </p>
+
+                <a href="/profile/{{ other_user['username'] }}">
+                    View profile
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- MESSAGE INPUT -->
+
+        <form method="POST" class="frameup-message-form" id="frameupMessageForm">
+
+    <button
+        type="button"
+        id="emojiButton"
+        class="frameup-composer-icon"
+        title="Add emoji"
+        aria-label="Add emoji">
+        😊
+    </button>
+
+    <textarea
+        name="content"
+        id="messageInput"
+        class="frameup-message-input"
+        placeholder="Message..."
+        maxlength="1000"
+        autocomplete="off"
+        rows="1"
+        required></textarea>
+
+    <button
+        type="button"
+        id="recordVoice"
+        class="frameup-composer-icon frameup-voice-button"
+        title="Record voice note"
+        aria-label="Record voice note">
+        🎤
+    </button>
+
+    <button
+        type="submit"
+        id="frameupSendButton"
+        class="frameup-send-button"
+        aria-label="Send message"
+        disabled>
+        ➤
+    </button>
+
+</form>
+
+<div
+    id="messageError"
+    style="
+        display:none;
+        margin:8px 16px;
+        padding:10px 14px;
+        border-radius:12px;
+        background:#fff0f0;
+        color:#d93025;
+        font-size:13px;
+        text-align:center;
+    "
+></div>
+
+<div class="frameup-voice-status" id="voiceStatus">
+    Tap 🎤 to record a voice note
+</div>
+
+<audio id="voicePreview" controls style="display:none;"></audio>
+
+<button
+    type="button"
+    id="sendVoice"
+    class="frameup-send-voice"
+    style="display:none;"
+>
+    Send voice note
+</button>
+
+
+    <!-- FRAMEUP CALL WINDOW -->
+    <div id="frameupCallWindow" class="frameup-call-window" hidden>
+
+        <div class="frameup-call-header">
+            <div>
+                <strong id="callUserName">
+                    {{ other_user["username"] }}
+                </strong>
+                <span id="callStatus">Calling...</span>
+            </div>
+
+            <button
+                type="button"
+                id="closeCallWindow"
+                class="frameup-call-close"
+                aria-label="Close call">
+                ×
+            </button>
+        </div>
+
+        <div class="frameup-call-video-area">
+
+            <video
+                id="remoteVideo"
+                class="frameup-remote-video"
+                autoplay
+                playsinline>
+            </video>
+
+            <video
+                id="localVideo"
+                class="frameup-local-video"
+                autoplay
+                muted
+                playsinline>
+            </video>
+
+            <div
+                id="audioCallAvatar"
+                class="frameup-audio-call-avatar">
+                {{ other_user["username"][0]|upper }}
+            </div>
+
+        </div>
+
+        <div class="frameup-call-controls">
+
+            <button
+                type="button"
+                id="acceptCallButton"
+                class="frameup-call-control accept"
+                hidden>
+                Accept
+            </button>
+
+            <button
+                type="button"
+                id="rejectCallButton"
+                class="frameup-call-control reject"
+                hidden>
+                Decline
+            </button>
+
+            <button
+                type="button"
+                id="endCallButton"
+                class="frameup-call-control end"
+                hidden>
+                End call
+            </button>
+
+        </div>
+
+    </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+const search = document.getElementById("dmSearch");
+const users = document.querySelectorAll(".frameup-dm-user");
+
+if (search) {
+
+    search.addEventListener("input", function () {
+
+        const value = this.value.toLowerCase().trim();
+
+        let found = false;
+
+        users.forEach(function (user) {
+
+            const name = user.dataset.name || "";
+            const matches = name.includes(value);
+
+            user.style.display = matches ? "flex" : "none";
+
+            if (matches) {
+                found = true;
+            }
+
+        });
+
+        let noResults = document.getElementById("dmNoResults");
+
+        if (!found && value !== "") {
+
+            if (!noResults) {
+                noResults = document.createElement("div");
+                noResults.id = "dmNoResults";
+                noResults.className = "fu-no-results";
+                noResults.textContent = "No users found";
+                document.getElementById("dmUsers").appendChild(noResults);
+            }
+
+        } else if (noResults) {
+
+            noResults.remove();
+
+        }
+
+    });
+
+}
+
+
+const chatMessages = document.getElementById("chatMessages");
+
+if (chatMessages) {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+</script>
+
+
+<script>
+let recorder = null;
+let chunks = [];
+let audioBlob = null;
+let stream = null;
+let recordingTimer = null;
+let recordingSeconds = 0;
+
+function formatRecordingTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const secs = String(seconds % 60).padStart(2, "0");
+    return `${minutes}:${secs}`;
+}
+
+const recordButton = document.getElementById("recordVoice");
+const statusText = document.getElementById("voiceStatus");
+const preview = document.getElementById("voicePreview");
+const sendButton = document.getElementById("sendVoice");
+
+recordButton.addEventListener("click", async function () {
+
+    if (recorder && recorder.state === "recording") {
+        recorder.stop();
+        return;
+    }
+
+    try {
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
+
+        chunks = [];
+
+        recorder = new MediaRecorder(stream);
+
+        recorder.ondataavailable = function(event) {
+            if (event.data.size > 0) {
+                chunks.push(event.data);
+            }
+        };
+
+        recorder.onstop = function() {
+
+            clearInterval(recordingTimer);
+            recordingTimer = null;
+
+            statusText.classList.remove("recording");
+            recordButton.classList.remove("recording");
+
+            stream.getTracks().forEach(
+                track => track.stop()
+            );
+
+            audioBlob = new Blob(
+                chunks,
+                { type: "audio/webm" }
+            );
+
+            preview.src =
+                URL.createObjectURL(audioBlob);
+
+            preview.style.display = "block";
+            sendButton.style.display = "inline-block";
+
+            recordButton.textContent = "🎤";
+            statusText.textContent =
+                `Voice note ready • ${formatRecordingTime(recordingSeconds)}`;
+
+        };
+
+        recorder.start();
+
+        recordingSeconds = 0;
+
+        statusText.classList.add("recording");
+
+        recordButton.classList.add("recording");
+        recordButton.textContent = "⏹ Stop";
+
+        statusText.textContent =
+            `Recording ${formatRecordingTime(recordingSeconds)}`;
+
+        recordingTimer = setInterval(function () {
+            recordingSeconds++;
+
+            statusText.textContent =
+                `Recording ${formatRecordingTime(recordingSeconds)}`;
+        }, 1000);
+
+        preview.style.display = "none";
+        sendButton.style.display = "none";
+
+    } catch (error) {
+
+        console.error(error);
+
+        statusText.classList.remove("recording");
+        recordButton.classList.remove("recording");
+
+        statusText.textContent =
+            "Microphone permission denied.";
+
+    }
+
+});
+
+
+sendButton.addEventListener("click", async function () {
+
+    if (!audioBlob) {
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append(
+        "voice_note",
+        audioBlob,
+        "voice-note.webm"
+    );
+
+    sendButton.disabled = true;
+
+    statusText.textContent =
+        "Sending...";
+
+    try {
+
+        const response = await fetch(
+            window.location.href,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Upload failed");
+        }
+
+        window.location.reload();
+
+    } catch (error) {
+
+        console.error(error);
+
+        statusText.textContent =
+            "Could not send voice note.";
+
+        sendButton.disabled = false;
+
+    }
+
+});
+</script>
+
+
+<script>
+/* =========================================================
+   FRAMEUP — CALL SYSTEM
+   ========================================================= */
+
+const voiceCallButton = document.getElementById("voiceCallButton");
+const videoCallButton = document.getElementById("videoCallButton");
+
+const callWindow = document.getElementById("frameupCallWindow");
+const callStatus = document.getElementById("callStatus");
+
+const closeCallWindow = document.getElementById("closeCallWindow");
+const endCallButton = document.getElementById("endCallButton");
+
+const currentUserId = {{ session["user_id"] }};
+const otherUserId = {{ other_user["id"] }};
+
+let activeCallId = null;
+
+
+/* Open the call window */
+function openCallWindow(statusText) {
+
+    if (!callWindow) {
+        return;
+    }
+
+    callWindow.hidden = false;
+
+    if (callStatus) {
+        callStatus.textContent = statusText;
+    }
+}
+
+
+/* Close the call window */
+function closeCallWindowUI() {
+
+    if (callWindow) {
+        callWindow.hidden = true;
+    }
+
+    if (callStatus) {
+        callStatus.textContent = "";
+    }
+
+    activeCallId = null;
+}
+
+
+/* Start a call */
+async function startFrameUpCall(callType, callTab) {
+
+    try {
+
+        console.log(
+            "FrameUp starting call:",
+            callType
+        );
+
+        /*
+         * Create the call record.
+         */
+        const response = await fetch("/api/calls", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                receiver_id: otherUserId,
+                call_type: callType
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Could not start call"
+            );
+        }
+
+        activeCallId = data.call_id;
+        window.activeCallId = data.call_id;
+
+        console.log(
+            "FrameUp call created:",
+            activeCallId
+        );
+
+        /*
+         * Move the newly opened tab to the
+         * dedicated FrameUp Call page.
+         */
+        if (callTab && !callTab.closed) {
+
+            callTab.location.href =
+                `/call/${activeCallId}`;
+
+        } else {
+
+            /*
+             * Fallback if the browser blocked
+             * the new tab.
+             */
+            window.location.href =
+                `/call/${activeCallId}`;
+        }
+
+        /*
+         * The dedicated call page now handles
+         * the WebRTC connection.
+         */
+        closeCallWindowUI();
+
+    } catch (error) {
+
+        console.error(
+            "FrameUp call error:",
+            error
+        );
+
+        if (callTab && !callTab.closed) {
+            callTab.close();
+        }
+
+        if (callStatus) {
+            callStatus.textContent =
+                "Could not start call.";
+        }
+    }
+}
+
+
+/* Voice call */
+if (voiceCallButton) {
+
+    voiceCallButton.addEventListener("click", function () {
+
+        /*
+         * Open the tab immediately from the
+         * user's click so the browser allows it.
+         */
+        const callTab = window.open(
+            "about:blank",
+            "_blank"
+        );
+
+        startFrameUpCall(
+            "audio",
+            callTab
+        );
+
+    });
+
+}
+
+
+/* Video call */
+if (videoCallButton) {
+
+    videoCallButton.addEventListener("click", function () {
+
+        /*
+         * Open the tab immediately from the
+         * user's click so the browser allows it.
+         */
+        const callTab = window.open(
+            "about:blank",
+            "_blank"
+        );
+
+        startFrameUpCall(
+            "video",
+            callTab
+        );
+
+    });
+
+}
+
+
+/* End call */
+if (endCallButton) {
+
+    endCallButton.addEventListener("click", async function () {
+
+        if (!activeCallId) {
+            closeCallWindowUI();
+            return;
+        }
+
+        try {
+
+            await fetch(
+                `/api/calls/${activeCallId}/status`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        status: "ended"
+                    })
+                }
+            );
+
+        } catch (error) {
+
+            console.error("Could not end call:", error);
+
+        }
+
+        closeCallWindowUI();
+
+    });
+
+}
+
+
+/* Close button */
+if (closeCallWindow) {
+
+    closeCallWindow.addEventListener(
+        "click",
+        closeCallWindowUI
+    );
+
+}
+</script>
+
+{% include "global_call.html" %}
+    <script src="{{ url_for('static', filename='js/calls.js') }}"></script>
+
+<script>
+(function () {
+    const form = document.getElementById("frameupMessageForm");
+    const input = document.getElementById("messageInput");
+    const sendButton = document.getElementById("frameupSendButton");
+    const emojiButton = document.getElementById("emojiButton");
+
+    if (!form || !input || !sendButton) return;
+
+    function updateSendButton() {
+        sendButton.disabled = input.value.trim() === "";
+    }
+
+    function autoResize() {
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight, 120) + "px";
+    }
+
+    input.addEventListener("input", function () {
+        updateSendButton();
+        autoResize();
+    });
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const messageError = document.getElementById("messageError");
+
+        if (messageError) {
+            messageError.style.display = "none";
+            messageError.textContent = "";
+        }
+
+        const content = input.value.trim();
+
+        if (!content) {
+            return;
+        }
+
+        sendButton.disabled = true;
+
+        try {
+            const response = await fetch(
+                window.location.href,
+                {
+                    method: "POST",
+                    body: new FormData(form)
+                }
+            );
+
+            if (!response.ok) {
+                let data = {};
+
+                try {
+                    data = await response.json();
+                } catch (error) {
+                    data = {};
+                }
+
+                if (messageError) {
+                    messageError.textContent =
+                        data.error ||
+                        "This user doesn't allow new messages.";
+
+                    messageError.style.display = "block";
+                }
+
+                sendButton.disabled = false;
+                return;
+            }
+
+            window.location.reload();
+
+        } catch (error) {
+
+            console.error(error);
+
+            if (messageError) {
+                messageError.textContent =
+                    "Could not send message. Please try again.";
+
+                messageError.style.display = "block";
+            }
+
+            sendButton.disabled = false;
+        }
+    });
+
+    input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+
+            if (input.value.trim() !== "") {
+                form.requestSubmit();
+            }
+        }
+    });
+
+    if (emojiButton) {
+        emojiButton.addEventListener("click", function () {
+            const emojis = ["😊", "😂", "❤️", "👍", "🔥", "😍", "😮", "😢"];
+
+            const emoji =
+                emojis[Math.floor(Math.random() * emojis.length)];
+
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? input.value.length;
+
+            input.value =
+                input.value.substring(0, start) +
+                emoji +
+                input.value.substring(end);
+
+            input.focus();
+
+            const position = start + emoji.length;
+            input.setSelectionRange(position, position);
+
+            updateSendButton();
+            autoResize();
+        });
+    }
+
+    updateSendButton();
+    autoResize();
+})();
+</script>
+
+</body>
+</html>
+

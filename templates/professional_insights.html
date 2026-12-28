@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Insights • FrameUp</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f7f7f7;
+            color: #111;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .frameup-insights-page {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 20px 50px;
+        }
+
+        .frameup-insights-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .frameup-back {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #111;
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            font-size: 25px;
+        }
+
+        .frameup-insights-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .frameup-insights-header p {
+            margin: 4px 0 0;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .frameup-insights-section {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .frameup-insights-section-title {
+            padding: 20px 22px 12px;
+        }
+
+        .frameup-insights-section-title h2 {
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .frameup-insights-section-title p {
+            margin: 5px 0 0;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .frameup-insights-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid #eee;
+        }
+
+        .frameup-stat {
+            padding: 22px 14px;
+            text-align: center;
+            border-right: 1px solid #eee;
+        }
+
+        .frameup-stat:last-child {
+            border-right: 0;
+        }
+
+        .frameup-stat-number {
+            display: block;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .frameup-stat-label {
+            display: block;
+            margin-top: 5px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .frameup-content-list {
+            border-top: 1px solid #eee;
+        }
+
+        .frameup-content-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 17px 22px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .frameup-content-item:last-child {
+            border-bottom: 0;
+        }
+
+        .frameup-content-main {
+            min-width: 0;
+        }
+
+        .frameup-content-type {
+            display: inline-block;
+            margin-bottom: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #777;
+        }
+
+        .frameup-content-text {
+            margin: 0;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 450px;
+        }
+
+        .frameup-content-date {
+            margin-top: 4px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .frameup-content-stats {
+            display: flex;
+            gap: 15px;
+            flex-shrink: 0;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .frameup-empty {
+            padding: 30px 20px;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
+
+        @media (max-width: 650px) {
+            .frameup-insights-page {
+                padding: 18px 12px 40px;
+            }
+
+            .frameup-insights-header h1 {
+                font-size: 24px;
+            }
+
+            .frameup-insights-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .frameup-stat:nth-child(2) {
+                border-right: 0;
+            }
+
+            .frameup-stat:nth-child(-n+2) {
+                border-bottom: 1px solid #eee;
+            }
+
+            .frameup-content-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .frameup-content-stats {
+                width: 100%;
+            }
+
+            .frameup-content-text {
+                max-width: 100%;
+            }
+        }
+
+        body.dark {
+            background: #101010;
+            color: #f5f5f5;
+        }
+
+        body.dark .frameup-back,
+        body.dark .frameup-insights-section {
+            background: #181818;
+            border-color: #292929;
+            color: #f5f5f5;
+        }
+
+        body.dark .frameup-insights-header p,
+        body.dark .frameup-insights-section-title p,
+        body.dark .frameup-stat-label,
+        body.dark .frameup-content-date,
+        body.dark .frameup-content-type {
+            color: #999;
+        }
+
+        body.dark .frameup-insights-grid,
+        body.dark .frameup-content-list,
+        body.dark .frameup-stat,
+        body.dark .frameup-content-item {
+            border-color: #292929;
+        }
+
+        body.dark .frameup-content-stats {
+            color: #ccc;
+        }
+    </style>
+</head>
+
+<body class="{{ session.get('theme', 'light') }}">
+
+<div class="frameup-insights-page">
+
+    <header class="frameup-insights-header">
+        <a href="{{ url_for('professional_tools') }}"
+           class="frameup-back"
+           aria-label="Back">
+            ‹
+        </a>
+
+        <div>
+            <h1>Insights</h1>
+            <p>See how your FrameUp account is performing.</p>
+        </div>
+    </header>
+
+
+    <!-- ACCOUNT OVERVIEW -->
+
+    <section class="frameup-insights-section">
+
+        <div class="frameup-insights-section-title">
+            <h2>Account overview</h2>
+            <p>Your current audience and content totals.</p>
+        </div>
+
+        <div class="frameup-insights-grid">
+
+            <div class="frameup-stat">
+                <span class="frameup-stat-number">
+                    {{ stats['followers'] }}
+                </span>
+                <span class="frameup-stat-label">
+                    Followers
+                </span>
+            </div>
+
+            <div class="frameup-stat">
+                <span class="frameup-stat-number">
+                    {{ stats['following'] }}
+                </span>
+                <span class="frameup-stat-label">
+                    Following
+                </span>
+            </div>
+
+            <div class="frameup-stat">
+                <span class="frameup-stat-number">
+                    {{ stats['posts'] }}
+                </span>
+                <span class="frameup-stat-label">
+                    Posts
+                </span>
+            </div>
+
+            <div class="frameup-stat">
+                <span class="frameup-stat-number">
+                    {{ stats['reels'] }}
+                </span>
+                <span class="frameup-stat-label">
+                    Reels
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- POST PERFORMANCE -->
+
+    <section class="frameup-insights-section">
+
+        <div class="frameup-insights-section-title">
+            <h2>Post performance</h2>
+            <p>Engagement across your posts.</p>
+        </div>
+
+        <div class="frameup-insights-grid">
+
+            <div class="frameup-stat">
+                <span class="frameup-stat-number">
+                    {{ stats['post_likes'] }}
+                </span>
+                <span class="frameup-stat-label">
+                    Likes
+                </span>
+            </div>
+
+            <div class="frameup-stat">
+                <span class="frameup-stat-number">
+                    {{ stats['post_comments'] }}
+                </span>
+                <span class="frameup-stat-label">
+                    Comments
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- REEL PERFORMANCE -->
+
+    <section class="frameup-insights-section">
+
+        <div class="frameup-insights-section-title">
+            <h2>Reel performance</h2>
+            <p>Engagement and views on your Reels.</p>
+        </div>
+
+        <div class="frameup-insights-grid">
+
+            <div class="frameup-stat">
+                <span class="frameup-stat-number">
+                    {{ stats['reel_views'] }}
+                </span>
+                <span class="frameup-stat-label">
+                    Views
+                </span>
+            </div>
+
+            <div class="frameup-stat">
+                <span class="frameup-stat-number">
+                    {{ stats['reel_likes'] }}
+                </span>
+                <span class="frameup-stat-label">
+                    Likes
+                </span>
+            </div>
+
+            <div class="frameup-stat">
+                <span class="frameup-stat-number">
+                    {{ stats['reel_comments'] }}
+                </span>
+                <span class="frameup-stat-label">
+                    Comments
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- RECENT POSTS -->
+
+    <section class="frameup-insights-section">
+
+        <div class="frameup-insights-section-title">
+            <h2>Recent posts</h2>
+            <p>Your latest posts and their engagement.</p>
+        </div>
+
+        {% if recent_posts %}
+
+        <div class="frameup-content-list">
+
+            {% for post in recent_posts %}
+
+            <div class="frameup-content-item">
+
+                <div class="frameup-content-main">
+
+                    <span class="frameup-content-type">
+                        {{ post['media_type'] or 'Post' }}
+                    </span>
+
+                    <p class="frameup-content-text">
+                        {{ post['content'] or 'No caption' }}
+                    </p>
+
+                    <div class="frameup-content-date">
+                        {{ post['created_at'] }}
+                    </div>
+
+                </div>
+
+                <div class="frameup-content-stats">
+                    <span>♥ {{ post['likes'] }}</span>
+                    <span>💬 {{ post['comments'] }}</span>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="frameup-empty">
+            You haven't created any posts yet.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- RECENT REELS -->
+
+    <section class="frameup-insights-section">
+
+        <div class="frameup-insights-section-title">
+            <h2>Recent Reels</h2>
+            <p>Your latest Reels and their performance.</p>
+        </div>
+
+        {% if recent_reels %}
+
+        <div class="frameup-content-list">
+
+            {% for reel in recent_reels %}
+
+            <div class="frameup-content-item">
+
+                <div class="frameup-content-main">
+
+                    <span class="frameup-content-type">
+                        Reel
+                    </span>
+
+                    <p class="frameup-content-text">
+                        {{ reel['caption'] or 'No caption' }}
+                    </p>
+
+                    <div class="frameup-content-date">
+                        {{ reel['created_at'] }}
+                    </div>
+
+                </div>
+
+                <div class="frameup-content-stats">
+                    <span>▶ {{ reel['views'] }}</span>
+                    <span>♥ {{ reel['likes'] }}</span>
+                    <span>💬 {{ reel['comments'] }}</span>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="frameup-empty">
+            You haven't created any Reels yet.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FrameUp Call</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calls.css') }}">
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .frameup-call-page {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .frameup-call-page-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 22px 28px;
+
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,.65),
+                transparent
+            );
+        }
+
+        .frameup-call-page-user {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .frameup-call-page-user strong {
+            font-size: 18px;
+        }
+
+        .frameup-call-page-user span {
+            font-size: 13px;
+            color: rgba(255,255,255,.7);
+        }
+
+        .frameup-call-page-close {
+            width: 42px;
+            height: 42px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,.12);
+            color: #fff;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .frameup-call-page-video {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            background: #050505;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #callRemoteVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #050505;
+        }
+
+        #callLocalVideo {
+            position: absolute;
+            right: 24px;
+            bottom: 110px;
+
+            width: 180px;
+            height: 240px;
+
+            object-fit: cover;
+
+            background: #111;
+            border: 2px solid rgba(255,255,255,.7);
+            border-radius: 18px;
+
+            z-index: 10;
+        }
+
+        .frameup-call-avatar {
+            position: absolute;
+
+            width: 120px;
+            height: 120px;
+
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #252525;
+            color: #fff;
+
+            font-size: 44px;
+            font-weight: 700;
+
+            border: 3px solid rgba(255,255,255,.18);
+        }
+
+        .frameup-call-page-controls {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+
+            z-index: 30;
+
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .frameup-call-page-control {
+            width: 58px;
+            height: 58px;
+
+            border: 0;
+            border-radius: 50%;
+
+            background: rgba(255,255,255,.14);
+            color: #fff;
+
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .frameup-call-page-control.end {
+            background: #ed4956;
+            font-size: 25px;
+        }
+
+        .frameup-call-page-control:hover {
+            background: rgba(255,255,255,.25);
+        }
+
+        .frameup-call-page-control.end:hover {
+            background: #d93644;
+        }
+
+        @media (max-width: 600px) {
+            .frameup-call-page-header {
+                padding: 16px;
+            }
+
+            #callLocalVideo {
+                right: 14px;
+                bottom: 100px;
+                width: 120px;
+                height: 170px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div
+    class="frameup-call-page"
+    id="frameupCallPage"
+    data-call-id="{{ call.id }}"
+    data-call-type="{{ call.call_type }}"
+    data-current-user-id="{{ current_user_id }}"
+    data-caller-id="{{ call.caller_id }}"
+    data-receiver-id="{{ call.receiver_id }}"
+>
+
+    <header class="frameup-call-page-header">
+
+        <div class="frameup-call-page-user">
+
+            <strong>
+                {% if current_user_id == call.caller_id %}
+                    {{ call.receiver_username }}
+                {% else %}
+                    {{ call.caller_username }}
+                {% endif %}
+            </strong>
+
+            <span id="callPageStatus">
+                Connecting...
+            </span>
+
+        </div>
+
+        <button
+            type="button"
+            id="callPageClose"
+            class="frameup-call-page-close"
+            aria-label="Close call page">
+            ×
+        </button>
+
+    </header>
+
+
+    <main class="frameup-call-page-video">
+
+        <video
+            id="callRemoteVideo"
+            autoplay
+            playsinline>
+        </video>
+        
+        <audio
+            id="callRemoteAudio"
+            autoplay
+            playsinline>
+        </audio>
+
+        <video
+            id="callLocalVideo"
+            autoplay
+            muted
+            playsinline>
+        </video>
+
+        <div
+            id="callPageAvatar"
+            class="frameup-call-avatar">
+            {% if current_user_id == call.caller_id %}
+                {{ call.receiver_username[0]|upper }}
+            {% else %}
+                {{ call.caller_username[0]|upper }}
+            {% endif %}
+        </div>
+
+    </main>
+
+
+    <div class="frameup-call-page-controls">
+
+        <button
+            type="button"
+            id="callMuteButton"
+            class="frameup-call-page-control"
+            title="Mute microphone">
+            🎙
+        </button>
+
+        <button
+            type="button"
+            id="callCameraButton"
+            class="frameup-call-page-control"
+            title="Camera">
+            📷
+        </button>
+
+        <button
+            type="button"
+            id="callScreenButton"
+            class="frameup-call-page-control"
+            title="Share screen">
+            🖥️
+        </button>
+
+        <button
+            type="button"
+            id="callEndButton"
+            class="frameup-call-page-control end"
+            title="End call">
+            ☎
+        </button>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/calls.js') }}"></script>
+
+<script>
+(function () {
+
+    const page =
+        document.getElementById("frameupCallPage");
+
+    if (!page) {
+        return;
+    }
+
+    const callId =
+        Number(page.dataset.callId);
+
+    const callType =
+        page.dataset.callType;
+
+    const currentUserId =
+        Number(page.dataset.currentUserId);
+
+    const callerId =
+        Number(page.dataset.callerId);
+
+    const statusElement =
+        document.getElementById("callPageStatus");
+
+    const remoteVideo =
+        document.getElementById("callRemoteVideo");
+
+    const localVideo =
+        document.getElementById("callLocalVideo");
+
+    const avatar =
+        document.getElementById("callPageAvatar");
+
+    const endButton =
+        document.getElementById("callEndButton");
+
+    const muteButton =
+        document.getElementById("callMuteButton");
+
+    const cameraButton =
+        document.getElementById("callCameraButton");
+
+    const screenButton =
+        document.getElementById("callScreenButton");
+
+    const closeButton =
+        document.getElementById("callPageClose");
+
+
+    window.activeCallId = callId;
+
+
+    function setStatus(text) {
+
+        if (statusElement) {
+            statusElement.textContent = text;
+        }
+
+    }
+
+
+    function updateCallPageMedia() {
+
+        if (window.frameupRemoteStream &&
+            remoteVideo) {
+
+            remoteVideo.srcObject =
+                window.frameupRemoteStream;
+
+        }
+
+        if (window.frameupLocalStream &&
+            localVideo) {
+
+            localVideo.srcObject =
+                window.frameupLocalStream;
+
+        }
+
+    }
+
+
+    async function startCallPage() {
+
+        try {
+
+            setStatus(
+                callType === "video"
+                    ? "Starting video call..."
+                    : "Starting voice call..."
+            );
+
+
+            createFrameUpPeerConnection();
+
+
+            if (currentUserId === callerId) {
+
+                await frameupGetLocalMedia(
+                    callType
+                );
+
+                const offer =
+                    await frameupPeerConnection.createOffer();
+
+                await frameupPeerConnection.setLocalDescription(
+                    offer
+                );
+
+                await fetch(
+                    `/api/calls/${callId}/signal`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+                        body: JSON.stringify({
+                            type: "offer",
+                            data: offer.sdp
+                        })
+                    }
+                );
+
+                setStatus("Calling...");
+
+                startFrameUpAnswerPolling(
+                    callId
+                );
+
+                startFrameUpCallerCandidatePolling(
+                    callId
+                );
+
+            } else {
+
+                await acceptFrameUpCall({
+                    id: callId,
+                    call_type: callType
+                });
+
+                setStatus(
+                    "Connected..."
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                "FrameUp call page error:",
+                error
+            );
+
+            setStatus(
+                "Could not connect call"
+            );
+
+        }
+
+    }
+
+
+    if (endButton) {
+
+        endButton.addEventListener(
+            "click",
+            async function () {
+
+                try {
+
+                    await fetch(
+                        `/api/calls/${callId}/status`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+                            body: JSON.stringify({
+                                status: "ended"
+                            })
+                        }
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        "Could not end call:",
+                        error
+                    );
+
+                }
+
+                window.close();
+
+            }
+        );
+
+    }
+
+
+    if (closeButton) {
+
+        closeButton.addEventListener(
+            "click",
+            function () {
+                window.close();
+            }
+        );
+
+    }
+
+
+    if (muteButton) {
+
+        muteButton.addEventListener(
+            "click",
+            function () {
+
+                if (!window.frameupLocalStream) {
+                    return;
+                }
+
+                const audioTrack =
+                    window.frameupLocalStream
+                        .getAudioTracks()[0];
+
+                if (!audioTrack) {
+                    return;
+                }
+
+                audioTrack.enabled =
+                    !audioTrack.enabled;
+
+                muteButton.textContent =
+                    audioTrack.enabled
+                        ? "🎙"
+                        : "🔇";
+
+            }
+        );
+
+    }
+
+
+    if (cameraButton) {
+
+        cameraButton.addEventListener(
+            "click",
+            function () {
+
+                if (!window.frameupLocalStream) {
+                    return;
+                }
+
+                const videoTrack =
+                    window.frameupLocalStream
+                        .getVideoTracks()[0];
+
+                if (!videoTrack) {
+                    return;
+                }
+
+                videoTrack.enabled =
+                    !videoTrack.enabled;
+
+                cameraButton.textContent =
+                    videoTrack.enabled
+                        ? "📷"
+                        : "🚫";
+
+            }
+        );
+
+    }
+
+
+    /* Share screen */
+    if (screenButton) {
+
+        screenButton.addEventListener(
+            "click",
+            async function () {
+
+                if (!window.frameupPeerConnection) {
+                    console.warn(
+                        "FrameUp: no peer connection."
+                    );
+                    return;
+                }
+
+                try {
+
+                    const screenStream =
+                        await navigator.mediaDevices.getDisplayMedia({
+                            video: true,
+                            audio: true
+                        });
+
+                    const screenTrack =
+                        screenStream.getVideoTracks()[0];
+
+                    if (!screenTrack) {
+                        return;
+                    }
+
+                    const sender =
+                        window.frameupPeerConnection
+                            .getSenders()
+                            .find(function (item) {
+                                return item.track &&
+                                       item.track.kind === "video";
+                            });
+
+                    if (!sender) {
+                        console.warn(
+                            "FrameUp: no video sender available."
+                        );
+
+                        screenStream
+                            .getTracks()
+                            .forEach(track => track.stop());
+
+                        return;
+                    }
+
+                    await sender.replaceTrack(
+                        screenTrack
+                    );
+
+                    screenButton.textContent =
+                        "🛑";
+
+                    screenButton.title =
+                        "Stop sharing";
+
+                    /*
+                     * When the user stops sharing from
+                     * the browser's sharing controls,
+                     * restore the camera if available.
+                     */
+                    screenTrack.onended =
+                        async function () {
+
+                            screenButton.textContent =
+                                "🖥️";
+
+                            screenButton.title =
+                                "Share screen";
+
+                            if (!window.frameupLocalStream) {
+                                return;
+                            }
+
+                            const cameraTrack =
+                                window.frameupLocalStream
+                                    .getVideoTracks()[0];
+
+                            if (!cameraTrack) {
+                                return;
+                            }
+
+                            try {
+
+                                await sender.replaceTrack(
+                                    cameraTrack
+                                );
+
+                            } catch (error) {
+
+                                console.error(
+                                    "FrameUp camera restore error:",
+                                    error
+                                );
+
+                            }
+
+                        };
+
+                } catch (error) {
+
+                    console.error(
+                        "FrameUp screen sharing error:",
+                        error
+                    );
+
+                }
+
+            }
+        );
+
+    }
+
+
+    setInterval(
+        updateCallPageMedia,
+        500
+    );
+
+
+    startCallPage();
+
+})();
+</script>
+
+</body>
+</html>

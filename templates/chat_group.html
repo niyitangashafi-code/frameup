@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ group["name"] }} • Messages • FrameUp</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calls.css') }}">
+</head>
+
+<body class="{{ theme }}">
+
+<div class="frameup-messages-page frameup-group-chat-page">
+
+    <!-- LEFT SIDEBAR -->
+<aside class="frameup-messages-sidebar">
+
+    <div class="frameup-messages-header">
+        <h1>Messages</h1>
+
+        <button
+            type="button"
+            class="frameup-new-message-button"
+            aria-label="New message">
+            ✎
+        </button>
+    </div>
+
+    <div class="frameup-messages-search">
+        <span>⌕</span>
+        <input
+            type="search"
+            placeholder="Search"
+            autocomplete="off">
+    </div>
+
+    <section class="frameup-notes">
+
+        <div class="frameup-notes-title">
+            Notes
+        </div>
+
+        <div class="frameup-notes-list">
+
+            <div class="frameup-note-item frameup-my-note">
+
+                <div class="frameup-note-avatar">
+                    {% if current_user["profile_picture"] %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/profile/' + current_user['profile_picture']) }}"
+                            alt="">
+                    {% else %}
+                        <span class="frameup-default-avatar"
+                              aria-hidden="true">
+                            <span class="frameup-default-avatar-head"></span>
+                            <span class="frameup-default-avatar-body"></span>
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="frameup-note-bubble">
+                    {% if current_user["note"] %}
+                        {{ current_user["note"] }}
+                    {% else %}
+                        Note...
+                    {% endif %}
+                </div>
+
+                <span class="frameup-note-username">
+                    Your note
+                </span>
+
+            </div>
+
+            {% for note in notes %}
+
+                {% if note["id"] != session["user_id"] %}
+
+                    <div class="frameup-note-item">
+
+                        <div class="frameup-note-avatar">
+
+                            {% if note["profile_picture"] %}
+                                <img
+                                    src="{{ url_for('static', filename='uploads/profile/' + note['profile_picture']) }}"
+                                    alt="">
+                            {% else %}
+                                <span class="frameup-default-avatar"
+                                      aria-hidden="true">
+                                    <span class="frameup-default-avatar-head"></span>
+                                    <span class="frameup-default-avatar-body"></span>
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="frameup-note-bubble">
+                            {{ note["note"] }}
+                        </div>
+
+                        <span class="frameup-note-username">
+                            {{ note["username"] }}
+                        </span>
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="frameup-conversations">
+
+        <div class="frameup-conversations-title">
+            Messages
+        </div>
+
+        {% for group_item in groups %}
+
+            <a
+                href="{{ url_for('chat_group', group_id=group_item['id']) }}"
+                class="frameup-conversation frameup-group-conversation{% if group_item['id'] == group['id'] %} is-active{% endif %}">
+
+                <div class="frameup-conversation-avatar-wrap frameup-group-avatar-wrap">
+
+                    <div class="frameup-group-avatar">
+                        <span>{{ group_item["name"][0]|upper }}</span>
+                    </div>
+
+                </div>
+
+                <div class="frameup-conversation-content">
+
+                    <strong>
+                        {{ group_item["name"] }}
+                    </strong>
+
+                    {% if group_item["last_message_content"] %}
+                        <span>
+                            {{ group_item["last_message_content"] }}
+                        </span>
+                    {% else %}
+                        <span>
+                            Start the group conversation
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                {% if group_item["last_message_at"] %}
+                    <time>
+                        {{ group_item["last_message_at"][:10] }}
+                    </time>
+                {% endif %}
+
+            </a>
+
+        {% endfor %}
+
+
+        {% for user in users %}
+
+            <a
+                href="{{ url_for('chat', user_id=user['id']) }}"
+                class="frameup-conversation{% if user['unread_count'] %} is-unread{% endif %}">
+
+                <div class="frameup-conversation-avatar-wrap">
+
+                    {% if user["profile_picture"] %}
+
+                        <img
+                            class="frameup-conversation-avatar"
+                            src="{{ url_for('static', filename='uploads/profile/' + user['profile_picture']) }}"
+                            alt="">
+
+                    {% else %}
+
+                        <span class="frameup-conversation-avatar frameup-default-avatar"
+                              aria-hidden="true">
+                            <span class="frameup-default-avatar-head"></span>
+                            <span class="frameup-default-avatar-body"></span>
+                        </span>
+
+                    {% endif %}
+
+                    {% if user["is_online"] %}
+                        <span class="frameup-online-dot"></span>
+                    {% endif %}
+
+                </div>
+
+                <div class="frameup-conversation-content">
+
+                    <strong>
+                        {{ user["username"] }}
+
+                        {% if user["is_blue_verified"] or user["is_verified"] %}
+                            <span class="frameup-blue-tick">✓</span>
+                        {% endif %}
+                    </strong>
+
+                    {% if user["last_message_content"] %}
+                        <span>
+                            {{ user["last_message_content"] }}
+                        </span>
+                    {% else %}
+                        <span>
+                            Start a conversation
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                {% if user["last_message_at"] %}
+                    <time>
+                        {{ user["last_message_at"][:10] }}
+                    </time>
+                {% endif %}
+
+            </a>
+
+        {% endfor %}
+
+    </section>
+
+</aside>
+         
+
+
+    <!-- GROUP CHAT -->
+    <main class="frameup-chat-main">
+
+        <header class="frameup-chat-header">
+
+    <a href="/messages" class="frameup-chat-back">
+        ←
+    </a>
+
+    <div class="frameup-chat-profile-pic frameup-group-header-avatar">
+
+        {% for member in members[:3] %}
+
+            <div class="frameup-group-header-member">
+
+                {% if member["profile_picture"] %}
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' + member['profile_picture']
+                        ) }}"
+                        alt="">
+
+                {% else %}
+
+                    <span>
+                        {{ member["username"][0]|upper }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="frameup-chat-user-info">
+
+        <div class="frameup-chat-name">
+
+            <strong>
+                {{ group["name"] }}
+            </strong>
+
+        </div>
+
+        <span>
+            {{ members|length }} members
+        </span>
+
+    </div>
+
+
+    <div class="frameup-chat-actions">
+
+        <button
+            type="button"
+            class="frameup-chat-action"
+            title="Group info"
+            aria-label="Group info">
+
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 10v6"></path>
+                <circle cx="12" cy="7" r="1"></circle>
+            </svg>
+
+        </button>
+
+    </div>
+
+</header>
+                 
+
+
+        <!-- MESSAGES -->
+        <section class="frameup-chat-messages" id="chatMessages">
+
+            {% if group_messages %}
+
+                {% for message in group_messages %}
+
+                    <div class="
+                        frameup-message-row
+                        {% if message['sender_id'] == session['user_id'] %}
+                            mine
+                        {% else %}
+                            theirs
+                        {% endif %}
+                    ">
+
+                        {% if message['sender_id'] != session['user_id'] %}
+                        <div class="frameup-group-sender">
+                        {{ message["sender_username"] }}
+                        </div>
+                        {% endif %}
+                        <div class="frameup-message-bubble">
+
+                            {% if message["audio_filename"] %}
+
+                                <audio
+                                    class="frameup-voice-note"
+                                    controls
+                                    src="{{ url_for('static', filename='uploads/voice_notes/' + message['audio_filename']) }}">
+                                </audio>
+
+                            {% else %}
+
+                                {{ message["content"] }}
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="frameup-message-meta">
+
+                            <span class="frameup-message-time">
+                                {{ message_local_time(message["created_at"]) }}
+                            </span>
+
+                            {% if message["sender_id"] == session["user_id"] %}
+                                <span class="frameup-message-status">
+                                    {% if message["is_read"] %}
+                                        Seen
+                                    {% else %}
+                                        Sent
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="frameup-empty-chat">
+
+                    <div class="frameup-empty-avatar">
+                        <span>{{ group["name"][0]|upper }}</span>
+                    </div>
+
+                    <h2>{{ group["name"] }}</h2>
+
+                    <p>
+                        Start the conversation with your group.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- MESSAGE INPUT -->
+        <form
+            method="POST"
+            class="frameup-message-form"
+            id="frameupGroupMessageForm">
+
+            <textarea
+                id="groupMessageInput"
+                class="frameup-message-input"
+                name="content"
+                placeholder="Message..."
+                rows="1"
+                autocomplete="off"
+                required></textarea>
+
+            <button
+                type="submit"
+                class="frameup-send-button"
+                aria-label="Send message">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 20.5 21 12 3 3.5 3.8 10l11.2 2-11.2 2z"></path>
+                </svg>
+            </button>
+
+        </form>
+
+    </main>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const messages =
+        document.getElementById("chatMessages");
+
+    if (messages) {
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    const input =
+        document.getElementById("groupMessageInput");
+
+    if (input) {
+        input.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+
+                const form =
+                    document.getElementById("frameupGroupMessageForm");
+
+                if (form && input.value.trim()) {
+                    form.submit();
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+</body>
+</html>

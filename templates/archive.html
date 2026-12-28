@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Archive • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="{{ theme }}">
+
+<nav class="profile-nav">
+
+    <a href="/" class="profile-nav-logo">
+        <img
+            src="{{ url_for('static', filename='images/frameup-logo.svg') }}"
+            alt="FrameUp">
+    </a>
+
+    <div class="profile-nav-links">
+
+        <a href="/">🏠</a>
+        <a href="/search">🔍</a>
+        <a href="/reels">🎬</a>
+        <a href="/messages">💬</a>
+        <a href="/notifications">🔔</a>
+
+    </div>
+
+</nav>
+
+
+<main class="archive-page">
+
+    <div class="archive-header">
+
+        <a href="javascript:history.back()" class="archive-back">
+            ←
+        </a>
+
+        <h1>Archive</h1>
+
+    </div>
+
+
+    <div class="archive-tabs">
+
+        <div class="archive-tab active">
+            ▦
+            <span>Posts</span>
+        </div>
+
+    </div>
+
+
+    {% if posts %}
+
+        <section class="archive-grid">
+
+            {% for post in posts %}
+
+                <div class="archive-item">
+
+                    {% if post["image_filename"] %}
+
+                        <img
+                            src="{{ url_for(
+                                'static',
+                                filename='uploads/' + post['image_filename']
+                            ) }}"
+                            alt="Archived post">
+
+                    {% else %}
+
+                        <div class="archive-text-post">
+                            {{ post["content"] }}
+                        </div>
+
+                    {% endif %}
+
+
+                    <div class="archive-overlay">
+
+                        <form
+                            method="POST"
+                            action="{{ url_for(
+                                'unarchive_post',
+                                post_id=post['id']
+                            ) }}"
+                        >
+
+                            <button type="submit">
+                                ↩ Unarchive
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    {% else %}
+
+        <div class="archive-empty">
+
+            <div class="archive-empty-icon">
+                🗃️
+            </div>
+
+            <h2>No archived posts</h2>
+
+            <p>
+                Posts you archive will appear here.
+            </p>
+
+            <a href="{{ url_for(
+                'profile',
+                username=session.get('username')
+            ) }}">
+                Back to profile
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

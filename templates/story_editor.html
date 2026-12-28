@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Story • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .story-editor-page {
+            min-height: 100vh;
+            background: var(--page-bg, #fff);
+            color: var(--text-color, #111);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .story-editor {
+            width: min(100%, 1050px);
+            display: grid;
+            grid-template-columns: minmax(300px, 520px) 320px;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .story-preview {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            height: 700px;
+            margin: auto;
+            background: #111;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .story-preview img,
+        .story-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .story-overlay-text {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            text-align: center;
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0,0,0,.7);
+            word-wrap: break-word;
+            pointer-events: none;
+        }
+
+        .story-overlay-text.top {
+            top: 70px;
+            bottom: auto;
+        }
+
+        .story-overlay-text.center {
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .story-overlay-text.bottom {
+            top: auto;
+            bottom: 80px;
+        }
+
+        .story-editor-panel {
+            background: var(--page-bg, #fff);
+            border-radius: 18px;
+            padding: 22px;
+            box-sizing: border-box;
+        }
+
+        .story-editor-panel h1 {
+            margin: 0 0 6px;
+            font-size: 25px;
+        }
+
+        .story-editor-subtitle {
+            margin: 0 0 22px;
+            opacity: .65;
+            font-size: 14px;
+        }
+
+        .editor-group {
+            margin-bottom: 18px;
+        }
+
+        .editor-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .editor-input,
+        .editor-select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background: transparent;
+            color: inherit;
+            font-size: 14px;
+        }
+
+        .editor-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .color-button {
+            width: 42px;
+            height: 42px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            padding: 0;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .editor-button {
+            width: 100%;
+            border: 0;
+            border-radius: 11px;
+            padding: 13px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #111;
+            color: #fff;
+            margin-top: 6px;
+        }
+
+        .editor-button.secondary {
+            background: #eee;
+            color: #111;
+        }
+
+        .filter-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .filter-button {
+            border: 1px solid #ddd;
+            background: transparent;
+            color: inherit;
+            padding: 9px 4px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .filter-button.active {
+            border-color: #111;
+            font-weight: 700;
+        }
+
+        @media (max-width: 850px) {
+            .story-editor-page {
+                padding: 15px;
+                align-items: flex-start;
+            }
+
+            .story-editor {
+                grid-template-columns: 1fr;
+            }
+
+            .story-preview {
+                height: min(72vh, 650px);
+            }
+
+            .story-editor-panel {
+                padding: 10px 5px 30px;
+            }
+        }
+    </style>
+</head>
+
+<body class="{{ theme }}">
+
+<div class="story-editor-page">
+
+    <div class="story-editor">
+
+        <!-- PREVIEW -->
+        <div class="story-preview" id="storyPreview">
+
+            {% if media_type == "image" %}
+
+                <img
+                    id="storyMedia"
+                    src="{{ media_url }}"
+                    alt="Story preview"
+                >
+
+            {% else %}
+
+                <video
+                    id="storyMedia"
+                    src="{{ media_url }}"
+                    controls
+                    autoplay
+                    muted
+                    loop
+                ></video>
+
+            {% endif %}
+
+            <div
+                id="storyOverlayText"
+                class="story-overlay-text center"
+            ></div>
+
+        </div>
+
+
+        <!-- EDITOR -->
+        <div class="story-editor-panel">
+
+            <h1>Edit your story</h1>
+
+            <p class="story-editor-subtitle">
+                Make it yours before you post.
+            </p>
+
+            <form
+                action="{{ url_for('stories') }}"
+                method="POST"
+                enctype="multipart/form-data"
+                id="storyEditorForm"
+            >
+
+                <input
+                    type="hidden"
+                    name="story_temp"
+                    value="{{ temp_filename }}"
+                >
+
+                <!-- TEXT -->
+                <div class="editor-group">
+
+                    <label for="overlayTextInput">
+                        ✍️ Text
+                    </label>
+
+                    <input
+                        class="editor-input"
+                        id="overlayTextInput"
+                        name="overlay_text"
+                        type="text"
+                        maxlength="120"
+                        placeholder="Add text to your story"
+                    >
+
+                </div>
+
+
+                <!-- TEXT COLOR + SIZE -->
+                <div class="editor-group">
+
+                    <label>
+                        🎨 Text style
+                    </label>
+
+                    <div class="editor-row">
+
+                        <input
+                            class="color-button"
+                            id="textColorInput"
+                            name="text_color"
+                            type="color"
+                            value="#ffffff"
+                            title="Text color"
+                        >
+
+                        <input
+                            class="editor-input"
+                            id="textSizeInput"
+                            name="text_size"
+                            type="number"
+                            min="12"
+                            max="100"
+                            value="28"
+                            placeholder="Size"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- POSITION -->
+                <div class="editor-group">
+
+                    <label for="textPositionInput">
+                        📍 Text position
+                    </label>
+
+                    <select
+                        class="editor-select"
+                        id="textPositionInput"
+                        name="text_position"
+                    >
+                        <option value="top">Top</option>
+                        <option value="center" selected>Center</option>
+                        <option value="bottom">Bottom</option>
+                    </select>
+
+                </div>
+
+
+                <!-- FILTER -->
+                <div class="editor-group">
+
+                    <label>
+                        ✨ Filter
+                    </label>
+
+                    <div class="filter-buttons">
+
+                        <button type="button"
+                                class="filter-button active"
+                                data-filter="none">
+                            Normal
+                        </button>
+
+                        <button type="button"
+                                class="filter-button"
+                                data-filter="grayscale(1)">
+                            B&W
+                        </button>
+
+                        <button type="button"
+                                class="filter-button"
+                                data-filter="sepia(.65)">
+                            Vintage
+                        </button>
+
+                        <button type="button"
+                                class="filter-button"
+                                data-filter="saturate(1.7)">
+                            Vivid
+                        </button>
+
+                        <button type="button"
+                                class="filter-button"
+                                data-filter="contrast(1.25)">
+                            Contrast
+                        </button>
+
+                        <button type="button"
+                                class="filter-button"
+                                data-filter="brightness(1.2)">
+                            Bright
+                        </button>
+
+                    </div>
+
+                    <input
+                        type="hidden"
+                        id="filterInput"
+                        name="filter_name"
+                        value="none"
+                    >
+
+                </div>
+
+
+                <!-- MUSIC -->
+                <div class="editor-group">
+
+                    <label for="musicInput">
+                        🎵 Music
+                    </label>
+
+                    <select
+                        class="editor-input"
+                        id="musicInput"
+                        name="music_name"
+                    >
+                        <option value="">No music</option>
+
+                        {% for music_name, music_info in music_library.items() %}
+                            <option
+                                value="{{ music_name }}"
+                                data-filename="{{ music_info.filename }}"
+                                data-artist="{{ music_info.artist }}"
+                            >
+                                🎵 {{ music_name }} — {{ music_info.artist }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <input
+                        type="hidden"
+                        id="musicFilenameInput"
+                        name="music_filename"
+                        value=""
+                    >
+
+                </div>
+
+
+                <!-- MENTION PEOPLE -->
+                <div class="editor-group">
+
+                    <label for="storyMentionSearch">
+                        @ Mention people
+                    </label>
+
+                    <input
+                        type="hidden"
+                        name="mentioned_users"
+                        id="story-mentioned-users"
+                        value=""
+                    >
+
+                    <input
+                        class="editor-input"
+                        id="storyMentionSearch"
+                        type="text"
+                        placeholder="Search people..."
+                        autocomplete="off"
+                    >
+
+                    <div id="story-mention-results"></div>
+
+                </div>
+
+
+                <!-- CAPTION -->
+                <div class="editor-group">
+
+                    <label for="captionInput">
+                        📝 Caption
+                    </label>
+
+                    <input
+                        class="editor-input"
+                        id="captionInput"
+                        name="caption"
+                        type="text"
+                        maxlength="220"
+                        placeholder="Add a caption..."
+                    >
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="editor-button"
+                >
+                    Post Story
+                </button>
+
+                <button
+                    type="button"
+                    class="editor-button secondary"
+                    onclick="history.back()"
+                >
+                    Cancel
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const overlay = document.getElementById("storyOverlayText");
+    const textInput = document.getElementById("overlayTextInput");
+    const colorInput = document.getElementById("textColorInput");
+    const sizeInput = document.getElementById("textSizeInput");
+    const positionInput = document.getElementById("textPositionInput");
+    const media = document.getElementById("storyMedia");
+    const filterInput = document.getElementById("filterInput");
+
+    function updateText() {
+        overlay.textContent = textInput.value;
+    }
+
+    function updateStyle() {
+
+        overlay.style.color = colorInput.value;
+
+        overlay.style.fontSize =
+            sizeInput.value + "px";
+
+        overlay.classList.remove(
+            "top",
+            "center",
+            "bottom"
+        );
+
+        overlay.classList.add(
+            positionInput.value
+        );
+    }
+
+    textInput.addEventListener("input", updateText);
+
+    colorInput.addEventListener("input", updateStyle);
+
+    sizeInput.addEventListener("input", updateStyle);
+
+    positionInput.addEventListener("change", updateStyle);
+
+
+    document.querySelectorAll(".filter-button")
+        .forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                document
+                    .querySelectorAll(".filter-button")
+                    .forEach(function(btn) {
+                        btn.classList.remove("active");
+                    });
+
+                this.classList.add("active");
+
+                const filter = this.dataset.filter;
+
+                filterInput.value = filter;
+
+                media.style.filter =
+                    filter === "none"
+                    ? "none"
+                    : filter;
+            });
+
+        });
+
+    updateText();
+    updateStyle();
+
+});
+
+const musicInput = document.getElementById("musicInput");
+const musicFilenameInput = document.getElementById("musicFilenameInput");
+
+if (musicInput && musicFilenameInput) {
+    musicInput.addEventListener("change", function () {
+        const option = this.options[this.selectedIndex];
+
+        musicFilenameInput.value =
+            option.dataset.filename || "";
+
+        this.value =
+            option.value || "";
+    });
+}
+
+</script>
+
+</body>
+</html>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const search =
+        document.getElementById("storyMentionSearch");
+
+    const results =
+        document.getElementById("story-mention-results");
+
+    const hidden =
+        document.getElementById("story-mentioned-users");
+
+    if (!search || !results || !hidden) {
+        return;
+    }
+
+    search.addEventListener("input", async function () {
+
+        const query = this.value.trim();
+
+        results.innerHTML = "";
+
+        if (!query) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                "/search_users?q=" +
+                encodeURIComponent(query)
+            );
+
+            const data = await response.json();
+
+            data.users.forEach(user => {
+
+                const button =
+                    document.createElement("button");
+
+                button.type = "button";
+                button.textContent = "@" + user.username;
+
+                button.onclick = function () {
+
+                    let selected =
+                        hidden.value
+                            ? hidden.value.split(",")
+                            : [];
+
+                    if (!selected.includes(String(user.id))) {
+                        selected.push(String(user.id));
+                    }
+
+                    hidden.value =
+                        selected.join(",");
+
+                    search.value = "";
+                    results.innerHTML = "";
+
+                    console.log(
+                        "Story mention:",
+                        user.username,
+                        user.id
+                    );
+                };
+
+                results.appendChild(button);
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Story mention search error:",
+                error
+            );
+
+        }
+
+    });
+
+});
+</script>

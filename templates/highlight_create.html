@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>New Highlight • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile.css') }}?v=4">
+</head>
+
+<body class="{{ theme }}">
+
+<div class="frameup-highlight-create-page">
+
+    <div class="frameup-highlight-create-panel">
+
+        <header class="frameup-highlight-create-header">
+
+            <a href="javascript:history.back()"
+               class="frameup-highlight-create-back">
+                ←
+            </a>
+
+            <h1>New Highlight</h1>
+
+            <span></span>
+
+        </header>
+
+        <main class="frameup-highlight-create-content">
+
+            <div class="frameup-highlight-preview">
+
+                {% for story in stories %}
+
+                    <div class="frameup-highlight-preview-item">
+
+                        {% if story["media_type"] == "video" %}
+
+                            <video
+                                muted
+                                autoplay
+                                loop
+                                playsinline>
+                                <source src="{{ url_for(
+                                    'static',
+                                    filename='uploads/stories/' + story['media_filename']
+                                ) }}">
+                            </video>
+
+                        {% else %}
+
+                            <img
+                                src="{{ url_for(
+                                    'static',
+                                    filename='uploads/stories/' + story['media_filename']
+                                ) }}"
+                                alt="Selected Story">
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('create_highlight') }}"
+                  class="frameup-highlight-create-form">
+
+                {% for story_id in story_ids %}
+                    <input
+                        type="hidden"
+                        name="story_ids"
+                        value="{{ story_id }}">
+                {% endfor %}
+
+                <label for="highlightTitle">
+                    Highlight name
+                </label>
+
+                <input
+                    id="highlightTitle"
+                    type="text"
+                    name="title"
+                    maxlength="30"
+                    placeholder="Highlight name"
+                    autocomplete="off"
+                    required>
+
+                <button type="submit">
+                    Done
+                </button>
+
+            </form>
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

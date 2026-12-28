@@ -1,0 +1,4786 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reels • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calls.css') }}">
+</head>
+
+<body class="{{ theme }} reels-page">
+
+{# Sidebar removed from Reels page #}
+
+
+<main class="frameup-reels">
+
+    <div class="reels-topbar">
+
+        <strong>reels</strong>
+
+        <button
+            type="button"
+            class="reels-camera-button" style="position:fixed!important;top:10px!important;right:20px!important;width:42px!important;height:42px!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:999999!important;pointer-events:auto!important;"
+            aria-label="Create Reel"
+            onclick="window.location.href='/create/reel'"
+        >
+            <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="5" width="18" height="14" rx="3"/>
+                <path d="M8 5l2-2h4l2 2"/>
+                <circle cx="12" cy="12" r="4"/>
+            </svg>
+        </button>
+
+    </div>
+
+{% for reel in reels %}
+
+<article id="reel-{{ reel['id'] }}"
+         class="frameup-reel"
+         data-reel-id="{{ reel['id'] }}">
+
+    <!-- VIDEO -->
+
+    <div class="frameup-reel-video">
+
+        <video
+            class="frameup-reel-player"
+            src="{{ url_for(
+                'static',
+                filename='uploads/reels/' + reel['video_filename']
+            ) }}"
+            {% if reel['cover_filename'] %}
+            poster="{{ url_for(
+                'static',
+                filename='uploads/reels/covers/' + reel['cover_filename']
+            ) }}"
+            {% endif %}
+            loop
+            playsinline
+            preload="metadata"
+        ></video>
+
+        {% if reel['music_filename'] %}
+        <audio
+            class="reel-music-player"
+            src="{{ url_for(
+                'static',
+                filename='uploads/story_music/' + reel['music_filename']
+            ) }}"
+            loop
+            preload="metadata"
+            data-start="{{ reel['music_start'] if reel['music_start'] is not none else 0 }}"
+            data-end="{{ reel['music_end'] if reel['music_end'] is not none else 0 }}"
+        ></audio>
+        {% endif %}
+
+    </div>
+
+    <div class="reel-top-gradient"></div>
+    <div class="reel-bottom-gradient"></div>
+
+    <div class="reel-progress">
+        <span></span>
+    </div>
+
+    <div class="reel-like-burst">
+        ♥
+    </div>
+
+
+    <!-- MUTE -->
+
+    <button
+        type="button"
+        class="reel-mute-button"
+        aria-label="Mute video"
+    >
+        🫷
+    </button>
+
+
+    <!-- BOTTOM INFORMATION -->
+
+    <div class="reel-bottom-info">
+
+        <div class="reel-user-line">
+
+            <a
+                href="/profile/{{ reel['username'] }}"
+                class="reel-avatar"
+            >
+
+                {% if reel['profile_picture'] %}
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' + reel['profile_picture']
+                        ) }}"
+                        alt=""
+                    >
+
+                {% else %}
+
+                    <span>
+                        {{ reel['username'][0]|upper }}
+                    </span>
+
+                {% endif %}
+
+            </a>
+
+
+            <a
+                href="/profile/{{ reel['username'] }}"
+                class="reel-username"
+            >
+                {{ reel['username'] }}
+            </a>
+
+            {% if reel['is_blue_verified']|int == 1 %}
+                <span class="reel-verified" aria-label="Verified" title="Verified">
+                    <span class="reel-verified-check">✓</span>
+                </span>
+            {% endif %}
+
+
+
+
+
+            {% if reel['user_id'] != session['user_id'] %}
+
+                <form
+                    method="POST"
+                    action="/follow/{{ reel['user_id'] }}"
+                    class="reel-follow-form"
+                >
+                    <button
+                        type="submit"
+                        class="reel-follow-button
+                            {% if reel['is_following'] %}
+                                is-following
+                            {% elif reel['has_pending_request'] %}
+                                is-requested
+                            {% endif %}"
+                    >
+                        {% if reel['is_following'] %}
+                            Following
+                        {% elif reel['has_pending_request'] %}
+                            Requested
+                        {% else %}
+                            Follow
+                        {% endif %}
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if reel['caption'] %}
+
+            <div class="reel-caption">
+                {{ reel['caption'] }}
+            </div>
+
+        {% endif %}
+
+
+        <div
+            class="reel-audio-row {% if reel['music_filename'] %}has-music{% endif %}"
+            {% if reel['music_filename'] %}title="Playing selected music"{% endif %}
+        >
+
+            <span class="reel-audio-icon">♪</span>
+
+            <span class="reel-audio-text">
+
+                {% if reel['music_filename'] %}
+
+                    {% set ns = namespace(
+                        name=reel['music_filename'],
+                        artist="FrameUp Music"
+                    ) %}
+
+                    {% for music_name, music_info in music_library.items() %}
+
+                        {% if music_info['filename'] == reel['music_filename'] %}
+
+                            {% set ns.name = music_name %}
+                            {% set ns.artist = music_info['artist'] %}
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    <span class="reel-audio-name">
+                        {{ ns.name }}
+                    </span>
+
+                    <span class="reel-audio-separator">·</span>
+
+                    <span class="reel-audio-artist">
+                        {{ ns.artist }}
+                    </span>
+
+                {% else %}
+
+                    <span class="reel-audio-name">
+                        Original audio
+                    </span>
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTIONS -->
+
+    <aside class="reel-actions">
+
+        <!-- LIKE -->
+
+        <form
+            method="POST"
+            action="/reel/{{ reel['id'] }}/like"
+            class="reel-action-form like-form"
+        >
+
+            <button
+                type="submit"
+                class="reel-action-button {% if reel['user_liked'] %}liked{% endif %}"
+            >
+
+                <span class="reel-action-icon like-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M20.84 8.61c0 5.54-8.84 10.39-8.84 10.39S3.16 14.15 3.16 8.61A4.61 4.61 0 0 1 12 6.18a4.61 4.61 0 0 1 8.84 2.43Z"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              {% if reel['user_liked'] %}fill="currentColor"{% endif %}></path>
+                    </svg>
+                </span>
+
+                <span class="reel-action-count">
+                    {{ reel['like_count'] }}
+                </span>
+
+            </button>
+
+        </form>
+
+
+        <!-- COMMENTS -->
+
+        <button
+            type="button"
+            class="reel-action-button comments-button"
+        >
+
+            <span class="reel-action-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M20 11.5a8 8 0 0 1-8 8H5l-2 2v-4.5a8 8 0 1 1 17-5.5Z"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"></path>
+                </svg>
+            </span>
+
+            <span class="reel-action-count">
+                {{ reel['comment_count'] }}
+            </span>
+
+        </button>
+
+
+        <!-- VIEWS -->
+
+        <div class="reel-view-count">
+            <span class="reel-view-count-icon">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+        <circle cx="12" cy="12" r="2.5"
+                stroke="currentColor"
+                stroke-width="2"></circle>
+    </svg>
+</span>
+            <span>
+                {{ reel['view_count'] }} views
+            </span>
+        </div>
+
+
+        <!-- REPOST -->
+
+        <form
+            method="POST"
+            action="/reel/{{ reel['id'] }}/repost"
+            class="reel-action-form"
+        >
+
+            <button
+                type="submit"
+                class="reel-action-button"
+            >
+
+                <span class="reel-action-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M17 3l4 4-4 4"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"></path>
+                        <path d="M3 7h14"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"></path>
+                        <path d="M7 21l-4-4 4-4"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"></path>
+                        <path d="M21 17H7"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"></path>
+                    </svg>
+                </span>
+
+                <span class="reel-action-count">
+                    Repost
+                </span>
+
+            </button>
+
+        </form>
+
+
+        <!-- SHARE -->
+
+        <button
+            type="button"
+            class="reel-action-button share-button"
+        >
+
+            <span class="reel-action-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M22 2 11 13"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"></path>
+                    <path d="m22 2-7 20-4-9-9-4 20-7Z"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"></path>
+                </svg>
+            </span>
+
+            <span class="reel-action-count">
+                Share
+            </span>
+
+        </button>
+
+
+        <!-- SAVE -->
+
+        <form
+            method="POST"
+            action="/reel/{{ reel['id'] }}/save"
+            class="reel-action-form save-reel-form"
+        >
+
+            <button
+                type="submit"
+                class="reel-action-button save-reel-button {% if reel['user_saved'] %}saved{% endif %}"
+                title="{% if reel['user_saved'] %}Remove from saved{% else %}Save Reel{% endif %}"
+            >
+
+                <span class="reel-action-icon save-reel-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M6 3.5A1.5 1.5 0 0 1 7.5 2h9A1.5 1.5 0 0 1 18 3.5V22l-6-3.8L6 22V3.5Z"
+                        ></path>
+                    </svg>
+                </span>
+
+                <span class="reel-action-count">
+                    {% if reel['user_saved'] %}
+                        Saved
+                    {% else %}
+                        Save
+                    {% endif %}
+                </span>
+
+            </button>
+
+        </form>
+
+
+        <!-- MORE -->
+
+        <button
+            type="button"
+            class="reel-action-button more-button"
+        >
+
+            <span class="reel-action-icon">
+                ⋯
+            </span>
+
+        </button>
+
+
+        <!-- AUDIO -->
+
+        <div class="reel-audio-cover">
+            ♪
+        </div>
+
+    </aside>
+
+</article>
+
+{% endfor %}
+
+
+{% if not reels %}
+
+<div class="reels-empty">
+
+    <div class="reels-empty-icon">
+        ▶
+    </div>
+
+    <h2>No Reels yet</h2>
+
+    <p>
+        Reels you create or discover will appear here.
+    </p>
+
+</div>
+
+{% endif %}
+
+</main>
+
+
+<!-- =====================================================
+     MORE PANEL
+     ===================================================== -->
+
+<section class="reel-more-menu">
+
+    <button
+        type="button"
+        class="more-save-button"
+    >
+        Save Reel
+    </button>
+
+    <button
+        type="button"
+        class="more-copy-link"
+    >
+        Copy link
+    </button>
+
+    <form
+        method="POST"
+        class="reel-more-action-form"
+        id="reelNotInterestedForm"
+    >
+        <button
+            type="submit"
+            class="reel-not-interested-button"
+        >
+            Not interested
+        </button>
+    </form>
+
+    <form
+        method="POST"
+        class="reel-more-action-form"
+        id="reelReportForm"
+    >
+
+        <select
+            name="reason"
+            id="reelReportReason"
+            class="reel-report-reason"
+        >
+            <option value="Spam">Spam</option>
+            <option value="Bullying or harassment">
+                Bullying or harassment
+            </option>
+            <option value="Scam or fraud">
+                Scam or fraud
+            </option>
+            <option value="Violence or dangerous content">
+                Violence or dangerous content
+            </option>
+            <option value="Something else">
+                Something else
+            </option>
+        </select>
+
+        <button
+            type="submit"
+            class="reel-report-button"
+        >
+            Report
+        </button>
+
+    </form>
+
+    <button
+        type="button"
+        class="more-cancel"
+    >
+        Cancel
+    </button>
+
+</section>
+<!-- =====================================================
+     FRAMEUP — REEL COMMENTS PANEL
+     ===================================================== -->
+
+<section
+    class="frameup-comments-panel"
+    id="frameupCommentsPanel"
+    aria-hidden="true"
+    style="display:none !important;"
+>
+
+    <div
+        class="frameup-comments-backdrop"
+        data-comments-close
+    ></div>
+
+    <div
+        class="frameup-comments-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="frameupCommentsTitle"
+    >
+
+        <div class="frameup-comments-header">
+
+            <button
+                type="button"
+                class="reel-panel-close"
+                data-comments-close
+                aria-label="Close comments"
+            >
+                ×
+            </button>
+
+            <h2 id="frameupCommentsTitle">
+                Comments
+            </h2>
+
+            <span class="frameup-comments-header-space"></span>
+
+        </div>
+
+        <div class="reel-comments-list">
+            <div class="reel-panel-loading">
+                Loading comments...
+            </div>
+        </div>
+
+        <form
+            class="reel-comment-form"
+            autocomplete="off"
+        >
+
+            <input
+                type="text"
+                name="content"
+                placeholder="Add a comment..."
+                maxlength="500"
+                required
+            >
+
+            <button type="submit">
+                Post
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- =====================================================
+     FRAMEUP — NEW REEL SHARE PANEL
+     ===================================================== -->
+
+<section class="frameup-share-panel" id="frameupSharePanel" aria-hidden="true">
+
+    <div class="frameup-share-backdrop" data-share-close></div>
+
+    <div class="frameup-share-sheet" role="dialog" aria-modal="true" aria-labelledby="frameupShareTitle">
+
+        <div class="frameup-share-header">
+            <button type="button" class="frameup-share-close" data-share-close aria-label="Close share panel">
+                ×
+            </button>
+
+            <h2 id="frameupShareTitle">Share</h2>
+
+            <span class="frameup-share-header-space"></span>
+        </div>
+
+        <div class="frameup-share-preview" id="frameupSharePreview">
+            <video
+                id="frameupSharePreviewVideo"
+                muted
+                playsinline
+                preload="metadata"
+            ></video>
+        </div>
+
+        <div class="frameup-share-search-wrap">
+            <span class="frameup-share-search-icon">⌕</span>
+            <input
+                type="search"
+                id="frameupShareSearch"
+                class="frameup-share-search"
+                placeholder="Search"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="frameup-share-quick-actions">
+
+            <button type="button" class="frameup-share-quick-action" data-share-action="copy">
+                <span class="frameup-share-quick-icon">🔗</span>
+                <span>Copy link</span>
+            </button>
+
+            <button type="button" class="frameup-share-quick-action" data-share-action="message">
+                <span class="frameup-share-quick-icon">✈</span>
+                <span>Send in message</span>
+            </button>
+
+        </div>
+
+        <div class="frameup-share-people" id="frameupSharePeople">
+            <div class="frameup-share-empty">
+                Search for people to share this Reel with.
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<style>
+
+/* =========================================================
+   FRAMEUP — NEW REEL SHARE PANEL
+   ========================================================= */
+
+.frameup-share-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+}
+
+.frameup-share-panel.is-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.frameup-share-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.frameup-share-sheet {
+    position: relative;
+    z-index: 1;
+    width: 440px;
+    max-width: calc(100vw - 32px);
+    height: 520px;
+    max-height: calc(100vh - 40px);
+
+    background: var(--page-bg, #fff);
+    color: var(--text-color, #111);
+
+    border-radius: 16px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.28);
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.frameup-share-header {
+    height: 58px;
+    min-height: 58px;
+
+    display: grid;
+    grid-template-columns: 58px 1fr 58px;
+    align-items: center;
+
+    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.frameup-share-header h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.frameup-share-close {
+    width: 40px;
+    height: 40px;
+    margin-left: 9px;
+
+    border: 0;
+    background: transparent;
+    color: inherit;
+
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+
+    border-radius: 50%;
+}
+
+.frameup-share-close:hover {
+    background: rgba(128, 128, 128, 0.12);
+}
+
+.frameup-share-header-space {
+    width: 58px;
+}
+
+.frameup-share-preview {
+    width: 100%;
+    height: 150px;
+    padding: 12px 18px 4px;
+    box-sizing: border-box;
+}
+
+.frameup-share-preview video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #000;
+}
+
+.frameup-share-search-wrap {
+    position: relative;
+    margin: 16px 20px 14px;
+}
+
+.frameup-share-search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    font-size: 19px;
+    opacity: 0.55;
+
+    pointer-events: none;
+}
+
+.frameup-share-search {
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+
+    border: 0;
+    border-radius: 10px;
+
+    padding: 0 14px 0 40px;
+
+    background: rgba(128, 128, 128, 0.12);
+    color: inherit;
+
+    outline: none;
+    font-size: 14px;
+}
+
+.frameup-share-search:focus {
+    background: rgba(128, 128, 128, 0.17);
+}
+
+.frameup-share-quick-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px 16px;
+}
+
+.frameup-share-quick-action {
+    flex: 1;
+
+    min-height: 70px;
+
+    border: 0;
+    border-radius: 12px;
+
+    background: transparent;
+    color: inherit;
+
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    font-size: 13px;
+}
+
+.frameup-share-quick-action:hover {
+    background: rgba(128, 128, 128, 0.10);
+}
+
+.frameup-share-quick-icon {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(128, 128, 128, 0.12);
+
+    font-size: 20px;
+}
+
+.frameup-share-people {
+    flex: 1;
+    overflow-y: auto;
+
+    padding: 4px 20px 20px;
+}
+
+.frameup-share-empty {
+    padding: 30px 15px;
+
+    text-align: center;
+
+    font-size: 14px;
+    opacity: 0.6;
+}
+
+body.dark .frameup-share-sheet {
+    background: #181818;
+    color: #fff;
+}
+
+
+
+/* =========================================================
+   REELS FOUNDATION
+   ========================================================= */
+
+body.reels-page {
+
+    margin: 0;
+
+    overflow: hidden;
+
+    background: var(--bg-color, #fff);
+}
+
+
+body.reels-page .frameup-reels {
+
+    position: fixed;
+
+    inset: 0 0 0 245px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    background: var(--bg-color, #fff);
+
+    scroll-snap-type: y mandatory;
+
+    scrollbar-width: none;
+}
+
+
+body.reels-page .frameup-reels::-webkit-scrollbar {
+    display: none;
+}
+
+
+body.reels-page .frameup-reel {
+
+    position: relative;
+
+    width: min(100%, 520px);
+
+    height: 100vh;
+    min-height: 100vh;
+
+    flex: 0 0 100vh;
+
+    overflow: hidden;
+
+    background: #000;
+
+    scroll-snap-align: start;
+
+    scroll-snap-stop: always;
+}
+
+
+/* =========================================================
+   VIDEO
+   ========================================================= */
+
+body.reels-page .frameup-reel-video {
+
+    position: absolute;
+
+    inset: 0;
+
+    background: #000;
+}
+
+
+body.reels-page .frameup-reel-player {
+
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   MUTE
+   ========================================================= */
+
+body.reels-page .reel-mute-button {
+
+    position: absolute;
+
+    top: 22px;
+    right: 18px;
+
+    width: 38px;
+    height: 38px;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: rgba(0,0,0,.55);
+
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 16px;
+
+    cursor: pointer;
+
+    z-index: 30;
+}
+
+
+/* =========================================================
+   BOTTOM INFO
+   ========================================================= */
+
+body.reels-page .reel-bottom-info {
+
+    position: absolute;
+
+    left: 18px;
+    right: 82px;
+    bottom: 25px;
+
+    z-index: 10;
+
+    color: white;
+
+    text-shadow: 0 1px 4px rgba(0,0,0,.9);
+}
+
+
+body.reels-page .reel-user-line {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 10px;
+}
+
+
+body.reels-page .reel-avatar {
+
+    width: 36px;
+    height: 36px;
+
+    flex: 0 0 36px;
+
+    border-radius: 50%;
+
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #555;
+
+    color: white;
+
+    font-weight: 700;
+
+    text-decoration: none;
+}
+
+
+body.reels-page .reel-avatar img {
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+
+body.reels-page .reel-username {
+
+    color: white;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    text-decoration: none;
+}
+
+
+body.reels-page .reel-verified {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+
+    margin-left: 4px;
+
+    background: transparent;
+
+    color: #0095f6;
+    font-size: 0;
+    line-height: 0;
+
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+
+body.reels-page .reel-verified::before {
+    content: none !important;
+}
+
+body.reels-page .reel-verified svg {
+    display: block;
+    width: 17px !important;
+    height: 17px !important;
+    color: #0866ff !important;
+    overflow: visible;
+}
+
+
+body.reels-page .reel-follow-button {
+
+    margin-left: 5px;
+
+    padding: 5px 12px;
+
+    border: 1px solid rgba(255,255,255,.85);
+
+    border-radius: 6px;
+
+    background: transparent;
+
+    color: white;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+body.reels-page .reel-caption {
+
+    max-width: 400px;
+
+    margin-bottom: 10px;
+
+    font-size: 14px;
+
+    line-height: 1.4;
+
+    word-break: break-word;
+}
+
+
+body.reels-page .reel-audio-row {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    width: fit-content;
+    max-width: min(72vw, 360px);
+
+    font-size: 13px;
+
+    color: rgba(255, 255, 255, .92);
+
+    cursor: pointer;
+
+    transition:
+        opacity .18s ease,
+        transform .18s ease;
+}
+
+body.reels-page .reel-audio-row:hover {
+
+    opacity: .82;
+
+    transform: translateX(2px);
+}
+
+body.reels-page .reel-audio-icon {
+
+    flex: 0 0 auto;
+
+    font-size: 15px;
+
+    line-height: 1;
+
+    font-weight: 700;
+}
+
+body.reels-page .reel-audio-text {
+
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+    overflow: hidden;
+
+    white-space: nowrap;
+
+    text-overflow: ellipsis;
+}
+
+body.reels-page .reel-audio-name {
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    font-weight: 600;
+}
+
+body.reels-page .reel-audio-artist {
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    opacity: .72;
+}
+
+body.reels-page .reel-audio-separator {
+
+    flex: 0 0 auto;
+
+    opacity: .55;
+}
+
+body.reels-page .reel-audio-row.has-music {
+
+    font-weight: 500;
+}
+
+
+/* =========================================================
+   ACTION RAIL
+   ========================================================= */
+
+body.reels-page .reel-actions {
+
+    position: absolute;
+
+    right: 14px;
+    bottom: 24px;
+
+    width: 50px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 17px;
+
+    z-index: 20;
+}
+
+
+body.reels-page .reel-action-form {
+
+    margin: 0;
+    padding: 0;
+}
+
+
+body.reels-page .reel-action-button {
+
+    width: 50px;
+
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    color: white;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 4px;
+
+    cursor: pointer;
+
+    text-shadow: 0 1px 4px #000;
+}
+
+
+body.reels-page .reel-action-icon {
+
+    font-size: 27px;
+
+    line-height: 1;
+}
+
+
+body.reels-page .reel-action-count {
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+body.reels-page .reel-action-button.liked .like-icon {
+
+    color: #ff3040;
+}
+
+
+body.reels-page .reel-audio-cover {
+
+    width: 38px;
+    height: 38px;
+
+    border: 2px solid white;
+
+    border-radius: 8px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background: #333;
+
+    color: white;
+
+    font-size: 20px;
+}
+
+
+
+/* =========================================================
+   REELS TOP BAR
+   ========================================================= */
+
+body.reels-page .reels-topbar {
+
+    position: fixed;
+
+    top: 0;
+    left: 245px;
+
+    width: calc(100% - 245px);
+
+    height: 64px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    box-sizing: border-box;
+
+    padding: 0 24px;
+
+    color: white;
+
+    z-index: 50;
+
+    pointer-events: none;
+}
+
+
+body.reels-page .reels-topbar strong {
+
+    font-size: 20px;
+
+    font-weight: 700;
+
+    letter-spacing: -.3px;
+
+    text-shadow: 0 1px 5px rgba(0,0,0,.8);
+}
+
+
+body.reels-page .reels-camera-button {
+
+    width: 40px;
+    height: 40px;
+
+    border: 0;
+
+    background: transparent;
+
+    color: white;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    pointer-events: auto;
+}
+
+
+body.reels-page .reels-camera-button svg {
+
+    width: 25px;
+    height: 25px;
+
+    stroke: currentColor;
+
+    stroke-width: 1.8;
+}
+
+
+/* =========================================================
+   VIDEO GRADIENTS
+   ========================================================= */
+
+body.reels-page .reel-top-gradient {
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 150px;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(0,0,0,.52),
+            rgba(0,0,0,0)
+        );
+
+    pointer-events: none;
+
+    z-index: 3;
+}
+
+
+body.reels-page .reel-bottom-gradient {
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 260px;
+
+    background:
+        linear-gradient(
+            to top,
+            rgba(0,0,0,.72),
+            rgba(0,0,0,.28) 48%,
+            rgba(0,0,0,0)
+        );
+
+    pointer-events: none;
+
+    z-index: 3;
+}
+
+
+/* =========================================================
+   PROGRESS BAR
+   ========================================================= */
+
+body.reels-page .reel-progress {
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 3px;
+
+    background: rgba(255,255,255,.25);
+
+    z-index: 40;
+}
+
+
+body.reels-page .reel-progress span {
+
+    display: block;
+
+    width: 0;
+    height: 100%;
+
+    background: white;
+
+    transition: width .08s linear;
+}
+
+
+/* =========================================================
+   DOUBLE-CLICK LIKE
+   ========================================================= */
+
+body.reels-page .reel-like-burst {
+
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%) scale(.2);
+
+    opacity: 0;
+
+    color: white;
+
+    font-size: 105px;
+
+    line-height: 1;
+
+    pointer-events: none;
+
+    z-index: 35;
+
+    text-shadow:
+        0 5px 25px rgba(0,0,0,.45);
+}
+
+
+body.reels-page .reel-like-burst.show {
+
+    animation: reelLikeBurst .65s ease forwards;
+}
+
+
+@keyframes reelLikeBurst {
+
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.2);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    45% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(.95);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+}
+
+
+/* =========================================================
+   BUTTON POLISH
+   ========================================================= */
+
+body.reels-page .reel-action-button {
+
+    transition:
+        transform .15s ease,
+        opacity .15s ease;
+}
+
+
+body.reels-page .reel-action-button:hover {
+
+    transform: scale(1.08);
+
+    opacity: .92;
+}
+
+
+body.reels-page .reel-action-button:active {
+
+    transform: scale(.88);
+}
+
+
+body.reels-page .reel-mute-button {
+
+    transition:
+        transform .15s ease,
+        background .15s ease;
+}
+
+
+body.reels-page .reel-mute-button:hover {
+
+    transform: scale(1.06);
+
+    background: rgba(0,0,0,.72);
+}
+
+
+body.reels-page .reel-follow-button {
+
+    transition:
+        background .15s ease,
+        transform .15s ease;
+}
+
+
+body.reels-page .reel-follow-button:hover {
+
+    background: rgba(255,255,255,.14);
+
+    transform: scale(1.03);
+}
+
+
+/* =========================================================
+   BETTER AUDIO COVER
+   ========================================================= */
+
+body.reels-page .reel-audio-cover {
+
+    position: relative;
+
+    overflow: hidden;
+
+    animation: reelDiscSpin 5s linear infinite;
+}
+
+
+body.reels-page .reel-audio-cover::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 15px;
+    height: 15px;
+
+    border-radius: 50%;
+
+    background: #111;
+
+    border: 3px solid #777;
+}
+
+
+@keyframes reelDiscSpin {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE TOP BAR
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    body.reels-page .reels-topbar {
+
+        left: 0;
+
+        width: 100%;
+
+        padding:
+            0 16px;
+    }
+
+    body.reels-page .reel-top-gradient {
+        height: 120px;
+    }
+
+    body.reels-page .reel-bottom-gradient {
+        height: 300px;
+    }
+
+}
+
+
+/* =========================================================
+   EMPTY
+   ========================================================= */
+
+body.reels-page .reels-empty {
+
+    width: 100%;
+    height: 100vh;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    color: white;
+
+    text-align: center;
+}
+
+
+body.reels-page .reels-empty-icon {
+
+    width: 68px;
+    height: 68px;
+
+    border: 2px solid white;
+
+    border-radius: 50%;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: 25px;
+
+    margin-bottom: 18px;
+}
+
+
+body.reels-page .reels-empty h2 {
+    margin: 0 0 8px;
+}
+
+
+body.reels-page .reels-empty p {
+
+    margin: 0;
+
+    color: #aaa;
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   COMMENTS
+   ========================================================= */
+
+body.reels-page .reel-comments-list {
+
+    flex: 1;
+
+    overflow-y: auto;
+
+    padding: 15px;
+}
+
+
+body.reels-page .reel-comment {
+
+    display: flex;
+
+    gap: 10px;
+
+    margin-bottom: 18px;
+}
+
+
+body.reels-page .reel-comment-avatar {
+
+    width: 34px;
+    height: 34px;
+
+    flex: 0 0 34px;
+
+    border-radius: 50%;
+
+    overflow: hidden;
+
+    background: #ddd;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+}
+
+
+body.reels-page .reel-comment-avatar img {
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+
+body.reels-page .reel-comment-body {
+
+    flex: 1;
+
+    min-width: 0;
+}
+
+
+body.reels-page .reel-comment-user {
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    margin-right: 5px;
+}
+
+
+body.reels-page .reel-comment-text {
+
+    margin-top: 3px;
+
+    font-size: 14px;
+
+    line-height: 1.35;
+
+    word-break: break-word;
+}
+
+
+body.reels-page .reel-comment-like {
+
+    border: 0;
+
+    background: transparent;
+
+    color: #777;
+
+    cursor: pointer;
+
+    font-size: 12px;
+}
+
+
+body.reels-page .reel-comment-like.liked {
+
+    color: #ed4956;
+}
+
+
+body.reels-page .reel-comment-form {
+
+    display: flex;
+
+    gap: 8px;
+
+    padding: 12px;
+
+    border-top: 1px solid #ddd;
+}
+
+
+body.reels-page .reel-comment-form input {
+
+    flex: 1;
+
+    min-width: 0;
+
+    height: 40px;
+
+    padding: 0 13px;
+
+    border: 1px solid #ccc;
+
+    border-radius: 20px;
+
+    outline: none;
+
+    background: transparent;
+
+    color: inherit;
+}
+
+
+body.reels-page .reel-comment-form button {
+
+    border: 0;
+
+    background: transparent;
+
+    color: #0095f6;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+body.reels-page .reel-panel-loading {
+
+    padding: 35px 10px;
+
+    text-align: center;
+
+    color: #888;
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   DOUBLE-TAP LIKE ANIMATION
+   ========================================================= */
+
+body.reels-page .reel-double-like {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 20;
+    transform: translate(-50%, -50%) scale(.45);
+    font-size: 105px;
+    line-height: 1;
+    color: #fff;
+    text-shadow:
+        0 5px 18px rgba(0, 0, 0, .35);
+    pointer-events: none;
+    opacity: 0;
+}
+
+body.reels-page .reel-double-like.show {
+    animation: frameupDoubleLike .72s ease forwards;
+}
+
+@keyframes frameupDoubleLike {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.45);
+    }
+
+    18% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    38% {
+        transform: translate(-50%, -50%) scale(.98);
+    }
+
+    65% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.12);
+    }
+}
+
+
+/* =========================================================
+   MORE MENU
+   ========================================================= */
+
+body.reels-page .reel-more-menu {
+
+    position: fixed;
+
+    left: 50%;
+    bottom: 20px;
+
+    width: min(380px, calc(100% - 30px));
+
+    transform: translate(-50%, 150%);
+
+    background: white;
+
+    color: #111;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    z-index: 120;
+
+    transition: transform .25s ease;
+}
+
+
+body.reels-page.more-open .reel-more-menu {
+
+    transform: translate(-50%, 0);
+}
+
+
+body.reels-page .reel-more-menu button {
+
+    width: 100%;
+
+    padding: 16px;
+
+    border: 0;
+
+    border-bottom: 1px solid #ddd;
+
+    background: transparent;
+
+    color: inherit;
+
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+
+body.reels-page .reel-more-menu .more-cancel {
+
+    border-bottom: 0;
+
+    font-weight: 700;
+}
+
+
+@media (max-width: 700px) {
+
+    body.reels-page .frameup-reels {
+        left: 0;
+    }
+
+    body.reels-page .frameup-reel {
+        width: 100%;
+    }
+
+    body.reels-page .reel-bottom-info {
+        left: 14px;
+        right: 76px;
+        bottom: 18px;
+    }
+
+    body.reels-page .reel-actions {
+        right: 9px;
+        bottom: 18px;
+    }
+
+}
+
+</style>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const page = document.body;
+
+    /* =====================================================
+       FRAMEUP REEL VIDEO + MUSIC PLAYBACK
+       ===================================================== */
+
+    const reelCards =
+        [...document.querySelectorAll(".frameup-reel")];
+
+    const reelVideos =
+        [...document.querySelectorAll(".frameup-reel-player")];
+
+    /* Compatibility aliases for the remaining Reel controls */
+    const cards = reelCards;
+    const videos = reelVideos;
+
+    let activeReelId = null;
+
+    /* =====================================================
+       FRAMEUP — REEL COMMENTS PANEL
+       ===================================================== */
+
+    const commentsPanel =
+        document.getElementById("frameupCommentsPanel");
+
+    if (commentsPanel) {
+        commentsPanel.classList.remove("is-open");
+        commentsPanel.setAttribute("aria-hidden", "true");
+    }
+
+    /* =====================================================
+       FRAMEUP — NEW REEL SHARE PANEL
+       ===================================================== */
+
+    const sharePanel =
+        document.getElementById("frameupSharePanel");
+
+    const shareSearch =
+        document.getElementById("frameupShareSearch");
+
+    const sharePreviewVideo =
+        document.getElementById("frameupSharePreviewVideo");
+
+    const shareButtons =
+        document.querySelectorAll(".share-button");
+
+    function openFrameUpShare(button) {
+
+        const reelCard =
+            button.closest(".frameup-reel");
+
+        if (!reelCard) return;
+
+        activeReelId =
+            reelCard.dataset.reelId;
+
+        const reelVideo =
+            reelCard.querySelector(".frameup-reel-player");
+
+        if (sharePreviewVideo && reelVideo) {
+
+            sharePreviewVideo.src =
+                reelVideo.currentSrc ||
+                reelVideo.src;
+
+            if (reelVideo.poster) {
+                sharePreviewVideo.poster =
+                    reelVideo.poster;
+            }
+
+        }
+
+        sharePanel.classList.add("is-open");
+        sharePanel.setAttribute("aria-hidden", "false");
+
+        shareSearch.value = "";
+
+        searchFrameUpShareUsers("");
+
+        console.log(
+            "FrameUp Share opened for Reel:",
+            activeReelId
+        );
+
+    }
+
+    function closeFrameUpShare() {
+
+        sharePanel.classList.remove("is-open");
+        sharePanel.setAttribute("aria-hidden", "true");
+
+    }
+
+    shareButtons.forEach(button => {
+
+        button.addEventListener("click", () => {
+            openFrameUpShare(button);
+        });
+
+    });
+
+    sharePanel
+        .querySelectorAll("[data-share-close]")
+        .forEach(element => {
+
+            element.addEventListener("click", () => {
+                closeFrameUpShare();
+            });
+
+        });
+
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Escape" &&
+            sharePanel.classList.contains("is-open")) {
+
+            closeFrameUpShare();
+
+        }
+
+    });
+
+    /* =====================================================
+       FRAMEUP — SHARE USER SEARCH
+       ===================================================== */
+
+    let shareSearchTimer = null;
+
+    async function searchFrameUpShareUsers(query = "") {
+
+        const people =
+            document.getElementById("frameupSharePeople");
+
+        if (!people) return;
+
+        query = query.trim();
+
+        people.innerHTML = `
+            <div class="frameup-share-empty">
+                Loading people...
+            </div>
+        `;
+
+        try {
+
+            const response =
+                await fetch(
+                    `/reel/share-users?q=${encodeURIComponent(query)}`
+                );
+
+            if (!response.ok) {
+                throw new Error("User search failed.");
+            }
+
+            const data =
+                await response.json();
+
+            if (!data.users || data.users.length === 0) {
+
+                people.innerHTML = `
+                    <div class="frameup-share-empty">
+                        ${query ? "No users found." : "No people to show."}
+                    </div>
+                `;
+
+                return;
+            }
+
+            people.innerHTML = data.users.map(user => {
+
+                const username =
+                    user.username || "User";
+
+                const avatar =
+                    user.profile_picture
+                        ? `/static/uploads/profile/${user.profile_picture}`
+                        : "";
+
+                const safeAvatar =
+                    avatar
+                        ? `
+                            <img
+                                src="${avatar}"
+                                alt="${username}"
+                                class="frameup-share-avatar-image"
+                                style="width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;border-radius:50%;object-fit:cover;display:block;"
+                            >
+                          `
+                        : `
+                            <div
+                                class="frameup-share-avatar-placeholder"
+                                style="width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;border-radius:50%;overflow:hidden;background:#d3d3d3 !important;display:flex;align-items:center;justify-content:center;"
+                            >
+                                <svg
+                                    width="40"
+                                    height="40"
+                                    viewBox="0 0 40 40"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="20"
+                                        cy="15"
+                                        r="7"
+                                        fill="#ffffff"
+                                    />
+                                    <path
+                                        d="M7 38c1.5-9 6.5-14 13-14s11.5 5 13 14"
+                                        fill="#ffffff"
+                                    />
+                                </svg>
+                            </div>
+                          `;
+
+                const verified =
+                    user.is_blue_verified
+                        ? `<span class="frameup-share-verified">✓</span>`
+                        : "";
+
+                return `
+                    <button
+                        type="button"
+                        class="frameup-share-user"
+                        data-share-user-id="${user.id}"
+                    >
+
+                        <span class="frameup-share-user-avatar">
+                            ${safeAvatar}
+                        </span>
+
+                        <span class="frameup-share-user-info">
+
+                            <strong>
+                                ${username}
+                                ${verified}
+                            </strong>
+
+                            <small></small>
+
+                        </span>
+
+                        <span class="frameup-share-user-send">
+                            Send
+                        </span>
+
+                    </button>
+                `;
+
+            }).join("");
+
+            console.log(
+                "FrameUp Share users:",
+                data.users
+            );
+
+        } catch (error) {
+
+            console.error(
+                "FrameUp Share user search error:",
+                error
+            );
+
+            people.innerHTML = `
+                <div class="frameup-share-empty">
+                    Could not load people.
+                </div>
+            `;
+
+        }
+
+    }
+
+    if (shareSearch) {
+
+        shareSearch.addEventListener("input", () => {
+
+            clearTimeout(shareSearchTimer);
+
+            shareSearchTimer =
+                setTimeout(() => {
+
+                    searchFrameUpShareUsers(
+                        shareSearch.value
+                    );
+
+                }, 250);
+
+        });
+
+    }
+
+    /* =====================================================
+       FRAMEUP — SHARE QUICK ACTIONS
+       ===================================================== */
+
+    const shareQuickActions =
+        sharePanel.querySelectorAll("[data-share-action]");
+
+    shareQuickActions.forEach(action => {
+
+        action.addEventListener("click", async () => {
+
+            const actionType =
+                action.dataset.shareAction;
+
+            if (actionType !== "copy") return;
+
+            if (!activeReelId) return;
+
+            const shareUrl =
+                `${window.location.origin}/reels?reel=${activeReelId}`;
+
+            const label =
+                action.querySelector("span:last-child");
+
+            const originalText =
+                label ? label.textContent : "Copy link";
+
+            try {
+
+                if (navigator.clipboard &&
+                    navigator.clipboard.writeText) {
+
+                    await navigator.clipboard.writeText(shareUrl);
+
+                } else {
+
+                    const tempInput =
+                        document.createElement("textarea");
+
+                    tempInput.value = shareUrl;
+                    tempInput.style.position = "fixed";
+                    tempInput.style.opacity = "0";
+
+                    document.body.appendChild(tempInput);
+
+                    tempInput.focus();
+                    tempInput.select();
+
+                    document.execCommand("copy");
+
+                    tempInput.remove();
+
+                }
+
+                if (label) {
+                    label.textContent = "Link copied!";
+                }
+
+                setTimeout(() => {
+
+                    if (label) {
+                        label.textContent = originalText;
+                    }
+
+                }, 1500);
+
+            } catch (error) {
+
+                console.error(
+                    "FrameUp could not copy Reel link:",
+                    error
+                );
+
+                if (label) {
+                    label.textContent = "Copy failed";
+                }
+
+            }
+
+        });
+
+    });
+
+    /* =====================================================
+       FRAMEUP — SELECT USER THEN SEND REEL
+       ===================================================== */
+
+    const sharePeople =
+        document.getElementById("frameupSharePeople");
+
+    let selectedShareUser = null;
+
+    if (sharePeople) {
+
+        sharePeople.addEventListener("click", async event => {
+
+            const userButton =
+                event.target.closest(".frameup-share-user");
+
+            if (!userButton) return;
+
+            const sendButton =
+                event.target.closest(".frameup-share-user-send");
+
+            /*
+             * If Send was clicked, send the Reel.
+             */
+
+            if (sendButton) {
+
+                const receiverId =
+                    userButton.dataset.shareUserId;
+
+                if (!activeReelId || !receiverId) return;
+
+                const originalText =
+                    sendButton.textContent;
+
+                sendButton.textContent = "Sending...";
+
+                try {
+
+                    const formData =
+                        new FormData();
+
+                    formData.append(
+                        "receiver_id",
+                        receiverId
+                    );
+
+                    const response =
+                        await fetch(
+                            `/reel/${activeReelId}/share`,
+                            {
+                                method: "POST",
+                                body: formData
+                            }
+                        );
+
+                    if (!response.ok) {
+                        throw new Error(
+                            `Share failed: ${response.status}`
+                        );
+                    }
+
+                    sendButton.textContent = "Sent ✓";
+
+                    console.log(
+                        "FrameUp Reel sent:",
+                        activeReelId,
+                        "to user:",
+                        receiverId
+                    );
+
+                    setTimeout(() => {
+                        closeFrameUpShare();
+                    }, 700);
+
+                } catch (error) {
+
+                    console.error(
+                        "FrameUp Reel share error:",
+                        error
+                    );
+
+                    sendButton.textContent = "Failed";
+
+                    setTimeout(() => {
+                        sendButton.textContent = originalText;
+                    }, 1500);
+
+                }
+
+                return;
+            }
+
+            /*
+             * Otherwise, select the user.
+             */
+
+            if (selectedShareUser === userButton) {
+
+                userButton.classList.remove(
+                    "is-selected"
+                );
+
+                selectedShareUser = null;
+
+                return;
+            }
+
+            /*
+             * Remove previous selection.
+             */
+
+            sharePeople
+                .querySelectorAll(".frameup-share-user.is-selected")
+                .forEach(button => {
+                    button.classList.remove("is-selected");
+                });
+
+            /*
+             * Select this user.
+             */
+
+            userButton.classList.add("is-selected");
+
+            selectedShareUser = userButton;
+
+        });
+
+    }
+
+
+    function pauseReel(card) {
+        const video =
+            card.querySelector(".frameup-reel-player");
+
+        const music =
+            card.querySelector(".reel-music-player");
+
+        if (video) {
+            video.pause();
+        }
+
+        if (music) {
+            music.pause();
+        }
+    }
+
+    function playReel(card) {
+        const video =
+            card.querySelector(".frameup-reel-player");
+
+        const music =
+            card.querySelector(".reel-music-player");
+
+        if (!video) return;
+
+        reelCards.forEach(other => {
+            if (other !== card) {
+                pauseReel(other);
+            }
+        });
+
+
+        video.play()
+            .then(() => {
+
+                console.log(
+                    "FrameUp Reel playing:",
+                    card.dataset.reelId
+                );
+
+                if (music) {
+                    const start =
+                        Number(music.dataset.start || 0);
+
+                    const end =
+                        Number(music.dataset.end || 0);
+
+                    music.currentTime = start;
+
+                    music.play().catch(error => {
+                        console.warn(
+                            "FrameUp music could not play:",
+                            error
+                        );
+                    });
+
+                    if (
+                        end > start &&
+                        !music.dataset.segmentReady
+                    ) {
+                        music.dataset.segmentReady = "true";
+
+                        music.addEventListener(
+                            "timeupdate",
+                            () => {
+                                if (
+                                    music.currentTime >= end
+                                ) {
+                                    music.currentTime = start;
+                                }
+                            }
+                        );
+                    }
+                }
+            })
+            .catch(error => {
+                console.error(
+                    "FrameUp Reel playback failed:",
+                    error
+                );
+            });
+    }
+
+    /* =====================================================
+       ACTIVE REEL OBSERVER
+       ===================================================== */
+
+    const reelPlaybackObserver =
+        new IntersectionObserver(
+            entries => {
+
+                entries.forEach(entry => {
+
+                    const card = entry.target;
+
+                    if (
+                        entry.isIntersecting &&
+                        entry.intersectionRatio >= 0.65
+                    ) {
+
+                        reelCards.forEach(other => {
+                            other.classList.remove("is-active");
+
+                            if (other !== card) {
+                                pauseReel(other);
+                            }
+                        });
+
+                        card.classList.add("is-active");
+
+                        activeReelId =
+                            card.dataset.reelId;
+
+                        playReel(card);
+
+                    } else if (!entry.isIntersecting) {
+
+                        pauseReel(card);
+
+                    }
+
+                });
+            },
+            {
+                threshold: [0.65]
+            }
+        );
+
+    reelCards.forEach(card => {
+        reelPlaybackObserver.observe(card);
+    });
+
+    /* =====================================================
+       VIDEO CLICK PLAY / PAUSE
+       ===================================================== */
+
+    reelVideos.forEach(video => {
+
+        const card =
+            video.closest(".frameup-reel");
+
+        const music =
+            card
+                ? card.querySelector(".reel-music-player")
+                : null;
+
+        if (!card) return;
+
+
+        video.addEventListener("click", event => {
+
+            event.stopPropagation();
+
+            if (video.paused) {
+
+                playReel(card);
+
+            } else {
+
+                video.pause();
+
+                if (music) {
+                    music.pause();
+                }
+
+            }
+
+        });
+
+        video.addEventListener("play", () => {
+
+            if (!music) return;
+
+            const start =
+                Number(music.dataset.start || 0);
+
+            const end =
+                Number(music.dataset.end || 0);
+
+            const selectedDuration =
+                end > start
+                    ? end - start
+                    : music.duration;
+
+            const videoTime =
+                video.currentTime;
+
+            const musicTime =
+                start +
+                (videoTime % selectedDuration);
+
+            music.currentTime = musicTime;
+
+            music.play().catch(error => {
+                console.warn(
+                    "FrameUp music playback failed:",
+                    error
+                );
+            });
+
+        });
+
+        video.addEventListener("pause", () => {
+
+            if (music) {
+                music.pause();
+            }
+
+        });
+
+        video.addEventListener("timeupdate", () => {
+
+            if (!music || !music.duration) {
+                return;
+            }
+
+            const start =
+                Number(music.dataset.start || 0);
+
+            const end =
+                Number(music.dataset.end || 0);
+
+            const selectedDuration =
+                end > start
+                    ? end - start
+                    : music.duration;
+
+            const expectedMusicTime =
+                start +
+                (video.currentTime % selectedDuration);
+
+            const difference =
+                Math.abs(
+                    music.currentTime -
+                    expectedMusicTime
+                );
+
+            if (difference > 0.35) {
+
+                music.currentTime =
+                    expectedMusicTime;
+
+            }
+
+        });
+
+        video.addEventListener("error", () => {
+
+            console.error(
+                "FrameUp Reel video error:",
+                video.error
+            );
+
+        });
+
+        video.addEventListener("loadeddata", () => {
+
+            console.log(
+                "FrameUp Reel loaded:",
+                card.dataset.reelId
+            );
+
+        });
+
+        video.addEventListener("canplay", () => {
+
+            console.log(
+                "FrameUp Reel can play:",
+                card.dataset.reelId
+            );
+
+        });
+
+    });
+
+    /* =====================================================
+       PLAYBACK HANDLED BY FRAMEUP REEL VIDEO + MUSIC PLAYBACK
+       ===================================================== */
+
+    /* =====================================================
+       PROGRESS
+       ===================================================== */
+
+    cards.forEach(card => {
+
+        const video =
+            card.querySelector(".frameup-reel-player");
+
+        const progress =
+            card.querySelector(".reel-progress span");
+
+        if (!video || !progress) return;
+
+        video.addEventListener("timeupdate", () => {
+
+            if (!video.duration) return;
+
+            progress.style.width =
+                ((video.currentTime / video.duration) * 100) + "%";
+
+        });
+
+        video.addEventListener("ended", () => {
+            progress.style.width = "0%";
+        });
+
+    });
+
+
+    /* =====================================================
+       DOUBLE CLICK LIKE
+       ===================================================== */
+
+    cards.forEach(card => {
+
+        const video =
+            card.querySelector(".frameup-reel-player");
+
+        const burst =
+            card.querySelector(".reel-like-burst");
+
+        const likeForm =
+            card.querySelector(".like-form");
+
+        const likeButton =
+            card.querySelector(".reel-action-button");
+
+        if (!video || !burst || !likeForm) return;
+
+        let lastTap = 0;
+
+        video.addEventListener("click", () => {
+
+            const now = Date.now();
+
+            if (now - lastTap < 320) {
+
+                burst.classList.remove("show");
+
+                void burst.offsetWidth;
+
+                burst.classList.add("show");
+
+                const isLiked =
+                    likeButton &&
+                    likeButton.classList.contains("liked");
+
+                if (!isLiked) {
+
+                    const formData =
+                        new FormData();
+
+                    fetch(
+                        likeForm.action,
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    ).catch(() => {});
+
+                    if (likeButton) {
+                        likeButton.classList.add("liked");
+
+                        const icon =
+                            likeButton.querySelector(".like-icon");
+
+                        if (icon) {
+                            icon.textContent = "♥";
+                        }
+                    }
+
+                }
+
+            }
+
+            lastTap = now;
+
+        });
+
+    });
+
+
+    /* =====================================================
+       CAMERA BUTTON
+       ===================================================== */
+
+    const cameraButton =
+        document.querySelector(".reels-camera-button");
+
+    if (cameraButton) {
+
+        cameraButton.addEventListener(
+            "click",
+            () => {
+
+                window.location.href =
+                    "/create/reel";
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       MUTE
+       ===================================================== */
+
+    document
+        .querySelectorAll(".reel-mute-button")
+        .forEach(button => {
+
+            button.addEventListener("click", event => {
+
+                event.stopPropagation();
+
+                const card =
+                    button.closest(".frameup-reel");
+
+                const video =
+                    card.querySelector(
+                        ".frameup-reel-player"
+                    );
+
+                const music =
+                    card.querySelector(
+                        ".reel-music-player"
+                    );
+
+
+                /*
+                 * If this Reel has selected FrameUp music,
+                 * the music is the audio controlled by mute.
+                 *
+                 * The original video sound stays muted.
+                 */
+                if (music) {
+
+                    music.muted = !music.muted;
+
+
+                    button.textContent =
+                        music.muted ? "🔇" : "🔊";
+
+                } else {
+
+                    /*
+                     * No selected music:
+                     * control the original video audio normally.
+                     */
+                    video.muted = !video.muted;
+
+                    button.textContent =
+                        video.muted ? "🔇" : "🔊";
+
+                }
+
+            });
+
+        });
+
+
+    /* =====================================================
+       PANELS
+       ===================================================== */
+
+    function getActiveReel() {
+
+        return activeReelId;
+
+    }
+
+
+    function closePanels() {
+        page.classList.remove(
+            "comments-open",
+            "panel-open"
+        );
+
+        if (commentsPanel) {
+            commentsPanel.classList.remove("is-open");
+            commentsPanel.setAttribute("aria-hidden", "true");
+        }
+    }
+
+
+    /* =====================================================
+       COMMENTS
+       ===================================================== */
+
+    async function openComments() {
+
+        const reelId = getActiveReel();
+
+        if (!reelId) return;
+
+        closePanels();
+
+        page.classList.add(
+            "comments-open",
+            "panel-open"
+        );
+
+        commentsPanel.classList.add("is-open");
+        commentsPanel.setAttribute("aria-hidden", "false");
+
+
+        const list =
+            commentsPanel.querySelector(
+                ".reel-comments-list"
+            );
+
+        list.innerHTML =
+            '<div class="reel-panel-loading">Loading comments...</div>';
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/reel/${reelId}/comments`
+                );
+
+            const data =
+                await response.json();
+
+
+            if (
+                !data.comments ||
+                !data.comments.length
+            ) {
+
+                list.innerHTML =
+                    '<div class="reel-panel-loading">No comments yet. Be the first.</div>';
+
+                return;
+            }
+
+
+            list.innerHTML =
+                data.comments.map(comment => {
+
+                    const avatar =
+                        comment.profile_picture
+                            ? `/static/uploads/profile/${encodeURIComponent(comment.profile_picture)}`
+                            : "";
+
+
+                    return `
+                        <div class="reel-comment">
+
+                            <div class="reel-comment-avatar">
+
+                                ${
+                                    avatar
+                                    ? `<img src="${avatar}" alt="">`
+                                    : `<span>${escapeHtml(
+                                        comment.username
+                                            .charAt(0)
+                                            .toUpperCase()
+                                      )}</span>`
+                                }
+
+                            </div>
+
+                            <div class="reel-comment-body">
+
+                                <div>
+                                    <span class="reel-comment-user">
+                                        ${escapeHtml(comment.username)}
+                                    </span>
+
+                                    <span class="reel-comment-text">
+                                        ${escapeHtml(comment.content)}
+                                    </span>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="reel-comment-like ${
+                                        comment.user_liked
+                                            ? "liked"
+                                            : ""
+                                    }"
+                                    data-comment-id="${comment.id}"
+                                >
+                                    ♥ ${comment.like_count}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="reel-comment-reply"
+                                    data-comment-id="${comment.id}"
+                                >
+                                    Reply
+                                </button>
+
+                                <div
+                                    class="reel-reply-box"
+                                    data-parent-id="${comment.id}"
+                                    hidden
+                                >
+                                    <input
+                                        type="text"
+                                        class="reel-reply-input"
+                                        maxlength="300"
+                                        placeholder="Write a reply..."
+                                        autocomplete="off"
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="reel-reply-submit"
+                                    >
+                                        Send
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    `;
+
+                }).join("");
+
+
+            /* FRAMEUP — REEL REPLY UI */
+
+            list
+                .querySelectorAll(".reel-comment-reply")
+                .forEach(button => {
+
+                    button.addEventListener(
+                        "click",
+                        () => {
+
+                            const commentId =
+                                button.dataset.commentId;
+
+                            const box =
+                                list.querySelector(
+                                    `.reel-reply-box[data-parent-id="${commentId}"]`
+                                );
+
+                            if (!box) return;
+
+                            box.hidden = !box.hidden;
+
+                            if (!box.hidden) {
+                                const input =
+                                    box.querySelector(
+                                        ".reel-reply-input"
+                                    );
+
+                                if (input) {
+                                    input.focus();
+                                }
+                            }
+
+                        }
+                    );
+
+                });
+
+            list
+                .querySelectorAll(".reel-reply-submit")
+                .forEach(button => {
+
+                    button.addEventListener(
+                        "click",
+                        async () => {
+
+                            const box =
+                                button.closest(
+                                    ".reel-reply-box"
+                                );
+
+                            if (!box) return;
+
+                            const parentId =
+                                box.dataset.parentId;
+
+                            const input =
+                                box.querySelector(
+                                    ".reel-reply-input"
+                                );
+
+                            const content =
+                                input
+                                    ? input.value.trim()
+                                    : "";
+
+                            if (!content || !parentId) {
+                                return;
+                            }
+
+                            button.disabled = true;
+                            button.textContent = "Sending...";
+
+                            const formData =
+                                new FormData();
+
+                            formData.append(
+                                "content",
+                                content
+                            );
+
+                            try {
+
+                                const response =
+                                    await fetch(
+                                        `/reel/comment/${parentId}/reply`,
+                                        {
+                                            method: "POST",
+                                            body: formData,
+                                            headers: {
+                                                "X-Requested-With":
+                                                    "XMLHttpRequest"
+                                            }
+                                        }
+                                    );
+
+                                const data =
+                                    await response.json();
+
+                                if (
+                                    !response.ok ||
+                                    !data.success
+                                ) {
+                                    throw new Error(
+                                        data.message ||
+                                        "Reply could not be posted."
+                                    );
+                                }
+
+                                input.value = "";
+                                box.hidden = true;
+
+                                const reply =
+                                    document.createElement(
+                                        "div"
+                                    );
+
+                                reply.className =
+                                    "reel-comment-reply-item";
+
+                                reply.innerHTML = `
+                                    <strong>You</strong>
+                                    <span>${escapeHtml(content)}</span>
+                                `;
+
+                                box.parentElement.appendChild(
+                                    reply
+                                );
+
+                            } catch (error) {
+
+                                console.error(
+                                    "FrameUp Reel reply failed:",
+                                    error
+                                );
+
+                                alert(
+                                    error.message ||
+                                    "Reply could not be posted."
+                                );
+
+                            } finally {
+
+                                button.disabled = false;
+                                button.textContent = "Send";
+
+                            }
+
+                        }
+                    );
+
+                });
+
+            list
+                .querySelectorAll(".reel-comment-like")
+                .forEach(button => {
+
+                    button.addEventListener(
+                        "click",
+                        async () => {
+
+                            const commentId =
+                                button.dataset.commentId;
+
+                            await fetch(
+                                `/reel/comment/${commentId}/like`,
+                                {
+                                    method: "POST"
+                                }
+                            );
+
+                            button.classList.toggle(
+                                "liked"
+                            );
+
+                        }
+                    );
+
+                });
+
+        } catch {
+
+            list.innerHTML =
+                '<div class="reel-panel-loading">Could not load comments.</div>';
+
+        }
+
+    }
+
+
+    document
+        .querySelectorAll(".comments-button")
+        .forEach(button => {
+
+            button.addEventListener(
+                "click",
+                event => {
+
+                    event.stopPropagation();
+
+                    const card =
+                        button.closest(".frameup-reel");
+
+                    activeReelId =
+                        card.dataset.reelId;
+
+                    openComments();
+
+                }
+            );
+
+        });
+
+
+    /* =====================================================
+       COMMENT SUBMIT
+       ===================================================== */
+
+    const commentForm =
+        document.querySelector(".reel-comment-form");
+
+
+    commentForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const reelId = getActiveReel();
+
+        if (!reelId) return;
+
+
+        const input =
+            commentForm.querySelector("input");
+
+        const content =
+            input.value.trim();
+
+        if (!content) return;
+
+
+        const formData =
+            new FormData();
+
+        formData.append(
+            "content",
+            content
+        );
+
+
+        try {
+
+            const response = await fetch(
+                `/reel/${reelId}/comment`,
+                {
+                    method: "POST",
+                    body: formData,
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Comment could not be posted.");
+            }
+
+            /* FRAMEUP — INSTANT REEL COMMENT POST */
+
+            input.value = "";
+
+            const list =
+                commentsPanel.querySelector(
+                    ".reel-comments-list"
+                );
+
+            if (list) {
+
+                const emptyMessage =
+                    list.querySelector(
+                        ".reel-panel-loading"
+                    );
+
+                if (
+                    emptyMessage &&
+                    emptyMessage.textContent.includes("No comments yet")
+                ) {
+                    list.innerHTML = "";
+                }
+
+                const username =
+                    page.dataset.frameupUsername || "You";
+
+                const avatar =
+                    page.dataset.frameupProfilePicture || "";
+
+                const avatarHtml =
+                    avatar
+                        ? `<img src="/static/uploads/profile/${encodeURIComponent(avatar)}" alt="">`
+                        : `<span>${escapeHtml(
+                            username.charAt(0).toUpperCase()
+                          )}</span>`;
+
+                const commentElement =
+                    document.createElement("div");
+
+                commentElement.className =
+                    "reel-comment frameup-new-comment";
+
+                commentElement.innerHTML = `
+                    <div class="reel-comment-avatar">
+                        ${avatarHtml}
+                    </div>
+
+                    <div class="reel-comment-body">
+
+                        <div>
+                            <span class="reel-comment-user">
+                                ${escapeHtml(username)}
+                            </span>
+
+                            <span class="reel-comment-text">
+                                ${escapeHtml(content)}
+                            </span>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="reel-comment-like"
+                            disabled
+                        >
+                            ♥ 0
+                        </button>
+
+                    </div>
+                `;
+
+                list.prepend(commentElement);
+
+                requestAnimationFrame(() => {
+                    commentElement.classList.add(
+                        "is-visible"
+                    );
+                });
+
+                const activeCard =
+                    document.querySelector(
+                        `.frameup-reel[data-reel-id="${reelId}"]`
+                    );
+
+                if (activeCard) {
+
+                    const count =
+                        activeCard.querySelector(
+                            ".comments-button .reel-action-count"
+                        );
+
+                    if (count) {
+                        const current =
+                            parseInt(
+                                count.textContent,
+                                10
+                            ) || 0;
+
+                        count.textContent =
+                            current + 1;
+                    }
+
+                }
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Comment could not be posted:",
+                error
+            );
+
+        }
+
+    });
+
+
+    /* =====================================================
+       CLOSE PANELS
+       ===================================================== */
+
+    backdrop.addEventListener(
+        "click",
+        closePanels
+    );
+
+
+    document
+        .querySelectorAll(".reel-panel-close")
+        .forEach(button => {
+
+            button.addEventListener(
+                "click",
+                closePanels
+            );
+
+        });
+
+
+    /* =====================================================
+       ACTIVE REEL DETECTION
+       ===================================================== */
+
+const activeReelObserver =
+    new IntersectionObserver(
+        entries => {
+
+            entries.forEach(entry => {
+
+                if (entry.isIntersecting) {
+
+                    cards.forEach(card => {
+                        card.classList.remove("is-active");
+                    });
+
+                    entry.target.classList.add("is-active");
+                }
+
+            });
+
+        },
+        {
+            threshold: 0.65
+        }
+    );
+
+cards.forEach(card => {
+    activeReelObserver.observe(card);
+});
+
+
+/* =====================================================
+       REEL VIEW TRACKING
+       ===================================================== */
+
+    const viewedReels =
+        new Set();
+
+    const reelViewObserver =
+        new IntersectionObserver(
+            entries => {
+
+                entries.forEach(entry => {
+
+                    if (!entry.isIntersecting) {
+                        return;
+                    }
+
+                    const card =
+                        entry.target;
+
+                    const reelId =
+                        card.dataset.reelId;
+
+                    if (!reelId ||
+                        viewedReels.has(reelId)) {
+                        return;
+                    }
+
+                    viewedReels.add(reelId);
+
+                    fetch(
+                        "/reel/" +
+                        reelId +
+                        "/view",
+                        {
+                            method: "POST",
+                            headers: {
+                                "X-Requested-With":
+                                    "XMLHttpRequest"
+                            }
+                        }
+                    ).catch(() => {});
+
+                });
+
+            },
+            {
+                threshold: 0.75
+            }
+        );
+
+
+    cards.forEach(card => {
+
+        const reelId =
+            card.dataset.reelId;
+
+        if (reelId) {
+            reelViewObserver.observe(card);
+        }
+
+    });
+
+
+    /* =====================================================
+       REEL MOUSE WHEEL NAVIGATION
+       ===================================================== */
+
+let reelWheelLocked = false;
+
+document.addEventListener("wheel", function (event) {
+
+    if (reelWheelLocked) {
+        return;
+    }
+
+    const target =
+        event.target.closest(".frameup-reel");
+
+    if (!target) {
+        return;
+    }
+
+    const current =
+        document.querySelector(
+            ".frameup-reel.is-active"
+        );
+
+    if (!current) {
+        return;
+    }
+
+    if (Math.abs(event.deltaY) < 20) {
+        return;
+    }
+
+    const next =
+        event.deltaY > 0
+            ? current.nextElementSibling
+            : current.previousElementSibling;
+
+    if (!next ||
+        !next.classList.contains("frameup-reel")) {
+        return;
+    }
+
+    event.preventDefault();
+
+    reelWheelLocked = true;
+
+    next.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    setTimeout(() => {
+        reelWheelLocked = false;
+    }, 650);
+
+}, { passive: false });
+
+
+/* =====================================================
+       REEL KEYBOARD NAVIGATION
+       ===================================================== */
+
+    document.addEventListener("keydown", function (event) {
+
+        const tag =
+            document.activeElement
+                ? document.activeElement.tagName
+                : "";
+
+        if (
+            tag === "INPUT" ||
+            tag === "TEXTAREA" ||
+            tag === "SELECT" ||
+            tag === "BUTTON"
+        ) {
+            return;
+        }
+
+        if (event.key !== "ArrowDown" &&
+            event.key !== "ArrowUp") {
+            return;
+        }
+
+        const current =
+            document.querySelector(
+                ".frameup-reel.is-active"
+            );
+
+        let target = null;
+
+        if (current) {
+
+            target =
+                event.key === "ArrowDown"
+                    ? current.nextElementSibling
+                    : current.previousElementSibling;
+
+        } else if (cards.length) {
+
+            target =
+                event.key === "ArrowDown"
+                    ? cards[0]
+                    : cards[cards.length - 1];
+
+        }
+
+        if (!target ||
+            !target.classList.contains("frameup-reel")) {
+            return;
+        }
+
+        event.preventDefault();
+
+        target.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+    });
+
+
+    /* =====================================================
+       DOUBLE-CLICK / DOUBLE-TAP LIKE
+       ===================================================== */
+
+    cards.forEach(card => {
+
+        const video =
+            card.querySelector(".frameup-reel-player");
+
+        const likeForm =
+            card.querySelector(".like-form");
+
+        const likeButton =
+            card.querySelector(".like-form button");
+
+        if (!video || !likeForm || !likeButton) return;
+
+        let lastTap = 0;
+
+        function showDoubleLike() {
+
+            const oldHeart =
+                card.querySelector(".reel-double-like");
+
+            if (oldHeart) {
+                oldHeart.remove();
+            }
+
+            const heart =
+                document.createElement("div");
+
+            heart.className =
+                "reel-double-like";
+
+            heart.textContent = "♥";
+
+            card.appendChild(heart);
+
+            requestAnimationFrame(() => {
+                heart.classList.add("show");
+            });
+
+            setTimeout(() => {
+                heart.remove();
+            }, 800);
+        }
+
+
+        function likeFromDoubleTap() {
+
+            const alreadyLiked =
+                likeButton.classList.contains("liked");
+
+            if (alreadyLiked) {
+                showDoubleLike();
+                return;
+            }
+
+            showDoubleLike();
+
+            likeForm.submit();
+        }
+
+
+        video.addEventListener(
+            "dblclick",
+            event => {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                likeFromDoubleTap();
+
+            }
+        );
+
+
+        video.addEventListener(
+            "touchend",
+            event => {
+
+                const now =
+                    Date.now();
+
+                if (now - lastTap < 320) {
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    likeFromDoubleTap();
+
+                    lastTap = 0;
+
+                } else {
+
+                    lastTap = now;
+
+                }
+
+            },
+            { passive: false }
+        );
+
+    });
+
+
+    /* =====================================================
+       MORE MENU REPORT / NOT INTERESTED
+       ===================================================== */
+
+    const notInterestedForm =
+        document.querySelector("#reelNotInterestedForm");
+
+    const reportForm =
+        document.querySelector("#reelReportForm");
+
+    if (notInterestedForm) {
+
+        notInterestedForm.addEventListener(
+            "submit",
+            event => {
+
+                if (!activeReelId) {
+                    event.preventDefault();
+                    return;
+                }
+
+                notInterestedForm.action =
+                    "/reel/" +
+                    activeReelId +
+                    "/not-interested";
+            }
+        );
+
+    }
+
+    if (reportForm) {
+
+        reportForm.addEventListener(
+            "submit",
+            event => {
+
+                if (!activeReelId) {
+                    event.preventDefault();
+                    return;
+                }
+
+                reportForm.action =
+                    "/reel/" +
+                    activeReelId +
+                    "/report";
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       MORE MENU
+       ===================================================== */
+
+    document
+        .querySelectorAll(".more-button")
+        .forEach(button => {
+
+            button.addEventListener(
+                "click",
+                event => {
+
+                    event.stopPropagation();
+
+                    closePanels();
+
+                    page.classList.add(
+                        "more-open"
+                    );
+
+                }
+            );
+
+        });
+
+
+    document
+        .querySelector(".more-cancel")
+        .addEventListener(
+            "click",
+            closePanels
+        );
+
+
+    /* =====================================================
+       MORE MENU ACTIONS
+       ===================================================== */
+
+    const moreSaveButton =
+        document.querySelector(".more-save-button");
+
+    const moreCopyLink =
+        document.querySelector(".more-copy-link");
+
+    if (moreCopyLink) {
+        moreCopyLink.addEventListener("click", async event => {
+
+            event.stopPropagation();
+
+            if (!activeReelId) return;
+
+            const reelUrl =
+                window.location.origin +
+                "/reels?reel=" +
+                activeReelId;
+
+            try {
+                await navigator.clipboard.writeText(reelUrl);
+
+                moreCopyLink.textContent =
+                    "Link copied";
+
+                setTimeout(() => {
+                    moreCopyLink.textContent =
+                        "Copy link";
+                }, 1400);
+
+            } catch (error) {
+
+                window.prompt(
+                    "Copy this Reel link:",
+                    reelUrl
+                );
+
+            }
+
+        });
+    }
+
+    if (moreSaveButton) {
+        moreSaveButton.addEventListener("click", event => {
+
+            event.stopPropagation();
+
+            if (!activeReelId) return;
+
+            const card =
+                document.querySelector(
+                    '.frameup-reel[data-reel-id="' +
+                    activeReelId +
+                    '"]'
+                );
+
+            if (!card) return;
+
+            const saveForm =
+                card.querySelector(".save-reel-form");
+
+            if (!saveForm) return;
+
+            saveForm.submit();
+
+        });
+    }
+
+
+    /* =====================================================
+       ESCAPE
+       ===================================================== */
+
+    document.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key === "Escape") {
+                closePanels();
+
+                const activeVideo =
+                    document.querySelector(
+                        ".frameup-reel.is-active .frameup-reel-player"
+                    );
+
+                if (activeVideo) {
+                    activeVideo.focus();
+                }
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       HTML ESCAPE
+       ===================================================== */
+
+    function escapeHtml(value) {
+
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
+    }
+
+});
+
+</script>
+
+
+
+<script>
+/* =========================================================
+   FRAMEUP — REEL DOUBLE TAP LIKE
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+    const reels = document.querySelectorAll(".frameup-reel");
+
+    reels.forEach(card => {
+        const video = card.querySelector(".frameup-reel-player");
+        const likeButton = card.querySelector(".like-form .reel-action-button");
+
+        if (!video || !likeButton) return;
+
+        let lastTap = 0;
+
+        video.addEventListener("click", event => {
+            const now = Date.now();
+
+            if (now - lastTap < 350) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (!likeButton.classList.contains("liked")) {
+                    likeButton.click();
+                }
+
+                card.classList.remove("frameup-double-liked");
+                void card.offsetWidth;
+                card.classList.add("frameup-double-liked");
+
+                setTimeout(() => {
+                    card.classList.remove("frameup-double-liked");
+                }, 700);
+            }
+
+            lastTap = now;
+        });
+    });
+});
+</script>
+
+<style>
+
+/* =========================================================
+   FRAMEUP — NEW REEL SHARE PANEL
+   ========================================================= */
+
+.frameup-share-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+}
+
+.frameup-share-panel.is-open {
+    display: block;
+}
+
+.frameup-share-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.frameup-share-sheet {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: min(100%, 520px);
+    height: min(720px, 88vh);
+    background: var(--page-bg, #fff);
+    color: var(--text-color, #111);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.frameup-share-header {
+    height: 60px;
+    min-height: 60px;
+    display: grid;
+    grid-template-columns: 60px 1fr 60px;
+    align-items: center;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.frameup-share-header h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.frameup-share-close {
+    width: 40px;
+    height: 40px;
+    margin-left: 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.frameup-share-header-space {
+    width: 60px;
+}
+
+.frameup-share-search-wrap {
+    position: relative;
+    margin: 16px 18px 10px;
+}
+
+.frameup-share-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    opacity: 0.6;
+}
+
+.frameup-share-search {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 12px;
+    padding: 0 14px 0 42px;
+    background: rgba(128, 128, 128, 0.13);
+    color: inherit;
+    outline: none;
+    font-size: 14px;
+}
+
+.frameup-share-quick-actions {
+    display: flex;
+    gap: 10px;
+    padding: 4px 18px 16px;
+}
+
+.frameup-share-quick-action {
+    flex: 1;
+    min-height: 82px;
+    border: 0;
+    border-radius: 14px;
+    background: rgba(128, 128, 128, 0.10);
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.frameup-share-quick-action:hover {
+    background: rgba(128, 128, 128, 0.17);
+}
+
+.frameup-share-quick-icon {
+    font-size: 23px;
+}
+
+.frameup-share-people {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 18px 24px;
+}
+
+.frameup-share-empty {
+    padding: 30px 15px;
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.6;
+}
+
+body.dark .frameup-share-sheet {
+    background: #181818;
+    color: #fff;
+}
+
+/* =========================================================
+   FRAMEUP — REEL DOUBLE TAP LIKE ANIMATION
+   ========================================================= */
+
+body.reels-page .reel-like-burst {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    z-index: 40 !important;
+    transform: translate(-50%, -50%) scale(.35) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    color: #fff !important;
+    font-size: 105px !important;
+    line-height: 1 !important;
+    text-shadow: 0 4px 22px rgba(0,0,0,.55) !important;
+}
+
+body.reels-page .frameup-reel.frameup-double-liked .reel-like-burst {
+    animation: frameupDoubleLike .7s cubic-bezier(.18,.89,.32,1.28) forwards !important;
+}
+
+@keyframes frameupDoubleLike {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.35);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.15);
+    }
+
+    45% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(.96);
+    }
+
+    70% {
+        opacity: .9;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.18);
+    }
+}
+
+@media (max-width: 700px) {
+    body.reels-page .reel-like-burst {
+        font-size: 88px !important;
+    }
+}
+</style>
+
+
+<script>
+/* =========================================================
+   FRAMEUP — REEL LIVE PROGRESS
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".frameup-reel").forEach(card => {
+        const video = card.querySelector(".frameup-reel-player");
+        const progress = card.querySelector(".reel-progress span");
+
+        if (!video || !progress) return;
+
+        const updateProgress = () => {
+            if (!video.duration || !Number.isFinite(video.duration)) {
+                progress.style.width = "0%";
+                return;
+            }
+
+            const percent =
+                Math.min(100, Math.max(0, (video.currentTime / video.duration) * 100));
+
+            progress.style.width = `${percent}%`;
+        };
+
+        video.addEventListener("timeupdate", updateProgress);
+        video.addEventListener("loadedmetadata", updateProgress);
+        video.addEventListener("durationchange", updateProgress);
+        video.addEventListener("ended", () => {
+            progress.style.width = "100%";
+        });
+
+        updateProgress();
+    });
+});
+</script>
+
+
+<script>
+/* FRAMEUP — NOTIFICATION REEL DEEP LINK */
+document.addEventListener("DOMContentLoaded", () => {
+
+    const hash = window.location.hash;
+
+    if (!hash || !hash.startsWith("#reel-")) {
+        return;
+    }
+
+    const reel = document.querySelector(hash);
+
+    if (!reel) {
+        console.warn("FrameUp Reel target not found:", hash);
+        return;
+    }
+
+    setTimeout(() => {
+
+        reel.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        reel.classList.add("is-active");
+
+        const video =
+            reel.querySelector(".frameup-reel-player");
+
+        if (video) {
+            video.muted = true;
+
+            video.play().catch(error => {
+                console.warn(
+                    "FrameUp notification Reel autoplay blocked:",
+                    error
+                );
+            });
+        }
+
+        setTimeout(() => {
+            reel.classList.remove("frameup-notification-target");
+            void reel.offsetWidth;
+            reel.classList.add("frameup-notification-target");
+
+            setTimeout(() => {
+                reel.classList.remove("frameup-notification-target");
+            }, 1200);
+
+        }, 450);
+
+    }, 250);
+
+});
+</script>
+
+{% include "global_call.html" %}
+ <script src="{{ url_for('static', filename='js/calls.js') }}"></script>
+
+<style>
+
+/* =========================================================
+   FRAMEUP — NEW REEL SHARE PANEL
+   ========================================================= */
+
+.frameup-share-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+}
+
+.frameup-share-panel.is-open {
+    display: block;
+}
+
+.frameup-share-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.frameup-share-sheet {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: min(100%, 520px);
+    height: min(720px, 88vh);
+    background: var(--page-bg, #fff);
+    color: var(--text-color, #111);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.frameup-share-header {
+    height: 60px;
+    min-height: 60px;
+    display: grid;
+    grid-template-columns: 60px 1fr 60px;
+    align-items: center;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.frameup-share-header h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.frameup-share-close {
+    width: 40px;
+    height: 40px;
+    margin-left: 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.frameup-share-header-space {
+    width: 60px;
+}
+
+.frameup-share-search-wrap {
+    position: relative;
+    margin: 16px 18px 10px;
+}
+
+.frameup-share-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    opacity: 0.6;
+}
+
+.frameup-share-search {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 12px;
+    padding: 0 14px 0 42px;
+    background: rgba(128, 128, 128, 0.13);
+    color: inherit;
+    outline: none;
+    font-size: 14px;
+}
+
+.frameup-share-quick-actions {
+    display: flex;
+    gap: 10px;
+    padding: 4px 18px 16px;
+}
+
+.frameup-share-quick-action {
+    flex: 1;
+    min-height: 82px;
+    border: 0;
+    border-radius: 14px;
+    background: rgba(128, 128, 128, 0.10);
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.frameup-share-quick-action:hover {
+    background: rgba(128, 128, 128, 0.17);
+}
+
+.frameup-share-quick-icon {
+    font-size: 23px;
+}
+
+.frameup-share-people {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 18px 24px;
+}
+
+.frameup-share-empty {
+    padding: 30px 15px;
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.6;
+}
+
+body.dark .frameup-share-sheet {
+    background: #181818;
+    color: #fff;
+}
+
+body.reels-page .save-reel-button.saved .save-reel-icon {
+    transform: scale(1.08);
+}
+
+body.reels-page .save-reel-icon {
+    display: inline-flex;
+    transition: transform .18s ease;
+}
+
+body.reels-page .save-reel-button:hover .save-reel-icon {
+    transform: scale(1.12);
+}
+/* FRAMEUP REELS — DARK MODE FIX */
+body.dark.reels-page {
+    background: #000 !important;
+    color: #fff !important;
+}
+
+body.dark.reels-page .frameup-reels {
+    background: #000 !important;
+}
+
+/* Keep sidebar visible on Reels */
+body.dark.reels-page > .sidebar {
+    background: #121212 !important;
+    color: #fff !important;
+    z-index: 1000 !important;
+}
+
+body.dark.reels-page > .sidebar .sidebar-menu,
+body.dark.reels-page > .sidebar .sidebar-content {
+    background: #121212 !important;
+}
+
+body.dark.reels-page > .sidebar .sidebar-item {
+    color: #fff !important;
+}
+
+body.dark.reels-page > .sidebar .sidebar-item:hover,
+body.dark.reels-page > .sidebar .sidebar-item.active {
+    color: #fff !important;
+    background: #222 !important;
+}
+
+body.dark.reels-page > .sidebar .sidebar-icon,
+body.dark.reels-page > .sidebar .sidebar-icon svg {
+    color: #fff !important;
+    fill: currentColor !important;
+}
+
+body.dark.reels-page > .sidebar .sidebar-icon svg path,
+body.dark.reels-page > .sidebar .sidebar-icon svg circle,
+body.dark.reels-page > .sidebar .sidebar-icon svg rect {
+    fill: currentColor !important;
+    stroke: currentColor !important;
+}
+</style>
+
+<script>
+
+/* FRAMEUP — REEL AUDIO INTERACTION */
+document.addEventListener("DOMContentLoaded", () => {
+
+    document.querySelectorAll(".frameup-reel").forEach(card => {
+
+        const audioRow = card.querySelector(".reel-audio-row");
+        const video = card.querySelector(".frameup-reel-player");
+        const music = card.querySelector(".reel-music-player");
+        const cover = card.querySelector(".reel-audio-cover");
+
+        if (!audioRow || !video) return;
+
+        audioRow.setAttribute("role", "button");
+        audioRow.setAttribute("tabindex", "0");
+        audioRow.setAttribute(
+            "aria-label",
+            music ? "Play or pause Reel audio" : "Original audio"
+        );
+
+        const updateAudioState = () => {
+            const playing =
+                !video.paused &&
+                (!music || !music.paused);
+
+            audioRow.classList.toggle("is-playing", playing);
+
+            if (cover) {
+                cover.classList.toggle("is-playing", playing);
+            }
+        };
+
+        const toggleAudio = event => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (!music) {
+                if (video.paused) {
+                    video.play().catch(() => {});
+                } else {
+                    video.pause();
+                }
+                updateAudioState();
+                return;
+            }
+
+            if (music.paused) {
+                if (video.paused) {
+                    video.play().catch(() => {});
+                } else {
+                    music.play().catch(() => {});
+                }
+            } else {
+                music.pause();
+            }
+
+            updateAudioState();
+        };
+
+        audioRow.addEventListener("click", toggleAudio);
+
+        audioRow.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                toggleAudio(event);
+            }
+        });
+
+        video.addEventListener("play", updateAudioState);
+        video.addEventListener("pause", updateAudioState);
+
+        if (music) {
+            music.addEventListener("play", updateAudioState);
+            music.addEventListener("pause", updateAudioState);
+            music.addEventListener("ended", updateAudioState);
+        }
+
+        updateAudioState();
+    });
+
+});
+</script>
+
+</body>
+</html>

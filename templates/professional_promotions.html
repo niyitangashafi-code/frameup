@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Promotions • FrameUp</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f7f7f7;
+            color: #111;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .frameup-promotions-page {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 20px 50px;
+        }
+
+        .frameup-promotions-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .frameup-back {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #111;
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            font-size: 25px;
+        }
+
+        .frameup-promotions-header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .frameup-promotions-header p {
+            margin: 4px 0 0;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .frameup-card {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+
+        .frameup-card-header {
+            padding: 20px 22px 14px;
+        }
+
+        .frameup-card-header h2 {
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .frameup-card-header p {
+            margin: 5px 0 0;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .frameup-form {
+            padding: 6px 22px 22px;
+        }
+
+        .frameup-field {
+            margin-top: 18px;
+        }
+
+        .frameup-field label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .frameup-field select,
+        .frameup-field input {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 0 12px;
+            background: #fff;
+            color: #111;
+            font-size: 14px;
+        }
+
+        .frameup-form-help {
+            margin-top: 6px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        .frameup-create-button {
+            width: 100%;
+            margin-top: 22px;
+            height: 46px;
+            border: 0;
+            border-radius: 10px;
+            background: #111;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .frameup-create-button:disabled {
+            opacity: .6;
+            cursor: default;
+        }
+
+        .frameup-promotion {
+            padding: 18px 22px;
+            border-top: 1px solid #eee;
+        }
+
+        .frameup-promotion:first-child {
+            border-top: 0;
+        }
+
+        .frameup-promotion-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .frameup-promotion-title {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .frameup-promotion-caption {
+            margin-top: 4px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .frameup-status {
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: capitalize;
+            background: #eee;
+            flex-shrink: 0;
+        }
+
+        .frameup-status.active {
+            background: #e7f7eb;
+            color: #19753a;
+        }
+
+        .frameup-status.paused {
+            background: #fff2d9;
+            color: #8a5b00;
+        }
+
+        .frameup-promotion-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 14px;
+            color: #555;
+            font-size: 12px;
+        }
+
+        .frameup-promotion-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .frameup-action {
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .frameup-empty {
+            padding: 32px 20px;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .frameup-message {
+            display: none;
+            margin-top: 14px;
+            padding: 11px 12px;
+            border-radius: 9px;
+            background: #f0f0f0;
+            font-size: 13px;
+        }
+
+        body.dark {
+            background: #101010;
+            color: #f5f5f5;
+        }
+
+        body.dark .frameup-back,
+        body.dark .frameup-card {
+            background: #181818;
+            border-color: #292929;
+            color: #f5f5f5;
+        }
+
+        body.dark .frameup-promotions-header p,
+        body.dark .frameup-card-header p,
+        body.dark .frameup-form-help,
+        body.dark .frameup-promotion-caption {
+            color: #999;
+        }
+
+        body.dark .frameup-field select,
+        body.dark .frameup-field input,
+        body.dark .frameup-action {
+            background: #202020;
+            border-color: #333;
+            color: #f5f5f5;
+        }
+
+        body.dark .frameup-promotion {
+            border-color: #292929;
+        }
+
+        body.dark .frameup-promotion-info {
+            color: #bbb;
+        }
+
+        @media (max-width: 600px) {
+            .frameup-promotions-page {
+                padding: 18px 12px 40px;
+            }
+
+            .frameup-promotions-header h1 {
+                font-size: 24px;
+            }
+
+            .frameup-promotion-top {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body class="{{ session.get('theme', 'light') }}">
+
+<div class="frameup-promotions-page">
+
+    <header class="frameup-promotions-header">
+
+        <a href="{{ url_for('professional_tools') }}"
+           class="frameup-back"
+           aria-label="Back">
+            ‹
+        </a>
+
+        <div>
+            <h1>Promotions</h1>
+            <p>Promote your FrameUp content.</p>
+        </div>
+
+    </header>
+
+
+    <section class="frameup-card">
+
+        <div class="frameup-card-header">
+            <h2>Create promotion</h2>
+            <p>Choose a post and set your promotion details.</p>
+        </div>
+
+        <form id="frameupPromotionForm" class="frameup-form">
+
+            <div class="frameup-field">
+                <label for="promotionPost">Post</label>
+
+                <select id="promotionPost" name="post_id" required>
+
+                    <option value="">Select a post</option>
+
+                    {% for post in posts %}
+
+                    <option value="{{ post['id'] }}">
+                        {{ (post['content'] or 'Post without caption')[:70] }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                {% if not posts %}
+                <div class="frameup-form-help">
+                    Create a post before starting a promotion.
+                </div>
+                {% endif %}
+            </div>
+
+
+            <div class="frameup-field">
+
+                <label for="promotionGoal">
+                    Goal
+                </label>
+
+                <select id="promotionGoal" name="goal">
+
+                    <option value="profile_visits">
+                        More profile visits
+                    </option>
+
+                    <option value="website_visits">
+                        More website visits
+                    </option>
+
+                    <option value="engagement">
+                        More engagement
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="frameup-field">
+
+                <label for="promotionBudget">
+                    Daily budget
+                </label>
+
+                <input
+                    id="promotionBudget"
+                    name="budget_per_day"
+                    type="number"
+                    min="1000"
+                    step="100"
+                    value="1000"
+                    required
+                >
+
+                <div class="frameup-form-help">
+                    Minimum budget is 1,000 RWF per day.
+                </div>
+
+            </div>
+
+
+            <div class="frameup-field">
+
+                <label for="promotionDuration">
+                    Duration
+                </label>
+
+                <input
+                    id="promotionDuration"
+                    name="duration_days"
+                    type="number"
+                    min="1"
+                    max="30"
+                    value="1"
+                    required
+                >
+
+                <div class="frameup-form-help">
+                    Choose between 1 and 30 days.
+                </div>
+
+                <div
+                    id="frameupPromotionTotal"
+                    style="
+                        margin-top:12px;
+                        font-size:15px;
+                        font-weight:700;
+                    "
+                >
+                    Total: 1,000 RWF
+                </div>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="frameup-create-button"
+                {% if not posts %}disabled{% endif %}
+            >
+                Create promotion
+            </button>
+
+            <div
+                id="frameupPromotionMessage"
+                class="frameup-message">
+            </div>
+
+        </form>
+
+        <div
+            id="frameupPromotionPayment"
+            style="
+                display:none;
+                padding:0 22px 22px;
+            "
+        >
+            <div
+                style="
+                    padding:16px;
+                    border:1px solid #e5e5e5;
+                    border-radius:12px;
+                    background:#fafafa;
+                "
+            >
+                <strong>Payment required</strong>
+
+                <div
+                    id="frameupPromotionPaymentAmount"
+                    style="
+                        margin-top:6px;
+                        color:#666;
+                        font-size:13px;
+                    "
+                ></div>
+
+                <button
+                    id="frameupSandboxPayButton"
+                    type="button"
+                    class="frameup-create-button"
+                    style="margin-top:14px;"
+                >
+                    Pay with Sandbox
+                </button>
+
+                <div
+                    id="frameupPromotionPaymentMessage"
+                    class="frameup-message"
+                ></div>
+            </div>
+        </div>
+
+    </section>
+
+
+    <section class="frameup-card">
+
+        <div class="frameup-card-header">
+            <h2>Your promotions</h2>
+            <p>Manage promotions you've created.</p>
+        </div>
+
+        {% if promotions %}
+
+            {% for promotion in promotions %}
+
+            <div class="frameup-promotion">
+
+                <div class="frameup-promotion-top">
+
+                    <div>
+                        <div class="frameup-promotion-title">
+                            Promotion #{{ promotion['id'] }}
+                        </div>
+
+                        <div class="frameup-promotion-caption">
+                            {{ promotion['content'] or 'Post without caption' }}
+                        </div>
+                    </div>
+
+                    <span class="frameup-status {{ promotion['status'] }}">
+                        {{ promotion['status'] }}
+                    </span>
+
+                    {% if promotion['payment_status'] == 'paid' %}
+                    <span class="frameup-status paid">
+                        paid
+                    </span>
+                    {% else %}
+                    <span class="frameup-status pending">
+                        payment pending
+                    </span>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="frameup-promotion-info">
+
+                    <span>
+                        Goal:
+                        {{ promotion['goal'].replace('_', ' ') }}
+                    </span>
+
+                    <span>
+                        {{ promotion['budget_per_day'] }}
+                        / day
+                    </span>
+
+                    <span>
+                        {{ promotion['duration_days'] }}
+                        day{% if promotion['duration_days'] != 1 %}s{% endif %}
+                    </span>
+
+                </div>
+
+
+                <div class="frameup-promotion-actions">
+
+                    {% if promotion['status'] != 'active' %}
+
+                        {% if promotion['payment_status'] != 'paid' %}
+
+                        <button
+                            class="frameup-action"
+                            type="button"
+                            onclick="payPromotion(
+                                {{ promotion['id'] }}
+                            )">
+                            Pay with Sandbox
+                        </button>
+
+                        {% else %}
+
+                        <button
+                            class="frameup-action"
+                            type="button"
+                            onclick="changePromotionStatus(
+                                {{ promotion['id'] }},
+                                'start'
+                            )">
+                            Start
+                        </button>
+
+                        {% endif %}
+
+                    {% endif %}
+
+
+                    {% if promotion['status'] == 'active' %}
+
+                    <button
+                        class="frameup-action"
+                        type="button"
+                        onclick="changePromotionStatus(
+                            {{ promotion['id'] }},
+                            'pause'
+                        )">
+                        Pause
+                    </button>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="frameup-empty">
+                You haven't created any promotions yet.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<script>
+const promotionForm =
+    document.getElementById("frameupPromotionForm");
+
+const promotionMessage =
+    document.getElementById("frameupPromotionMessage");
+
+const promotionBudget =
+    document.getElementById("promotionBudget");
+
+const promotionDuration =
+    document.getElementById("promotionDuration");
+
+const promotionTotal =
+    document.getElementById("frameupPromotionTotal");
+
+
+function updatePromotionTotal() {
+    const budget =
+        Math.max(0, Number(promotionBudget?.value || 0));
+
+    const duration =
+        Math.max(1, Number(promotionDuration?.value || 1));
+
+    const total =
+        Math.round(budget * duration);
+
+    if (promotionTotal) {
+        promotionTotal.textContent =
+            `Total: ${total.toLocaleString()} RWF`;
+    }
+}
+
+
+promotionBudget?.addEventListener(
+    "input",
+    updatePromotionTotal
+);
+
+promotionDuration?.addEventListener(
+    "input",
+    updatePromotionTotal
+);
+
+updatePromotionTotal();
+
+
+function showPromotionMessage(message) {
+    promotionMessage.textContent = message;
+    promotionMessage.style.display = "block";
+}
+
+
+promotionForm?.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const button =
+        promotionForm.querySelector("button[type='submit']");
+
+    button.disabled = true;
+
+    const formData =
+        new FormData(promotionForm);
+
+    try {
+
+        const response = await fetch(
+            "{{ url_for('professional_promotions') }}",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!data.success) {
+            showPromotionMessage(
+                data.error || "Could not create promotion."
+            );
+            button.disabled = false;
+            return;
+        }
+
+        showPromotionMessage(
+            `Promotion created. Payment required: ${Number(
+                data.amount_rwf || 0
+            ).toLocaleString()} RWF`
+        );
+
+        const paymentPanel =
+            document.getElementById(
+                "frameupPromotionPayment"
+            );
+
+        const paymentAmount =
+            document.getElementById(
+                "frameupPromotionPaymentAmount"
+            );
+
+        const payButton =
+            document.getElementById(
+                "frameupSandboxPayButton"
+            );
+
+        const paymentMessage =
+            document.getElementById(
+                "frameupPromotionPaymentMessage"
+            );
+
+        if (paymentPanel) {
+            paymentPanel.style.display = "block";
+        }
+
+        if (paymentAmount) {
+            paymentAmount.textContent =
+                `Total to pay: ${Number(
+                    data.amount_rwf || 0
+                ).toLocaleString()} RWF`;
+        }
+
+        if (payButton) {
+            payButton.onclick = async function() {
+
+                payButton.disabled = true;
+
+                try {
+
+                    const paymentResponse =
+                        await fetch(
+                            `/professional-promotions/${data.promotion_id}/pay`,
+                            {
+                                method: "POST"
+                            }
+                        );
+
+                    const paymentData =
+                        await paymentResponse.json();
+
+                    if (!paymentData.success) {
+                        throw new Error(
+                            paymentData.error ||
+                            "Payment failed."
+                        );
+                    }
+
+                    if (paymentMessage) {
+                        paymentMessage.textContent =
+                            `Payment successful. Reference: ${
+                                paymentData.provider_reference
+                            }`;
+
+                        paymentMessage.style.display =
+                            "block";
+                    }
+
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 800);
+
+                } catch (error) {
+
+                    if (paymentMessage) {
+                        paymentMessage.textContent =
+                            error.message ||
+                            "Payment failed.";
+
+                        paymentMessage.style.display =
+                            "block";
+                    }
+
+                    payButton.disabled = false;
+                }
+            };
+        }
+
+    } catch (error) {
+
+        showPromotionMessage(
+            "Something went wrong. Please try again."
+        );
+
+        button.disabled = false;
+    }
+});
+
+
+async function payPromotion(promotionId) {
+    try {
+        const response = await fetch(
+            `/professional-promotions/${promotionId}/pay`,
+            {
+                method: "POST"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!data.success) {
+            alert(data.error || "Payment failed.");
+            return;
+        }
+
+        alert(
+            `Payment successful. Reference: ${
+                data.provider_reference || "Sandbox"
+            }`
+        );
+
+        window.location.reload();
+
+    } catch (error) {
+        alert("Payment failed. Please try again.");
+    }
+}
+
+
+async function changePromotionStatus(
+    promotionId,
+    action
+) {
+
+    const response = await fetch(
+        `/professional-promotions/${promotionId}/${action}`,
+        {
+            method: "POST"
+        }
+    );
+
+    const data = await response.json();
+
+    if (!data.success) {
+        alert(data.error || "Could not update promotion.");
+        return;
+    }
+
+    window.location.reload();
+}
+</script>
+
+</body>
+</html>

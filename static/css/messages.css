@@ -1,0 +1,1248 @@
+/* =========================================================
+   FRAMEUP MESSAGES — CLEAN REBUILD
+   ========================================================= */
+
+.frameup-messages-page {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    background: #fff;
+    color: #111;
+    font-family: Arial, sans-serif;
+}
+
+/* LEFT SIDEBAR */
+
+.frameup-messages-sidebar {
+    width: 380px;
+    height: 100vh;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-right: 1px solid #dbdbdb;
+    overflow: hidden;
+}
+
+/* HEADER */
+
+.frameup-messages-header {
+    height: 72px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+.frameup-messages-header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.frameup-compose-button {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.frameup-compose-button:hover {
+    background: #f2f2f2;
+}
+
+/* SEARCH */
+
+.frameup-messages-search {
+    position: relative;
+    margin: 0 16px 16px;
+}
+
+.frameup-messages-search input {
+    width: 100%;
+    height: 40px;
+    border: 0;
+    outline: 0;
+    border-radius: 10px;
+    background: #efefef;
+    padding: 0 14px 0 38px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.frameup-search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #737373;
+    font-size: 18px;
+}
+
+/* NOTES */
+
+.frameup-notes {
+    flex-shrink: 0;
+    padding: 0 18px 16px;
+    border-bottom: 1px solid #efefef;
+}
+
+.frameup-notes-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.frameup-notes-heading span {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.frameup-notes-heading button {
+    border: 0;
+    background: transparent;
+    color: #0095f6;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.frameup-notes-row,
+.frameup-note-row {
+    display: inline-flex;
+    vertical-align: top;
+    flex-direction: column;
+    align-items: center;
+    width: 62px;
+    margin-right: 12px;
+}
+
+.frameup-note-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #efefef;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.frameup-note-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.frameup-note-info {
+    width: 62px;
+    margin-top: 5px;
+    text-align: center;
+}
+
+.frameup-note-info strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Hide note text to keep sidebar compact */
+
+.frameup-note-info span {
+    display: none;
+}
+
+/* CONVERSATIONS */
+
+.frameup-conversations {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 8px 20px;
+}
+
+.frameup-conversations-title {
+    padding: 3px 10px 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.frameup-conversation {
+    width: 100%;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 10px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.frameup-conversation:hover {
+    background: #f5f5f5;
+}
+
+.frameup-conversation-avatar-wrap {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+}
+
+.frameup-conversation-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #efefef;
+    font-weight: 600;
+}
+
+.frameup-conversation-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.frameup-online-dot {
+    position: absolute;
+    right: 0;
+    bottom: 1px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #20c763;
+}
+
+.frameup-conversation-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.frameup-conversation-content strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.frameup-conversation-content span {
+    display: block;
+    margin-top: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #737373;
+    font-size: 13px;
+}
+
+.frameup-conversation time {
+    flex-shrink: 0;
+    color: #999;
+    font-size: 11px;
+}
+
+/* UNREAD */
+
+.frameup-conversation.is-unread .frameup-conversation-content strong {
+    font-weight: 700;
+}
+
+.frameup-conversation.is-unread .frameup-conversation-content span {
+    color: #111;
+    font-weight: 600;
+}
+
+/* RIGHT SIDE */
+
+.frameup-messages-main {
+    flex: 1;
+    min-width: 0;
+    height: 100vh;
+    display: flex;
+    background: #fff;
+}
+
+/* EMPTY STATE */
+
+.frameup-empty-chat {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.frameup-empty-chat-icon {
+    width: 68px;
+    height: 68px;
+    border: 2px solid #111;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.frameup-empty-chat-icon span {
+    font-size: 30px;
+    transform: rotate(-18deg);
+}
+
+.frameup-empty-chat h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.frameup-empty-chat p {
+    margin: 0 0 20px;
+    color: #737373;
+    font-size: 14px;
+}
+
+.frameup-start-message {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 17px;
+    border-radius: 8px;
+    background: #0095f6;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* DARK MODE */
+
+body.dark .frameup-messages-page,
+body.dark .frameup-messages-sidebar,
+body.dark .frameup-messages-main {
+    background: #121212;
+    color: #f5f5f5;
+}
+
+body.dark .frameup-messages-sidebar {
+    border-color: #262626;
+}
+
+body.dark .frameup-messages-search input {
+    background: #262626;
+    color: #f5f5f5;
+}
+
+body.dark .frameup-notes {
+    border-color: #262626;
+}
+
+body.dark .frameup-conversation:hover {
+    background: #1d1d1d;
+}
+
+body.dark .frameup-conversation-content span,
+body.dark .frameup-conversation time {
+    color: #8e8e8e;
+}
+
+body.dark .frameup-conversation.is-unread .frameup-conversation-content span {
+    color: #f5f5f5;
+}
+
+body.dark .frameup-empty-chat-icon {
+    border-color: #f5f5f5;
+}
+
+body.dark .frameup-empty-chat p {
+    color: #8e8e8e;
+}
+
+body.dark .frameup-online-dot {
+    border-color: #121212;
+}
+
+
+/* DEFAULT PROFILE AVATAR */
+
+.frameup-default-avatar {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-direction: column;
+    overflow: hidden;
+    background: #d1d1d1;
+}
+
+.frameup-default-avatar-head {
+    width: 38%;
+    height: 38%;
+    margin-bottom: 4%;
+    border-radius: 50%;
+    background: #8e8e8e;
+}
+
+.frameup-default-avatar-body {
+    width: 72%;
+    height: 42%;
+    border-radius: 50% 50% 0 0;
+    background: #8e8e8e;
+}
+
+
+/* =========================================================
+   FRAMEUP NOTES — EDITOR
+   ========================================================= */
+
+.frameup-note-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.frameup-note-modal.is-open {
+    display: flex;
+}
+
+.frameup-note-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.frameup-note-dialog {
+    position: relative;
+    width: min(400px, calc(100vw - 32px));
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.frameup-note-dialog-header {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border-bottom: 1px solid #efefef;
+}
+
+.frameup-note-dialog-header strong {
+    font-size: 15px;
+}
+
+.frameup-note-dialog-header button {
+    border: 0;
+    background: transparent;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#frameupNoteCancel {
+    color: #737373;
+}
+
+#frameupNoteShare {
+    color: #0095f6;
+    font-weight: 700;
+}
+
+.frameup-note-dialog-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 18px 10px;
+    font-size: 14px;
+}
+
+.frameup-note-dialog-avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+.frameup-note-dialog-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.frameup-note-dialog-avatar .frameup-default-avatar {
+    width: 100%;
+    height: 100%;
+}
+
+#frameupNoteInput {
+    display: block;
+    width: calc(100% - 36px);
+    min-height: 110px;
+    margin: 8px 18px 0;
+    padding: 10px 0;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    color: #111;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+.frameup-note-counter {
+    padding: 8px 18px 18px;
+    text-align: right;
+    color: #8e8e8e;
+    font-size: 12px;
+}
+
+/* DARK MODE */
+
+body.dark .frameup-note-dialog {
+    background: #1c1c1c;
+    color: #f5f5f5;
+}
+
+body.dark .frameup-note-dialog-header {
+    border-color: #303030;
+}
+
+body.dark #frameupNoteInput {
+    color: #f5f5f5;
+}
+
+
+/* =========================================================
+   FRAMEUP NOTES — INSTAGRAM STYLE
+   ========================================================= */
+
+.frameup-notes {
+    overflow: hidden;
+}
+
+.frameup-notes-list {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 22px 2px 8px;
+    scrollbar-width: none;
+}
+
+.frameup-notes-list::-webkit-scrollbar {
+    display: none;
+}
+
+.frameup-note-item {
+    position: relative;
+    width: 62px;
+    min-width: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.frameup-note-avatar {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #efefef;
+}
+
+.frameup-note-avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.frameup-note-bubble {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    z-index: 2;
+    max-width: 110px;
+    padding: 7px 10px;
+    border-radius: 14px;
+    background: #fff;
+    color: #111;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translateX(-50%);
+}
+
+.frameup-note-info {
+    width: 62px;
+    margin-top: 6px;
+    text-align: center;
+}
+
+.frameup-note-info strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+body.dark .frameup-note-bubble {
+    background: #262626;
+    color: #f5f5f5;
+}
+
+
+/* =========================================================
+   FRAMEUP — NEW MESSAGE PANEL
+   ========================================================= */
+
+.frameup-new-message-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.frameup-new-message-modal.is-open {
+    display: flex;
+}
+
+.frameup-new-message-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.frameup-new-message-dialog {
+    position: relative;
+    width: min(500px, calc(100vw - 32px));
+    height: min(650px, calc(100vh - 32px));
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+}
+
+.frameup-new-message-header {
+    height: 52px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 16px;
+    border-bottom: 1px solid #dbdbdb;
+}
+
+.frameup-new-message-header strong {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.frameup-new-message-header button {
+    border: 0;
+    background: transparent;
+    color: #111;
+    font-size: 14px;
+    cursor: pointer;
+    justify-self: start;
+}
+
+.frameup-new-message-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 16px;
+    border-bottom: 1px solid #efefef;
+}
+
+.frameup-new-message-search strong {
+    font-size: 14px;
+}
+
+.frameup-new-message-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #111;
+    font-size: 14px;
+}
+
+.frameup-new-message-results {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.frameup-new-message-empty {
+    padding: 32px 20px;
+    text-align: center;
+    color: #737373;
+    font-size: 14px;
+}
+
+/* DARK MODE */
+
+body.dark .frameup-new-message-dialog {
+    background: #121212;
+    color: #f5f5f5;
+}
+
+body.dark .frameup-new-message-header {
+    border-color: #303030;
+}
+
+body.dark .frameup-new-message-header button,
+body.dark .frameup-new-message-search input {
+    color: #f5f5f5;
+}
+
+body.dark .frameup-new-message-search {
+    border-color: #303030;
+}
+
+body.dark .frameup-new-message-empty {
+    color: #8e8e8e;
+}
+
+
+/* =========================================================
+   FRAMEUP — NEW MESSAGE USER RESULTS
+   ========================================================= */
+
+.frameup-new-message-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s ease;
+}
+
+.frameup-new-message-user:hover {
+    background: #f5f5f5;
+}
+
+.frameup-new-message-avatar {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #efefef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.frameup-new-message-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.frameup-new-message-user-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.frameup-new-message-user-info strong {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111;
+}
+
+.frameup-new-message-user-info > span {
+    color: #737373;
+    font-size: 13px;
+}
+
+.frameup-new-message-verified {
+    color: #0095f6;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* DARK MODE */
+
+body.dark .frameup-new-message-user:hover {
+    background: #1a1a1a;
+}
+
+body.dark .frameup-new-message-avatar {
+    background: #262626;
+}
+
+body.dark .frameup-new-message-user-info strong {
+    color: #f5f5f5;
+}
+
+body.dark .frameup-new-message-user-info > span {
+    color: #a8a8a8;
+}
+
+
+/* =========================================================
+   FRAMEUP — MULTI USER SELECTION
+   ========================================================= */
+
+.frameup-new-message-next {
+    border: 0;
+    background: transparent;
+    color: #0095f6;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    justify-self: end;
+}
+
+.frameup-new-message-next:disabled {
+    color: #b3b3b3;
+    cursor: default;
+}
+
+.frameup-new-message-user.is-selected {
+    background: #f0f8ff;
+}
+
+.frameup-new-message-user.is-selected .frameup-new-message-avatar {
+    outline: 2px solid #0095f6;
+    outline-offset: 2px;
+}
+
+body.dark .frameup-new-message-user.is-selected {
+    background: #102330;
+}
+
+body.dark .frameup-new-message-next:disabled {
+    color: #555;
+}
+
+
+/* =========================================================
+   FRAMEUP — GROUP CHAT HEADER + MEMBERS
+   ========================================================= */
+
+.frameup-group-chat-page .frameup-group-header-avatar {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 50%;
+    background: transparent;
+    overflow: visible;
+}
+
+.frameup-group-chat-page .frameup-group-header-member {
+    position: absolute;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #efefef;
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+.frameup-group-chat-page .frameup-group-header-member img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.frameup-group-chat-page .frameup-group-header-member:nth-child(1) {
+    left: 0;
+    top: 8px;
+    z-index: 3;
+}
+
+.frameup-group-chat-page .frameup-group-header-member:nth-child(2) {
+    left: 12px;
+    top: 1px;
+    z-index: 2;
+}
+
+.frameup-group-chat-page .frameup-group-header-member:nth-child(3) {
+    left: 14px;
+    top: 16px;
+    z-index: 1;
+}
+
+.frameup-group-chat-page .frameup-group-members-label {
+    padding: 14px 12px 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #737373;
+}
+
+.frameup-group-chat-page .frameup-dm-user {
+    min-height: 58px;
+    border-radius: 10px;
+}
+
+.frameup-group-chat-page .frameup-dm-user-info {
+    min-width: 0;
+}
+
+body.dark .frameup-group-chat-page .frameup-group-header-member {
+    border-color: #000;
+}
+
+body.dark .frameup-group-chat-page .frameup-group-members-label {
+    color: #8e8e8e;
+}
+
+
+/* ---------- GROUP HEADER MEMBER SUMMARY ---------- */
+
+.frameup-group-chat-page .frameup-chat-user-info {
+    min-width: 0;
+}
+
+.frameup-group-chat-page .frameup-chat-name {
+    min-width: 0;
+}
+
+.frameup-group-chat-page .frameup-chat-name strong {
+    display: block;
+    max-width: 360px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.frameup-group-chat-page .frameup-group-member-summary {
+    display: block;
+    max-width: 360px;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #737373;
+    font-size: 12px;
+}
+
+body.dark .frameup-group-chat-page .frameup-group-member-summary {
+    color: #8e8e8e;
+}
+
+
+/* =========================================================
+   FRAMEUP — GROUP MEMBER ROWS
+   ========================================================= */
+
+.frameup-group-chat-page .frameup-group-members-label {
+    text-transform: uppercase;
+    letter-spacing: .35px;
+}
+
+.frameup-group-chat-page .frameup-dm-users {
+    padding-top: 2px;
+}
+
+.frameup-group-chat-page .frameup-dm-user {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 7px 10px;
+    margin: 1px 0;
+    transition: background .15s ease;
+}
+
+.frameup-group-chat-page .frameup-dm-user:hover {
+    background: #f5f5f5;
+}
+
+.frameup-group-chat-page .frameup-dm-avatar {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #efefef;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.frameup-group-chat-page .frameup-dm-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.frameup-group-chat-page .frameup-dm-user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.frameup-group-chat-page .frameup-dm-username {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.frameup-group-chat-page .frameup-dm-username strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.frameup-group-chat-page .frameup-blue-tick {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #0095f6;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+body.dark .frameup-group-chat-page .frameup-dm-user:hover {
+    background: #121212;
+}
+
+body.dark .frameup-group-chat-page .frameup-dm-avatar {
+    background: #262626;
+}
+
+
+/* =========================================================
+   FRAMEUP — GROUP HEADER ACTION
+   ========================================================= */
+
+.frameup-group-chat-page .frameup-chat-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.frameup-group-chat-page .frameup-chat-action {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #111;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.frameup-group-chat-page .frameup-chat-action:hover {
+    background: #f2f2f2;
+}
+
+.frameup-group-chat-page .frameup-chat-action svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+body.dark .frameup-group-chat-page .frameup-chat-action {
+    color: #f5f5f5;
+}
+
+body.dark .frameup-group-chat-page .frameup-chat-action:hover {
+    background: #1a1a1a;
+}
+
+
+/* ---------- CURRENT USER IN GROUP MEMBER LIST ---------- */
+
+.frameup-group-chat-page .frameup-group-you {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 500;
+    color: #8e8e8e;
+}
+
+
+/* =========================================================
+   FRAMEUP — GROUP SELF MEMBER SEPARATOR
+   ========================================================= */
+
+.frameup-group-chat-page .frameup-dm-user:first-child {
+    margin-bottom: 5px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #efefef;
+}
+
+body.dark .frameup-group-chat-page .frameup-dm-user:first-child {
+    border-bottom-color: #262626;
+}
+
+
+/* =========================================================
+   FRAMEUP — GROUP AVATAR FALLBACK POLISH
+   ========================================================= */
+
+.frameup-group-chat-page .frameup-group-header-member span {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+body.dark .frameup-group-chat-page .frameup-group-header-member span {
+    color: #ddd;
+}
+
+
+/* =========================================================
+   FRAMEUP — GROUP HEADER TITLE POLISH
+   ========================================================= */
+
+.frameup-group-chat-page .frameup-chat-user-info {
+    flex: 1;
+    overflow: hidden;
+}
+
+.frameup-group-chat-page .frameup-chat-name {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.frameup-group-chat-page .frameup-chat-name strong {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    color: #111;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.dark .frameup-group-chat-page .frameup-chat-name strong {
+    color: #f5f5f5;
+}
+
+
+/* FRAMEUP — GROUP MEMBER PROFILE AVATARS */
+.frameup-group-chat-page .frameup-dm-avatar {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+}
+
+.frameup-group-chat-page .frameup-dm-avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100% !important;
+    min-height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    display: block !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+}
+/* FRAMEUP MESSAGES — MOBILE LAYOUT */
+@media (max-width: 700px) {
+    .frameup-messages-page {
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .frameup-messages-sidebar {
+        width: 100%;
+        height: 100%;
+        flex: 1;
+        border-right: 0;
+    }
+
+    .frameup-messages-main {
+        display: none;
+    }
+
+    .frameup-messages-header {
+        height: 60px;
+        padding: 0 16px;
+    }
+
+    .frameup-messages-search {
+        margin: 0 16px 12px;
+    }
+}

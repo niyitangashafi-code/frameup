@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Your information and permissions • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="settings-page {{ user['theme'] }}">
+
+<main class="settings-container">
+
+    <div class="settings-header">
+
+        <a href="/settings" class="back-button">←</a>
+
+        <div>
+            <h1>Your information and permissions</h1>
+            <p>Manage your FrameUp information and permissions.</p>
+        </div>
+
+    </div>
+
+
+    <section class="settings-card">
+
+        <h2>Your information</h2>
+
+        <a href="#" class="account-center-item">
+
+            <span class="account-center-icon">📥</span>
+
+            <span class="account-center-text">
+                <strong>Download your information</strong>
+                <small>Get a copy of your information from FrameUp.</small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+
+        </a>
+
+
+        <a href="#" class="account-center-item">
+
+            <span class="account-center-icon">👁️</span>
+
+            <span class="account-center-text">
+                <strong>Access your information</strong>
+                <small>Review information associated with your account.</small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+
+        </a>
+
+    </section>
+
+
+    <section class="settings-card">
+
+        <h2>Your activity</h2>
+
+        <a href="#" class="account-center-item">
+
+            <span class="account-center-icon">🔎</span>
+
+            <span class="account-center-text">
+                <strong>Search history</strong>
+                <small>View and manage your recent searches.</small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+
+        </a>
+
+
+        <a href="#" class="account-center-item">
+
+            <span class="account-center-icon">❤️</span>
+
+            <span class="account-center-text">
+                <strong>Your interactions</strong>
+                <small>Review likes, comments, and other activity.</small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+
+        </a>
+
+    </section>
+
+
+    <section class="settings-card">
+
+        <h2>Permissions</h2>
+
+        <a href="#" class="account-center-item">
+
+            <span class="account-center-icon">🔐</span>
+
+            <span class="account-center-text">
+                <strong>App permissions</strong>
+                <small>Review what FrameUp can access on your account.</small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

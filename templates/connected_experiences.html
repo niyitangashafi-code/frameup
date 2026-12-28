@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Connected Experiences • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="settings-page {{ user['theme'] }}">
+
+<main class="settings-container">
+
+    <div class="settings-header">
+        <a href="/settings" class="back-button">←</a>
+
+        <div>
+            <h1>Connected experiences</h1>
+            <p>Manage how your FrameUp account connects with other experiences.</p>
+        </div>
+    </div>
+
+    <section class="settings-card">
+
+        <a href="#" class="account-center-item">
+            <span class="account-center-icon">🔗</span>
+
+            <span class="account-center-text">
+                <strong>Sharing across FrameUp</strong>
+                <small>
+                    Manage how your posts and profile information are shared
+                    across FrameUp experiences.
+                </small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+        </a>
+
+        <a href="#" class="account-center-item">
+            <span class="account-center-icon">📱</span>
+
+            <span class="account-center-text">
+                <strong>Connected apps</strong>
+                <small>
+                    Review apps and services connected to your FrameUp account.
+                </small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+        </a>
+
+        <a href="#" class="account-center-item">
+            <span class="account-center-icon">👥</span>
+
+            <span class="account-center-text">
+                <strong>Account connections</strong>
+                <small>
+                    Manage connections between your FrameUp account and other
+                    FrameUp services.
+                </small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

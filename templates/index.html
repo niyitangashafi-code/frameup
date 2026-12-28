@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FrameUp</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         Roboto, Helvetica, Arial, sans-serif;
+            background: #fff;
+            color: #111;
+        }
+
+        .frameup-landing {
+            min-height: 100vh;
+            background: #fff;
+        }
+
+        /* ================= NAV ================= */
+
+        .landing-nav {
+            height: 72px;
+            border-bottom: 1px solid #dbdbdb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,.96);
+            backdrop-filter: blur(12px);
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #111;
+        }
+
+        .brand img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -.5px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .nav-login {
+            color: #111;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-signup {
+            background: #0095f6;
+            color: #fff;
+            padding: 9px 17px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* ================= MAIN ================= */
+
+        .landing-main {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 45px 25px 70px;
+        }
+
+        .landing-grid {
+            display: grid;
+            grid-template-columns: 390px 1fr;
+            gap: 90px;
+            align-items: center;
+        }
+
+        /* ================= LEFT COPY ================= */
+
+        .landing-copy {
+            padding-left: 15px;
+        }
+
+        .mini-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .mini-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            padding: 2px;
+            border: 2px solid #e1306c;
+        }
+
+        .mini-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: contain;
+        }
+
+        .mini-profile strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .mini-profile span {
+            color: #737373;
+            font-size: 13px;
+        }
+
+        .landing-copy h1 {
+            margin: 0;
+            font-size: 52px;
+            line-height: 1.03;
+            letter-spacing: -2.5px;
+            font-weight: 750;
+        }
+
+        .landing-copy p {
+            color: #737373;
+            font-size: 17px;
+            line-height: 1.55;
+            margin: 22px 0 28px;
+            max-width: 360px;
+        }
+
+        .landing-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .primary-button,
+        .secondary-button {
+            height: 44px;
+            padding: 0 23px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .primary-button {
+            background: #0095f6;
+            color: white;
+        }
+
+        .secondary-button {
+            border: 1px solid #dbdbdb;
+            color: #111;
+            background: white;
+        }
+
+        /* ================= SOCIAL PREVIEW ================= */
+
+        .social-preview {
+            width: 100%;
+            max-width: 470px;
+            margin: 0 auto;
+        }
+
+        .preview-window {
+            border: 1px solid #dbdbdb;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 10px 35px rgba(0,0,0,.08);
+        }
+
+        /* top app bar */
+
+        .preview-header {
+            height: 58px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #efefef;
+        }
+
+        .preview-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .preview-brand img {
+            width: 27px;
+            height: 27px;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 17px;
+        }
+
+        .header-icon {
+            width: 20px;
+            height: 20px;
+            position: relative;
+        }
+
+        .heart-icon {
+            border: 2px solid #111;
+            border-radius: 50% 50% 45% 45%;
+        }
+
+        .message-icon {
+            border: 2px solid #111;
+            border-radius: 5px;
+        }
+
+        /* stories */
+
+        .preview-stories {
+            height: 95px;
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            padding: 12px 17px;
+            overflow: hidden;
+            border-bottom: 1px solid #efefef;
+        }
+
+        .story {
+            flex: 0 0 57px;
+            text-align: center;
+        }
+
+        .story-ring {
+            width: 53px;
+            height: 53px;
+            border-radius: 50%;
+            padding: 2px;
+            margin: 0 auto 5px;
+            background: linear-gradient(
+                45deg,
+                #feda75,
+                #fa7e1e,
+                #d62976,
+                #962fbf
+            );
+        }
+
+        .story-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #eee;
+            border: 2px solid white;
+        }
+
+        .story:first-child .story-avatar {
+            background: linear-gradient(135deg,#ddd,#777);
+        }
+
+        .story:nth-child(2) .story-avatar {
+            background: linear-gradient(135deg,#bbb,#eee);
+        }
+
+        .story:nth-child(3) .story-avatar {
+            background: linear-gradient(135deg,#888,#ddd);
+        }
+
+        .story:nth-child(4) .story-avatar {
+            background: linear-gradient(135deg,#eee,#aaa);
+        }
+
+        .story-name {
+            font-size: 9px;
+            color: #444;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* post */
+
+        .preview-post {
+            background: #fff;
+        }
+
+        .post-header {
+            height: 55px;
+            padding: 0 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .post-user {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .post-avatar {
+            width: 31px;
+            height: 31px;
+            border-radius: 50%;
+            background: linear-gradient(135deg,#222,#aaa);
+        }
+
+        .post-user-info strong {
+            font-size: 12px;
+            display: block;
+        }
+
+        .post-user-info span {
+            color: #737373;
+            font-size: 9px;
+        }
+
+        .post-more {
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .post-image {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background:
+                linear-gradient(
+                    135deg,
+                    #dedede 0%,
+                    #999 42%,
+                    #333 100%
+                );
+            position: relative;
+            overflow: hidden;
+        }
+
+        .post-image::before {
+            content: "";
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.17);
+            top: 18%;
+            left: 32%;
+        }
+
+        .post-image::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 100px;
+            background: rgba(0,0,0,.16);
+            transform: rotate(-20deg);
+            bottom: 20%;
+            left: -20px;
+        }
+
+        .post-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px 5px;
+        }
+
+        .post-actions-left {
+            display: flex;
+            gap: 17px;
+        }
+
+        .action {
+            width: 21px;
+            height: 21px;
+            border: 2px solid #111;
+            border-radius: 50%;
+        }
+
+        .bookmark {
+            border-radius: 3px 3px 7px 7px;
+        }
+
+        .post-details {
+            padding: 0 15px 15px;
+            font-size: 11px;
+        }
+
+        .likes {
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .caption {
+            line-height: 1.4;
+        }
+
+        .caption strong {
+            margin-right: 4px;
+        }
+
+        .comments {
+            color: #737373;
+            margin-top: 5px;
+        }
+
+        /* ================= FOOTER ================= */
+
+        .landing-footer {
+            border-top: 1px solid #dbdbdb;
+            text-align: center;
+            padding: 25px;
+            color: #8e8e8e;
+            font-size: 12px;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media (max-width: 850px) {
+
+            .landing-grid {
+                grid-template-columns: 1fr;
+                gap: 45px;
+            }
+
+            .landing-copy {
+                text-align: center;
+                padding: 0;
+            }
+
+            .landing-copy p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .mini-profile {
+                justify-content: center;
+            }
+
+            .landing-buttons {
+                justify-content: center;
+            }
+
+            .social-preview {
+                max-width: 430px;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            .landing-nav {
+                padding: 0 16px;
+            }
+
+            .brand-name {
+                font-size: 20px;
+            }
+
+            .landing-main {
+                padding: 35px 15px 55px;
+            }
+
+            .landing-copy h1 {
+                font-size: 43px;
+                letter-spacing: -2px;
+            }
+
+            .landing-copy p {
+                font-size: 15px;
+            }
+
+            .nav-actions {
+                gap: 10px;
+            }
+
+            .nav-login {
+                display: none;
+            }
+
+            .social-preview {
+                width: 100%;
+            }
+
+            .preview-window {
+                border-radius: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="frameup-landing">
+
+    <nav class="landing-nav">
+
+        <a href="/" class="brand">
+            <img
+                src="{{ url_for('static', filename='images/frameup-icon.svg') }}"
+                alt="FrameUp"
+            >
+            <span class="brand-name">FrameUp</span>
+        </a>
+
+        <div class="nav-actions">
+            <a href="/login" class="nav-login">Log in</a>
+            <a href="/signup" class="nav-signup">Sign up</a>
+        </div>
+
+    </nav>
+
+
+    <main class="landing-main">
+
+        <div class="landing-grid">
+
+            <section class="landing-copy">
+
+                <div class="mini-profile">
+
+                    <div class="mini-avatar">
+                        <img
+                            src="{{ url_for('static', filename='images/frameup-icon.svg') }}"
+                            alt=""
+                        >
+                    </div>
+
+                    <div>
+                        <strong>FrameUp</strong>
+                        <span>Share your world</span>
+                    </div>
+
+                </div>
+
+                <h1>
+                    Connect.<br>
+                    Share.<br>
+                    Discover.
+                </h1>
+
+                <p>
+                    Share photos and videos, follow people you care about,
+                    discover new moments, and stay connected on FrameUp.
+                </p>
+
+                <div class="landing-buttons">
+                    <a href="/signup" class="primary-button">
+                        Sign up
+                    </a>
+
+                    <a href="/login" class="secondary-button">
+                        Log in
+                    </a>
+                </div>
+
+            </section>
+
+
+            <section class="social-preview">
+
+                <div class="preview-window">
+
+                    <div class="preview-header">
+
+                        <div class="preview-brand">
+                            <img
+                                src="{{ url_for('static', filename='images/frameup-icon.svg') }}"
+                                alt=""
+                            >
+                            FrameUp
+                        </div>
+
+                        <div class="header-icons">
+                            <div class="header-icon heart-icon"></div>
+                            <div class="header-icon message-icon"></div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="preview-stories">
+
+                        <div class="story">
+                            <div class="story-ring">
+                                <div class="story-avatar"></div>
+                            </div>
+                            <div class="story-name">Your story</div>
+                        </div>
+
+                        <div class="story">
+                            <div class="story-ring">
+                                <div class="story-avatar"></div>
+                            </div>
+                            <div class="story-name">Friends</div>
+                        </div>
+
+                        <div class="story">
+                            <div class="story-ring">
+                                <div class="story-avatar"></div>
+                            </div>
+                            <div class="story-name">Creators</div>
+                        </div>
+
+                        <div class="story">
+                            <div class="story-ring">
+                                <div class="story-avatar"></div>
+                            </div>
+                            <div class="story-name">Explore</div>
+                        </div>
+
+                    </div>
+
+
+                    <article class="preview-post">
+
+                        <div class="post-header">
+
+                            <div class="post-user">
+
+                                <div class="post-avatar"></div>
+
+                                <div class="post-user-info">
+                                    <strong>frameup</strong>
+                                    <span>Original post</span>
+                                </div>
+
+                            </div>
+
+                            <div class="post-more">•••</div>
+
+                        </div>
+
+
+                        <div class="post-image"></div>
+
+
+                        <div class="post-actions">
+
+                            <div class="post-actions-left">
+                                <div class="action"></div>
+                                <div class="action"></div>
+                                <div class="action"></div>
+                            </div>
+
+                            <div class="action bookmark"></div>
+
+                        </div>
+
+
+                        <div class="post-details">
+
+                            <div class="likes">
+                                1,248 likes
+                            </div>
+
+                            <div class="caption">
+                                <strong>frameup</strong>
+                                Moments worth sharing.
+                            </div>
+
+                            <div class="comments">
+                                View all 86 comments
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <footer class="landing-footer">
+        © 2026 FrameUp
+    </footer>
+
+</div>
+
+</body>
+</html>

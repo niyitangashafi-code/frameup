@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ highlight["title"] }} • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile.css') }}">
+</head>
+
+<body class="{{ theme }}">
+
+<div class="frameup-highlight-viewer">
+
+    <div
+    </div>
+
+<main class="frameup-highlight-story-stage">    
+
+    <header class="frameup-highlight-header">
+
+        <a href="/profile/{{ highlight['username'] }}"
+           class="frameup-highlight-back">
+            ←
+        </a>
+
+        <div class="frameup-highlight-header-info">
+            <strong>{{ highlight["username"] }}</strong>
+            
+            <span>
+                {{ highlight["title"] }}
+                ·
+                {{ highlight_time_ago }}
+            </span>
+        </div>
+
+    </header>
+
+
+    {% if stories %}
+
+    <main class="frameup-highlight-story-stage">
+
+        {% for story in stories %}
+
+        <article
+            class="frameup-highlight-story {% if loop.first %}active{% endif %}"
+            data-index="{{ loop.index0 }}"
+        >
+
+            {% if story["media_type"] == "video" %}
+
+                <video
+                    class="frameup-highlight-media"
+                    muted
+                    playsinline
+                    preload="auto"
+                >
+                    <source src="{{ url_for(
+                        'static',
+                        filename='uploads/stories/' + story['media_filename']
+                    ) }}">
+                </video>
+
+            {% else %}
+
+                <img
+                    class="frameup-highlight-media"
+                    src="{{ url_for(
+                        'static',
+                        filename='uploads/stories/' + story['media_filename']
+                    ) }}"
+                    alt="Story"
+                >
+
+            {% endif %}
+
+
+            {% if story["music_filename"] %}
+
+                <audio
+                    class="frameup-highlight-music"
+                    preload="auto"
+                >
+                    <source src="{{ url_for(
+                        'static',
+                        filename='uploads/story_music/' + story['music_filename']
+                    ) }}">
+                </audio>
+
+                <div class="frameup-highlight-music-bar">
+
+                    <div class="frameup-highlight-music-info">
+
+                        <span class="frameup-highlight-music-icon">
+                            ♪
+                        </span>
+
+                        <div class="frameup-highlight-music-text">
+
+                            <strong>
+                                {{ story["music_name"] or "FrameUp Music" }}
+                            </strong>
+
+                            <span class="frameup-highlight-music-time">
+                                0:00 / 0:00
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="frameup-highlight-music-controls">
+
+                        <button
+                            type="button"
+                            class="frameup-music-volume"
+                            aria-label="Volume">
+                            🔊
+                        </button>
+
+                        <button
+                            type="button"
+                            class="frameup-music-play"
+                            aria-label="Pause">
+                            ❚❚
+                        </button>
+
+                        <button
+                            type="button"
+                            class="frameup-music-menu"
+                            aria-label="Music menu">
+                            ⋮
+                        </button>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="frameup-highlight-progress">
+
+                {% for item in stories %}
+
+                    <span
+                        class="frameup-highlight-progress-bar {% if loop.first %}active{% endif %}">
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+
+            {% if story["caption"] %}
+
+                <div class="frameup-highlight-caption">
+                    {{ story["caption"] }}
+                </div>
+
+            {% endif %}
+
+        </article>
+
+        {% endfor %}
+
+    </main>
+
+
+    <button
+        class="frameup-highlight-nav frameup-highlight-prev"
+        type="button">
+        ‹
+    </button>
+
+    <button
+        class="frameup-highlight-nav frameup-highlight-next"
+        type="button">
+        ›
+    </button>
+
+
+    {% else %}
+
+        <div class="frameup-highlight-empty">
+            <h2>This Highlight is empty</h2>
+        </div>
+
+    {% endif %}
+
+</div>
+<script>
+(function () {
+
+    const stories = Array.from(
+        document.querySelectorAll(".frameup-highlight-story")
+    );
+
+    if (!stories.length) return;
+
+    const nextButton = document.querySelector(
+        ".frameup-highlight-next"
+    );
+
+    const prevButton = document.querySelector(
+        ".frameup-highlight-prev"
+    );
+
+    let current = 0;
+
+
+    function formatTime(seconds) {
+
+        if (!Number.isFinite(seconds)) {
+            return "0:00";
+        }
+
+        const minutes = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+
+        return minutes + ":" + String(secs).padStart(2, "0");
+    }
+
+
+    function updateMusicTime(story) {
+
+    const audio = story.querySelector(
+        ".frameup-highlight-music"
+    );
+
+    const time = story.querySelector(
+        ".frameup-highlight-music-time"
+    );
+
+    if (!audio || !time) return;
+
+    const current =
+        Number.isFinite(audio.currentTime)
+            ? audio.currentTime
+            : 0;
+
+    const duration =
+        Number.isFinite(audio.duration)
+            ? audio.duration
+            : 0;
+
+    time.textContent =
+        formatTime(current) +
+        " / " +
+        formatTime(duration);
+}
+
+
+    function updatePlayButton(story) {
+
+        const audio = story.querySelector(
+            ".frameup-highlight-music"
+        );
+
+        const button = story.querySelector(
+            ".frameup-music-play"
+        );
+
+        if (!audio || !button) return;
+
+        if (audio.paused) {
+
+            button.textContent = "▶";
+            button.setAttribute("aria-label", "Play");
+
+        } else {
+
+            button.textContent = "❚❚";
+            button.setAttribute("aria-label", "Pause");
+
+        }
+    }
+
+
+    function stopStory(story) {
+
+        const video = story.querySelector("video");
+        const audio = story.querySelector("audio");
+
+        if (video) {
+            video.pause();
+            video.currentTime = 0;
+        }
+
+        if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+        }
+
+        updatePlayButton(story);
+    }
+
+
+    function playStory(story) {
+
+        const video = story.querySelector("video");
+        const audio = story.querySelector("audio");
+
+        if (video) {
+            video.currentTime = 0;
+            video.play().catch(() => {});
+        }
+
+        if (audio) {
+
+            audio.currentTime = 0;
+
+            audio.play()
+                .then(() => {
+                    updatePlayButton(story);
+                })
+                .catch(() => {
+                    updatePlayButton(story);
+                });
+        }
+    }
+
+
+    function showStory(index) {
+
+    if (index < 0) index = 0;
+
+    if (index >= stories.length) {
+
+        const highlights = {{ other_highlights | tojson }};
+        const currentHighlightId = {{ highlight["id"] }};
+
+        const currentHighlightIndex =
+            highlights.findIndex(
+                item => item.id === currentHighlightId
+            );
+
+        const nextHighlight =
+            highlights[currentHighlightIndex + 1];
+
+        if (nextHighlight) {
+            window.location.href =
+                "/highlight/" + nextHighlight.id;
+            return;
+        }
+
+        window.location.href =
+            "/profile/{{ highlight['username'] }}";
+        return;
+    }
+
+    current = index;
+
+    clearTimeout(window.highlightTimer);
+
+    stories.forEach((story, i) => {
+
+        story.classList.toggle(
+            "active",
+            i === current
+        );
+
+        if (i !== current) {
+            stopStory(story);
+        }
+
+    });
+
+    const story = stories[current];
+    const video = story.querySelector("video");
+
+
+    document
+        .querySelectorAll(
+            ".frameup-highlight-progress-bar"
+        )
+        .forEach((bar, i) => {
+
+            bar.classList.toggle(
+                "active",
+                i === current
+            );
+
+            bar.classList.toggle(
+                "seen",
+                i < current
+            );
+
+            bar.style.transition = "none";
+
+            if (i < current) {
+
+                bar.style.width = "100%";
+
+            } else {
+
+                bar.style.width = "0%";
+
+            }
+
+        });
+
+
+    /*
+     * PHOTO STORY
+     * Exactly 5 seconds, same as normal Stories.
+     */
+
+    if (!video) {
+
+        const bar =
+            document.querySelectorAll(
+                ".frameup-highlight-progress-bar"
+            )[current];
+
+        if (bar) {
+
+            requestAnimationFrame(() => {
+
+                bar.style.transition =
+                    "width 5000ms linear";
+
+                bar.style.width = "100%";
+
+            });
+
+        }
+
+        window.highlightTimer =
+            setTimeout(
+                () => showStory(current + 1),
+                5000
+            );
+
+        playStory(story);
+
+        return;
+    }
+
+
+    /*
+     * VIDEO STORY
+     * Use the ACTUAL VIDEO duration.
+     * Music duration is completely ignored.
+     */
+
+    const startVideoStory = function () {
+
+        const duration =
+            Math.max(
+                video.duration * 1000,
+                1000
+            );
+
+        const bar =
+            document.querySelectorAll(
+                ".frameup-highlight-progress-bar"
+            )[current];
+
+        if (bar) {
+
+            requestAnimationFrame(() => {
+
+                bar.style.transition =
+                    "width " + duration + "ms linear";
+
+                bar.style.width = "100%";
+
+            });
+
+        }
+
+        window.highlightTimer =
+            setTimeout(
+                () => showStory(current + 1),
+                duration
+            );
+
+    };
+
+
+    video.currentTime = 0;
+
+    video.play().catch(() => {});
+
+
+    if (video.readyState >= 1) {
+
+        startVideoStory();
+
+    } else {
+
+        video.addEventListener(
+            "loadedmetadata",
+            startVideoStory,
+            { once: true }
+        );
+
+    }
+
+
+    /*
+     * Start music independently.
+     * Music NEVER controls story duration.
+     */
+
+    const audio =
+        story.querySelector(
+            ".frameup-highlight-music"
+        );
+
+    if (audio) {
+
+        audio.currentTime = 0;
+
+        audio.play()
+            .then(() => {
+                updatePlayButton(story);
+            })
+            .catch(() => {
+                updatePlayButton(story);
+            });
+
+    }
+
+}
+
+
+    /* MUSIC CONTROLS */
+
+    stories.forEach(story => {
+
+        const audio = story.querySelector(
+            ".frameup-highlight-music"
+        );
+
+        const playButton = story.querySelector(
+            ".frameup-music-play"
+        );
+
+        const volumeButton = story.querySelector(
+            ".frameup-music-volume"
+        );
+
+        const menuButton = story.querySelector(
+            ".frameup-music-menu"
+        );
+
+
+        if (audio) {
+
+            audio.addEventListener(
+                "loadedmetadata",
+                function () {
+                    updateMusicTime(story);
+                    updatePlayButton(story);
+                }
+            );
+
+
+            audio.addEventListener(
+                "timeupdate",
+                function () {
+                    updateMusicTime(story);
+                }
+            );
+
+
+            audio.addEventListener(
+                "play",
+                function () {
+                    updatePlayButton(story);
+                }
+            );
+
+
+            audio.addEventListener(
+                "pause",
+                function () {
+                    updatePlayButton(story);
+                }
+            );
+
+
+            audio.addEventListener(
+                "ended",
+                function () {
+                    updatePlayButton(story);
+                }
+            );
+
+        }
+
+
+        /* PAUSE / PLAY */
+
+        playButton?.addEventListener(
+            "click",
+            function (event) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (!audio) return;
+
+                if (audio.paused) {
+
+                    audio.play()
+                        .then(() => {
+                            updatePlayButton(story);
+                        })
+                        .catch(() => {});
+
+                } else {
+
+                    audio.pause();
+                    updatePlayButton(story);
+
+                }
+
+            }
+        );
+
+
+        /* VOLUME */
+
+        volumeButton?.addEventListener(
+            "click",
+            function (event) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (!audio) return;
+
+                audio.muted = !audio.muted;
+
+                this.textContent =
+                    audio.muted ? "🔇" : "🔊";
+
+            }
+        );
+
+
+        /* MENU */
+
+        menuButton?.addEventListener(
+            "click",
+            function (event) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                const existingMenu =
+                    story.querySelector(
+                        ".frameup-highlight-music-menu"
+                    );
+
+                if (existingMenu) {
+                    existingMenu.remove();
+                    return;
+                }
+
+
+                const menu =
+                    document.createElement("div");
+
+                menu.className =
+                    "frameup-highlight-music-menu";
+
+
+                const muteItem =
+                    document.createElement("button");
+
+                muteItem.type = "button";
+
+                muteItem.textContent =
+                    audio?.muted
+                        ? "Unmute"
+                        : "Mute";
+
+
+                muteItem.addEventListener(
+                    "click",
+                    function (e) {
+
+                        e.stopPropagation();
+
+                        if (!audio) return;
+
+                        audio.muted =
+                            !audio.muted;
+
+                        volumeButton.textContent =
+                            audio.muted
+                                ? "🔇"
+                                : "🔊";
+
+                        menu.remove();
+
+                    }
+                );
+
+
+                const closeItem =
+                    document.createElement("button");
+
+                closeItem.type = "button";
+                closeItem.textContent = "Close";
+
+
+                closeItem.addEventListener(
+                    "click",
+                    function (e) {
+
+                        e.stopPropagation();
+
+                        menu.remove();
+
+                    }
+                );
+
+
+                menu.appendChild(muteItem);
+                menu.appendChild(closeItem);
+
+                story.appendChild(menu);
+
+            }
+        );
+
+    });
+
+
+    /* NEXT */
+
+    nextButton?.addEventListener(
+        "click",
+        function () {
+
+            if (current < stories.length - 1) {
+
+                showStory(current + 1);
+
+            } else {
+
+                window.location.href =
+                    "/profile/{{ highlight['username'] }}";
+
+            }
+
+        }
+    );
+
+
+    /* PREVIOUS */
+
+    prevButton?.addEventListener(
+        "click",
+        function () {
+
+            if (current > 0) {
+                showStory(current - 1);
+            }
+
+        }
+    );
+
+
+    /* KEYBOARD */
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (event.key === "ArrowRight") {
+                nextButton?.click();
+            }
+
+            if (event.key === "ArrowLeft") {
+                prevButton?.click();
+            }
+
+            if (event.key === "Escape") {
+
+                window.location.href =
+                    "/profile/{{ highlight['username'] }}";
+
+            }
+
+        }
+    );
+
+
+    /* CLOSE MUSIC MENU WHEN CLICKING ELSEWHERE */
+
+    document.addEventListener(
+        "click",
+        function () {
+
+            document
+                .querySelectorAll(
+                    ".frameup-highlight-music-menu"
+                )
+                .forEach(menu => menu.remove());
+
+        }
+    );
+
+
+    showStory(0);
+
+})();
+</script>
+
+</body>
+</html>

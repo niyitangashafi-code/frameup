@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login Activity • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .frameup-login-page {
+            min-height: 100vh;
+            background: #fafafa;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .frameup-login-shell {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .frameup-login-header {
+            margin-bottom: 24px;
+        }
+
+        .frameup-login-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 24px;
+            color: #262626;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .frameup-login-back:hover {
+            text-decoration: underline;
+        }
+
+        .frameup-login-title {
+            margin: 0;
+            font-size: 28px;
+            line-height: 34px;
+            color: #111;
+        }
+
+        .frameup-login-subtitle {
+            margin: 8px 0 0;
+            color: #737373;
+            font-size: 15px;
+            line-height: 22px;
+        }
+
+        .frameup-login-card {
+            background: #fff;
+            border: 1px solid #dbdbdb;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .frameup-login-card-heading {
+            padding: 20px 22px;
+            border-bottom: 1px solid #efefef;
+        }
+
+        .frameup-login-card-heading h2 {
+            margin: 0;
+            font-size: 17px;
+            color: #111;
+        }
+
+        .frameup-login-card-heading p {
+            margin: 5px 0 0;
+            color: #737373;
+            font-size: 13px;
+        }
+
+        .frameup-login-session {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 22px;
+            border-bottom: 1px solid #efefef;
+        }
+
+        .frameup-login-session:last-child {
+            border-bottom: 0;
+        }
+
+        .frameup-login-device {
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f1f1;
+            font-size: 24px;
+        }
+
+        .frameup-login-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .frameup-login-device-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 0;
+            font-size: 15px;
+            color: #111;
+        }
+
+        .frameup-login-current {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #e8f7ed;
+            color: #187a3d;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .frameup-login-detail {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            color: #737373;
+            font-size: 13px;
+        }
+
+        .frameup-login-detail span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .frameup-login-ip {
+            margin-top: 7px;
+            color: #999;
+            font-size: 11px;
+            word-break: break-all;
+        }
+
+        .frameup-login-empty {
+            padding: 42px 24px;
+            text-align: center;
+            color: #737373;
+        }
+
+        .frameup-login-empty-icon {
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+
+        .frameup-login-footer {
+            margin-top: 18px;
+            color: #737373;
+            font-size: 12px;
+            line-height: 18px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .frameup-login-page {
+                padding: 24px 12px;
+            }
+
+            .frameup-login-title {
+                font-size: 24px;
+            }
+
+            .frameup-login-session {
+                padding: 17px 15px;
+                gap: 13px;
+            }
+
+            .frameup-login-device {
+                width: 44px;
+                height: 44px;
+                min-width: 44px;
+                border-radius: 12px;
+                font-size: 21px;
+            }
+        }
+
+        body.dark .frameup-login-page {
+            background: #000;
+        }
+
+        body.dark .frameup-login-title,
+        body.dark .frameup-login-device-name,
+        body.dark .frameup-login-card-heading h2,
+        body.dark .frameup-login-back {
+            color: #f5f5f5;
+        }
+
+        body.dark .frameup-login-subtitle,
+        body.dark .frameup-login-card-heading p,
+        body.dark .frameup-login-detail {
+            color: #a8a8a8;
+        }
+
+        body.dark .frameup-login-card {
+            background: #121212;
+            border-color: #262626;
+        }
+
+        body.dark .frameup-login-card-heading,
+        body.dark .frameup-login-session {
+            border-color: #262626;
+        }
+
+        body.dark .frameup-login-device {
+            background: #242424;
+        }
+
+        body.dark .frameup-login-ip {
+            color: #777;
+        }
+
+        body.dark .frameup-login-empty {
+            color: #a8a8a8;
+        }
+    </style>
+</head>
+
+<body class="{{ theme|default('light') }}">
+
+<div class="frameup-login-page">
+
+    <main class="frameup-login-shell">
+
+        <a
+            href="{{ url_for('security') }}"
+            class="frameup-login-back"
+        >
+            ← Back to Security
+        </a>
+
+        <header class="frameup-login-header">
+
+            <h1 class="frameup-login-title">
+                Login activity
+            </h1>
+
+            <p class="frameup-login-subtitle">
+                Review where your FrameUp account has recently been accessed.
+            </p>
+
+        </header>
+
+        <section class="frameup-login-card">
+
+            <div class="frameup-login-card-heading">
+
+                <h2>
+                    Recent logins
+                </h2>
+
+                <p>
+                    If you don't recognize a login, secure your account immediately.
+                </p>
+
+            </div>
+
+            {% if activities %}
+
+                {% for activity in activities %}
+
+                    <article class="frameup-login-session">
+
+                        <div class="frameup-login-device">
+                            {% if "iPhone" in activity["device"] %}
+                                📱
+                            {% elif "iPad" in activity["device"] %}
+                                📱
+                            {% elif "Android" in activity["device"] %}
+                                📱
+                            {% elif "Chromebook" in activity["device"] %}
+                                💻
+                            {% elif "Mac" in activity["device"] %}
+                                💻
+                            {% elif "Windows" in activity["device"] %}
+                                🖥️
+                            {% else %}
+                                💻
+                            {% endif %}
+                        </div>
+
+                        <div class="frameup-login-info">
+
+                            <h3 class="frameup-login-device-name">
+
+                                {{ activity["device"] }}
+
+                                {% if loop.first %}
+                                    <span class="frameup-login-current">
+                                        Recent
+                                    </span>
+                                {% endif %}
+
+                            </h3>
+
+                            <div class="frameup-login-detail">
+
+                                <span>
+                                    📍
+                                    {{ activity["location"] or "Unknown location" }}
+                                </span>
+
+                                <span>
+                                    🕐
+                                    {{ activity["login_time"] }}
+                                </span>
+
+                            </div>
+
+                            <div class="frameup-login-ip">
+                                IP address: {{ activity["ip_address"] }}
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="frameup-login-empty">
+
+                    <div class="frameup-login-empty-icon">
+                        🔐
+                    </div>
+
+                    <strong>
+                        No login activity yet
+                    </strong>
+
+                    <p>
+                        Your recent account access will appear here.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <div class="frameup-login-footer">
+            Only you should recognize the devices and locations listed here.
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

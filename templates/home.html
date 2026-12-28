@@ -1,0 +1,3313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FrameUp</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css' , v=2) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feed.css' , v=1) }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background: #000;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==============================
+           FRAMEUP SIDEBAR
+           ============================== */
+
+        .frameup-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 245px;
+            height: 100vh;
+
+            background: #000;
+            border-right: none !important;
+
+            display: flex;
+            flex-direction: column;
+
+            padding: 28px 14px 20px;
+
+            z-index: 1000;
+        }
+
+        /* Logo */
+
+        .frameup-brand {
+            display: flex;
+            align-items: center;
+
+            height: 48px;
+            padding: 0 12px;
+            margin-bottom: 36px;
+
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .frameup-brand img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+        }
+
+        .frameup-brand-name {
+            margin-left: 11px;
+
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+
+        /* Instagram-style FrameUp navigation icons */
+
+        .frameup-nav-icon {
+            width: 25px;
+            height: 25px;
+            flex: 0 0 25px;
+
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+
+            display: block;
+        }
+
+        .frameup-nav-item:hover .frameup-nav-icon {
+            stroke-width: 2.2;
+        }
+
+        .frameup-nav-active {
+            font-weight: 600;
+        }
+
+        .frameup-nav-active .frameup-nav-icon {
+            stroke-width: 2.2;
+        }
+
+        /* Navigation */
+
+        .frameup-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .frameup-nav-item {
+            width: 100%;
+            height: 52px;
+
+            display: flex;
+            align-items: center;
+
+            padding: 0 13px;
+
+            border-radius: 12px;
+
+            color: #fff;
+            text-decoration: none;
+
+            transition:
+                background 0.15s ease,
+                transform 0.15s ease;
+        }
+
+        .frameup-nav-item:hover {
+            background: #171717;
+        }
+
+        .frameup-nav-item:active {
+            transform: scale(0.98);
+        }
+
+        /* ==============================
+           CREATE MENU
+           ============================== */
+
+        .frameup-create-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .frameup-create-menu {
+            display: none;
+            position: absolute;
+            left: 245px;
+            bottom: 0;
+            width: 220px;
+            padding: 8px;
+            background: #1f1f1f;
+            border: 1px solid #333;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            z-index: 9999;
+        }
+
+        .frameup-create-menu.is-open {
+            display: block;
+        }
+
+        .frameup-create-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            height: 46px;
+            padding: 0 12px;
+            border-radius: 10px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .frameup-create-option:hover {
+            background: #2d2d2d;
+        }
+
+        .frameup-create-option-icon {
+            width: 28px;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .frameup-create-option[href="/create/reel"] .frameup-create-option-icon {
+            color: #ff3040;
+        }
+
+
+        /* Create is a button, so remove browser default button styling */
+        button.frameup-create-button {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 52px;
+            padding: 0 13px;
+            margin: 0;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            background-color: transparent;
+            box-shadow: none;
+            outline: none;
+            color: #fff;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        button.frameup-create-button:hover {
+            background: #171717;
+        }
+
+        .frameup-nav-label {
+            margin-left: 17px;
+
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .frameup-sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .frameup-more-button {
+            margin-top: 8px;
+        }
+
+        /* ==============================
+           FRAMEUP SUGGESTIONS
+           ============================== */
+
+        .frameup-suggestions {
+            position: absolute;
+            top: 32px;
+            left: 1000px;
+            width: 300px;
+            padding: 0 12px;
+            box-sizing: border-box;
+            padding: 0 12px;
+            box-sizing: border-box;
+        }
+
+        .frameup-suggestions-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #a8a8a8;
+        }
+
+        .frameup-suggestions-header a {
+            color: #f5f5f5;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .frameup-suggestions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+
+        /* =========================================================
+           FRAMEUP — FLOATING MESSAGES BAR
+           ========================================================= */
+
+        .frameup-floating-messages {
+            position: fixed;
+            right: 24px;
+            bottom: 18px;
+            width: 300px;
+            height: 58px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            padding: 8px 12px 8px 18px;
+            background: #121212;
+            border: 1px solid #363636;
+            border-radius: 30px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .12);
+            z-index: 99999;
+        }
+
+        .frameup-floating-messages-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        .frameup-messages-badge {
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #ed4956;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .frameup-floating-message-avatars {
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+        }
+
+        .frameup-floating-message-avatars img,
+        .frameup-message-avatar-placeholder {
+            width: 30px;
+            height: 30px;
+            flex: 0 0 30px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+            background: #eee;
+            box-sizing: border-box;
+        }
+
+        .frameup-floating-message-avatars img + img {
+            margin-left: -8px;
+        }
+
+        .frameup-message-avatar-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .frameup-message-reaction {
+            width: 32px;
+            height: 32px;
+            margin-left: 9px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: #262626;
+            color: #fff;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           FRAMEUP — RIGHT SIDE FOOTER
+           ========================================================= */
+
+        .frameup-home-footer {
+            position: absolute;
+            top: 480px;
+            left: 1000px;
+            width: 300px;
+            padding: 0 12px;
+            box-sizing: border-box;
+            color: #737373;
+            font-size: 11px;
+            line-height: 18px;
+        }
+
+        .frameup-home-footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0 6px;
+            margin-bottom: 4px;
+        }
+
+        .frameup-home-footer-links a {
+            color: #737373;
+            text-decoration: none;
+        }
+
+        .frameup-home-footer-links span {
+            color: #737373;
+        }
+
+        .frameup-home-footer-copy {
+            margin-top: 10px;
+            color: #737373;
+        }
+
+
+        .frameup-suggestion {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 52px;
+        }
+
+        .frameup-suggestion-profile {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            border-radius: 50%;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .frameup-suggestion-profile img,
+        .frameup-suggestion-default {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .frameup-suggestion-default {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1c1c1c;
+        }
+
+        .frameup-suggestion-default svg {
+            width: 25px;
+            height: 25px;
+            fill: none;
+            stroke: #777;
+            stroke-width: 1.5;
+        }
+
+        .frameup-suggestion-info {
+            min-width: 0;
+            margin-left: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .frameup-suggestion-name {
+            color: #f5f5f5;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .frameup-suggestion-subtitle {
+            color: #777;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .frameup-suggestion-follow-form {
+            margin-left: auto;
+            padding-left: 15px;
+        }
+
+        .frameup-suggestion-follow {
+            border: 0;
+            background: transparent;
+            color: #3797f0;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 2px;
+        }
+
+        .frameup-suggestion-follow:hover {
+            color: #5aaaf5;
+        }
+
+        /* ==============================
+           FRAMEUP STORIES
+           ============================== */
+
+        .frameup-stories {
+            width: min(630px, calc(100vw - 40px));
+            margin: 0 0 0 40px;
+            padding: 16px 12px 14px;
+
+            background: #000;
+
+            overflow: hidden;
+        }
+
+        .frameup-stories-track {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+
+            overflow-x: auto;
+            scrollbar-width: none;
+
+            padding: 0 2px;
+        }
+
+        .frameup-stories-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .frameup-story-upload {
+            margin: 0;
+            padding: 0;
+        }
+
+        .frameup-story {
+            position: relative;
+
+            flex: 0 0 auto;
+            width: 92px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            color: #fff;
+            text-decoration: none;
+
+            cursor: pointer;
+        }
+
+        .frameup-story-avatar-wrap {
+            position: relative;
+
+            width: 86px;
+            height: 86px;
+
+            padding: 3px;
+
+            border-radius: 50%;
+
+            background: linear-gradient(
+                135deg,
+                #feda75,
+                #fa7e1e,
+                #d62976,
+                #962fbf,
+                #4f5bd5
+            );
+        }
+
+        .frameup-story-unviewed {
+            background: linear-gradient(
+                135deg,
+                #feda75,
+                #fa7e1e,
+                #d62976,
+                #962fbf,
+                #4f5bd5
+            );
+        }
+
+        .frameup-story-viewed {
+            background: #555;
+        }
+
+        .frameup-own-story {
+            background: transparent;
+            padding: 0;
+        }
+
+        .frameup-story-avatar {
+            width: 100%;
+            height: 100%;
+
+            border-radius: 50%;
+
+            background: #1a1a1a;
+            border: 3px solid #000;
+
+            overflow: hidden;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .frameup-story-avatar img {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+            display: block;
+        }
+
+        .frameup-story-avatar svg {
+            width: 32px;
+            height: 32px;
+
+            fill: none;
+            stroke: #aaa;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .frameup-story-add {
+            position: absolute;
+
+            right: -1px;
+            bottom: -1px;
+
+            width: 21px;
+            height: 21px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            background: #0095f6;
+            border: 2px solid #000;
+
+            color: #fff;
+
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .frameup-story-name {
+            width: 66px;
+
+            margin-top: 7px;
+
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+
+            text-align: center;
+
+            color: #f5f5f5;
+
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        /* Main area */
+
+        .frameup-main {
+            min-height: 100vh;
+            margin-left: 245px;
+            width: calc(100% - 245px);
+            box-sizing: border-box;
+
+            background: #000;
+        }
+
+        /* MOBILE NAVIGATION */
+@media (max-width: 900px) {
+    .frameup-sidebar {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 60px;
+        padding: 0 10px;
+        background: #000;
+        border-top: 1px solid #262626;
+        z-index: 1000;
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .frameup-brand,
+    .frameup-sidebar-bottom {
+        display: none !important;
+    }
+
+    .frameup-nav {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-around;
+        width: 100%;
+        height: 100%;
+        gap: 0;
+    }
+
+    .frameup-nav-item,
+    .frameup-create-wrapper {
+        flex: 1;
+        min-width: 0;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .frameup-nav-label {
+        display: none !important;
+    }
+
+    .frameup-messages-nav-item,
+    .frameup-nav-item[href="/notifications"],
+    .frameup-nav-item[href="/admin"] {
+        display: none !important;
+    }
+
+    .frameup-nav-icon {
+        width: 26px;
+        height: 26px;
+        stroke: #fff;
+        stroke-width: 1.8;
+        fill: none;
+    }
+
+    .frameup-create-button {
+        width: 100%;
+        background: transparent;
+        border: 0;
+    }
+
+    .frameup-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-bottom: 75px;
+        box-sizing: border-box;
+    }
+}
+
+/* =========================================================
+   FRAMEUP — INSTAGRAM STYLE SUGGESTIONS
+   ========================================================= */
+
+.frameup-current-user {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 64px;
+    margin-bottom: 22px;
+}
+
+.frameup-current-user-profile {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    display: block;
+}
+
+.frameup-current-user-profile img,
+.frameup-current-user-default {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.frameup-current-user-default {
+    background: #262626;
+}
+
+.frameup-current-user-default svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: #aaa;
+    stroke-width: 1.5;
+}
+
+.frameup-current-user-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-left: 12px;
+    line-height: 18px;
+}
+
+.frameup-current-user-username {
+    color: #f5f5f5;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.frameup-current-user-name {
+    color: #8e8e8e;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.frameup-current-user-switch {
+    margin-left: auto;
+    color: #0095f6;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.frameup-current-user-switch:hover {
+    color: #fff;
+}
+
+.frameup-suggestions-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.frameup-suggestions-header span {
+    color: #8e8e8e;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.frameup-suggestions-header a {
+    color: #f5f5f5;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.frameup-suggestion {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 12px;
+}
+
+.frameup-suggestion-profile {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    display: block;
+}
+
+.frameup-suggestion-profile img,
+.frameup-suggestion-default {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.frameup-suggestion-default {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #262626;
+}
+
+.frameup-suggestion-default svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #aaa;
+    stroke-width: 1.5;
+}
+
+.frameup-suggestion-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-left: 10px;
+}
+
+.frameup-suggestion-name {
+    color: #f5f5f5;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.frameup-suggestion-subtitle {
+    color: #8e8e8e;
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.frameup-suggestion-follow-form {
+    margin-left: auto;
+}
+
+.frameup-suggestion-follow {
+    border: 0;
+    background: none;
+    color: #0095f6;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 0;
+}
+
+.frameup-suggestion-follow:hover {
+    color: #fff;
+}
+    
+/* =========================================
+   FRAMEUP STORIES — INSTAGRAM STYLE ARROWS
+   ========================================= */
+
+.frameup-story-nav {
+    position: absolute;
+
+    top: 50%;
+    transform: translateY(-50%);
+
+    z-index: 20;
+
+    width: 32px;
+    height: 32px;
+
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 50%;
+
+    background: #fff;
+    color: #111;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+
+    font-family: Arial, sans-serif;
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.frameup-story-nav:hover {
+    transform: translateY(-50%) scale(1.06);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+}
+
+.frameup-story-nav:active {
+    transform: translateY(-50%) scale(0.94);
+}
+
+.frameup-story-nav-prev {
+    left: 20px;
+}
+
+.frameup-story-nav-next {
+    right: 20px;
+}
+
+.frameup-story-nav:focus-visible {
+    outline: 2px solid #0095f6;
+    outline-offset: 2px;
+}
+
+/* Keep arrows above the horizontal story scroller */
+.frameup-stories {
+    position: relative !important;
+}
+
+@media (max-width: 700px) {
+    .frameup-story-nav {
+        width: 30px;
+        height: 30px;
+        font-size: 23px;
+    }
+
+    .frameup-story-nav-prev {
+        left: 12px;
+    }
+
+    .frameup-story-nav-next {
+        right: 12px;
+    }
+}
+
+
+/* FRAMEUP MOBILE HOME FEED */
+@media (max-width: 700px) {
+    .frameup-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 100vh;
+        padding-bottom: 75px;
+    }
+
+    .frameup-stories {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: hidden;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .frameup-stories-track {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .frameup-feed-rebuild {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    .frameup-suggestions {
+        display: none;
+    }
+
+    .frameup-main img,
+    .frameup-main video {
+        max-width: 100%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+    <aside class="frameup-sidebar">
+
+        <a href="/" class="frameup-brand">
+            <img
+                src="{{ url_for('static', filename='images/frameup-icon.svg') }}"
+                alt="FrameUp"
+            >
+        </a>
+
+        <nav class="frameup-nav">
+
+    <a href="/" class="frameup-nav-item frameup-nav-active">
+        <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5z"/>
+        </svg>
+        <span class="frameup-nav-label">Home</span>
+    </a>
+
+    <a href="/search" class="frameup-nav-item">
+        <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8"/>
+            <path d="m16 16 5 5"/>
+        </svg>
+        <span class="frameup-nav-label">Search</span>
+    </a>
+
+    <a href="/reels" class="frameup-nav-item">
+        <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <path d="m9 8 6 4-6 4z"/>
+            <path d="M3 8h18"/>
+            <path d="m8 3 3 5"/>
+            <path d="m15 3 3 5"/>
+        </svg>
+        <span class="frameup-nav-label">Reels</span>
+    </a>
+
+    <a href="/messages" class="frameup-nav-item frameup-messages-nav-item">
+        <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2v-5.2A7.5 7.5 0 1 1 20 11.5z"/>
+        </svg>
+        <span class="frameup-nav-label">Messages</span>
+
+        {% if unread_messages > 0 %}
+            <span class="frameup-sidebar-unread-badge">
+                {% if unread_messages > 9 %}9+{% else %}{{ unread_messages }}{% endif %}
+            </span>
+        {% endif %}
+    </a>
+
+    <a href="/notifications" class="frameup-nav-item">
+        <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+            <path d="M10 21h4"/>
+        </svg>
+        <span class="frameup-nav-label">Notifications</span>
+    </a>
+
+    <div class="frameup-create-wrapper">
+
+        <button type="button"
+                class="frameup-nav-item frameup-create-button"
+                id="frameupCreateButton"
+                aria-expanded="false">
+            <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                <path d="M12 8v8M8 12h8"/>
+            </svg>
+            <span class="frameup-nav-label">Create</span>
+        </button>
+
+        <div class="frameup-create-menu"
+             id="frameupCreateMenu"
+             aria-hidden="true">
+
+            <a href="/create" class="frameup-create-option">
+                <span class="frameup-create-option-icon">＋</span>
+                <span>Post</span>
+            </a>
+
+            <a href="/create/reel" class="frameup-create-option">
+                <span class="frameup-create-option-icon">▶</span>
+                <span>Reel</span>
+            </a>
+
+            <a href="/stories" class="frameup-create-option">
+                <span class="frameup-create-option-icon">◎</span>
+                <span>Story</span>
+            </a>
+
+        </div>
+
+    </div>
+
+    <a href="/profile/{{ session['username'] }}" class="frameup-nav-item">
+        <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="9" r="3"/>
+            <path d="M6.5 19c.8-3 2.6-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/>
+        </svg>
+        <span class="frameup-nav-label">Profile</span>
+    </a>
+
+    {% if is_admin %}
+    <a href="/admin" class="frameup-nav-item">
+        <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="3"/>
+            <path d="M8 8h8M8 12h8M8 16h5"/>
+        </svg>
+        <span class="frameup-nav-label">Admin Panel</span>
+    </a>
+    {% endif %}
+
+</nav>
+
+        <div class="frameup-sidebar-bottom">
+            <a href="#" class="frameup-nav-item frameup-more-button">
+                <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16"/>
+                    <path d="M4 12h16"/>
+                    <path d="M4 17h16"/>
+                </svg>
+                <span class="frameup-nav-label">More</span>
+            </a>
+        
+
+<div class="frameup-more-menu" id="frameupMoreMenu" aria-hidden="true" hidden>
+
+    <a href="/settings" class="frameup-more-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V20h-2.6v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1A1.7 1.7 0 0 0 8 15a1.7 1.7 0 0 0-1.6-1H6v-2.6h.4A1.7 1.7 0 0 0 8 10.3a1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V5h2.6v.3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.4V14h-.4a1.7 1.7 0 0 0-1.6 1z"/>
+        </svg>
+        <span>Settings</span>
+    </a>
+
+    <a href="/login-activity" class="frameup-more-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        </svg>
+        <span>Your activity</span>
+    </a>
+
+    <a href="/profile/{{ session['username'] }}?tab=saved" class="frameup-more-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h7A2.5 2.5 0 0 1 18 4.5V21l-6-3.5L6 21V4.5z"/>
+        </svg>
+        <span>Saved</span>
+    </a>
+
+    <button type="button" class="frameup-more-item" id="frameupAppearanceButton">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3v18M3 12h18"/>
+        </svg>
+        <span>Switch appearance</span>
+    </button>
+
+    <a href="#" class="frameup-more-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="4" width="14" height="17" rx="2"/>
+            <path d="M8 8h8M8 12h8M8 16h5"/>
+        </svg>
+        <span>Scheduled content</span>
+    </a>
+
+    <a href="#" class="frameup-more-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 9 9"/>
+            <path d="M12 3v5l3 3"/>
+            <path d="M16 3h5v5"/>
+        </svg>
+        <span>Report a problem</span>
+    </a>
+
+    <div class="frameup-more-divider"></div>
+
+    <a href="/manage-accounts" class="frameup-more-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3"/>
+            <circle cx="17" cy="10" r="2.5"/>
+            <path d="M3 20c.5-3.5 2.5-5 6-5s5.5 1.5 6 5"/>
+            <path d="M15 15c3 0 5 1.4 6 4"/>
+        </svg>
+        <span>Switch account</span>
+    </a>
+
+    <a href="/logout" class="frameup-more-item frameup-more-logout">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/>
+            <path d="M14 8l4 4-4 4"/>
+            <path d="M9 12h9"/>
+        </svg>
+        <span>Log out</span>
+    </a>
+
+</div>
+
+        </div>
+
+        
+
+
+
+
+    </aside>
+
+    
+
+
+    <main class="frameup-main">
+
+        <section class="frameup-stories" style="position: relative;">
+
+        <button
+            type="button"
+            class="frameup-story-nav frameup-story-nav-prev"
+            aria-label="Previous stories"
+        >‹</button>
+
+        <div class="frameup-stories-track">
+
+                <!-- YOUR STORY -->
+                <form action="/stories" method="POST"
+                      enctype="multipart/form-data"
+                      class="frameup-story-upload">
+
+                    <label class="frameup-story">
+
+                        <div class="frameup-story-avatar-wrap frameup-own-story">
+
+                            <div class="frameup-story-avatar">
+
+                                {% if profile_picture %}
+                                    <img
+                                        src="{{ url_for(
+                                            'static',
+                                            filename='uploads/profile/' + profile_picture
+                                        ) }}"
+                                        alt="Your profile picture"
+                                    >
+                                {% else %}
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <circle cx="12" cy="8" r="4"/>
+                                        <path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/>
+                                    </svg>
+                                {% endif %}
+
+                            </div>
+
+                            <span class="frameup-story-add">+</span>
+
+                        </div>
+
+                        <span class="frameup-story-name">Your story</span>
+
+                        <input
+                            type="file"
+                            name="media"
+                            accept="image/*,video/*"
+                            hidden
+                            onchange="this.form.submit()"
+                        >
+
+                    </label>
+
+                </form>
+
+
+                <!-- REAL ACTIVE STORIES -->
+                {% for story in stories %}
+
+                    <a
+                        href="{{ url_for('view_story', story_id=story['id']) }}"
+                        class="frameup-story"
+                    >
+
+                        <div class="
+                            frameup-story-avatar-wrap
+                            {% if story['viewed'] %}
+                                frameup-story-viewed
+                            {% else %}
+                                frameup-story-unviewed
+                            {% endif %}
+                        ">
+
+                            <div class="frameup-story-avatar">
+
+                                {% if story['profile_picture'] %}
+
+                                    <img
+                                        src="{{ url_for(
+                                            'static',
+                                            filename='uploads/profile/' + story['profile_picture']
+                                        ) }}"
+                                        alt="@{{ story['username'] }}"
+                                    >
+
+                                {% else %}
+
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <circle cx="12" cy="8" r="4"/>
+                                        <path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/>
+                                    </svg>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <span class="frameup-story-name">
+                            {{ story['username'] }}
+                        </span>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+            <button
+                type="button"
+                class="frameup-story-nav frameup-story-nav-next"
+                aria-label="Next stories"
+            >›</button>
+
+        </section>
+
+        <section class="feed frameup-feed-rebuild">
+
+    {% for post in posts %}
+
+    <article class="frame-post" data-post-id="{{ post['id'] }}">
+
+        <!-- POST HEADER -->
+        <div class="frame-post-header">
+
+            <div class="frame-post-user-area">
+
+                <a href="/profile/{{ post['username'] }}" class="frame-post-user">
+
+                    <div class="frame-post-avatar">
+                        {% if post["profile_picture"] %}
+                            <img
+                                src="{{ url_for('static', filename='uploads/profile/' + post['profile_picture']) }}"
+                                alt="{{ post['username'] }}"
+                            >
+                        {% else %}
+                            {{ post["username"][0].upper() }}
+                        {% endif %}
+                    </div>
+
+                    <div class="frame-post-user-info">
+
+                        {% if post["id"] == promoted_post_id %}
+                            <span class="frame-post-promoted">
+                                <span aria-hidden="true">📣</span>
+                                Sponsored
+                            </span>
+                        {% endif %}
+
+                        <span class="frame-post-username">
+                            {{ post["username"] }}
+                            {% if post["is_blue_verified"] %}
+                                <span class="verified-badge"
+                                      aria-label="Verified"
+                                      title="Verified">✓</span>
+                            {% endif %}
+                        </span>
+
+                        {% if post["music_name"] %}
+                            <span class="frame-post-music">
+                                <span class="frame-post-music-icon">♫</span>
+                                <span class="frame-post-music-text">
+                                    {{ post["music_name"] }}
+                                </span>
+                            </span>
+                        {% elif post["media_type"] == "video" %}
+                            <span class="frame-post-music frame-post-original-audio">
+                                <span class="frame-post-music-icon">♫</span>
+                                <span class="frame-post-music-text">
+                                    Original audio
+                                </span>
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </a>
+
+            </div>
+
+            {% if post["user_id"] != session["user_id"] %}
+                <form method="POST"
+                      action="/follow/{{ post['user_id'] }}"
+                      class="frame-post-follow-form">
+                    <button type="submit"
+                            class="frame-post-follow{% if post['is_following'] %} is-following{% endif %}">
+                        {% if post["is_following"] %}
+                            Following
+                        {% else %}
+                            Follow
+                        {% endif %}
+                    </button>
+                </form>
+            {% endif %}
+
+            <button type="button" class="frame-post-more" aria-label="More options">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="frame-post-menu" hidden>
+                {% if post["user_id"] == session["user_id"] %}
+
+                    <form method="POST"
+                          action="/delete-post/{{ post['id'] }}"
+                          class="frame-post-menu-form"
+                          onsubmit="return confirm('Delete this post?');">
+                        <button type="submit"
+                                class="frame-post-menu-item frame-post-menu-danger">
+                            Delete
+                        </button>
+                    </form>
+
+                    <form method="POST" action="/archive/{{ post['id'] }}" class="frame-post-menu-form">
+                        <button type="submit" class="frame-post-menu-item frame-post-menu-danger">
+                            Archive
+                        </button>
+                    </form>
+
+                    <form method="POST"
+                          action="/toggle-like-count/{{ post['id'] }}"
+                          class="frame-post-menu-form">
+                        <button type="submit"
+                                class="frame-post-menu-item">
+                            {% if post["hide_like_count"] %}
+                                Show like count
+                            {% else %}
+                                Hide like count
+                            {% endif %}
+                        </button>
+                    </form>
+
+                    <form method="POST"
+                          action="/toggle-comments/{{ post['id'] }}"
+                          class="frame-post-menu-form">
+                        <button type="submit"
+                                class="frame-post-menu-item">
+                            {% if post["comments_disabled"] %}
+                                Turn on commenting
+                            {% else %}
+                                Turn off commenting
+                            {% endif %}
+                        </button>
+                    </form>
+
+                    <button type="button"
+                            class="frame-post-menu-item frame-post-menu-action"
+                            data-action="favorites"
+                            data-post-id="{{ post['id'] }}">
+                        {% if post["is_favorited"] %}
+                            Remove from favorites
+                        {% else %}
+                            Add to favorites
+                        {% endif %}
+                    </button>
+
+                    <button type="button"
+                            class="frame-post-menu-item frame-post-menu-action"
+                            data-action="copy-link"
+                            data-post-url="{{ request.host_url }}post/{{ post['id'] }}">
+                        Copy link
+                    </button>
+
+                {% else %}
+
+                    {% if post["is_following"] %}
+                        <button type="button"
+                                class="frame-post-menu-item frame-post-menu-action frame-post-menu-danger"
+                                data-action="unfollow"
+                                data-user-id="{{ post['user_id'] }}">
+                            Unfollow
+                        </button>
+                    {% endif %}
+
+                    <a href="/profile/{{ post['username'] }}"
+                       class="frame-post-menu-item frame-post-menu-link">
+                        About this account
+                    </a>
+
+                    <button type="button"
+                            class="frame-post-menu-item frame-post-menu-action"
+                            data-action="copy-link"
+                            data-post-url="{{ request.host_url }}post/{{ post['id'] }}">
+                        Copy link
+                    </button>
+
+                    <button type="button"
+                            class="frame-post-menu-item frame-post-menu-action frame-post-menu-danger"
+                            data-action="report">
+                        Report
+                    </button>
+
+                    <div class="frame-post-report-panel" hidden>
+
+                        <div class="frame-post-report-title">
+                            Report this account
+                        </div>
+
+                        <div class="frame-post-report-subtitle">
+                            Why are you reporting this account?
+                        </div>
+
+                        <textarea
+                            class="frame-post-report-reason"
+                            maxlength="200"
+                            rows="3"
+                            placeholder="Tell us why..."
+                            aria-label="Reason for reporting"
+                        ></textarea>
+
+                        <div class="frame-post-report-count">
+                            0/200
+                        </div>
+
+                        <button
+                            type="button"
+                            class="frame-post-report-submit"
+                        >
+                            Submit report
+                        </button>
+
+                        <button
+                            type="button"
+                            class="frame-post-report-cancel"
+                        >
+                            Cancel
+                        </button>
+
+                    </div>
+
+                {% endif %}
+
+                <button type="button" class="frame-post-menu-item frame-post-menu-cancel">
+                    Cancel
+                </button>
+            </div>
+
+        </div>
+
+        <!-- POST MEDIA -->
+        {% if post["image_filename"] %}
+
+            {% if post["media_type"] == "video" %}
+
+                <div class="frame-post-media">
+                    <div class="frameup-video-container">
+
+                    <video
+                        class="frame-post-video"
+                        autoplay
+                        loop
+                        playsinline
+                        preload="auto"
+                    >
+                        <source src="{{ url_for('static', filename='uploads/' + post['image_filename']) }}">
+                    </video>
+
+                    <button
+                        type="button"
+                        class="frameup-video-play"
+                        aria-label="Pause video">
+                        ❚❚
+                    </button>
+
+                    <div class="frameup-video-controls">
+
+                        <button
+                            type="button"
+                            class="frameup-video-mute"
+                            aria-label="Turn sound on">
+                            🔇
+                        </button>
+
+                        <button
+                            type="button"
+                            class="frameup-video-fullscreen"
+                            aria-label="Fullscreen">
+                            ⛶
+                        </button>
+
+                    </div>
+
+
+
+                </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="frame-post-media">
+                    <img
+                        class="frame-post-image"
+                        src="{{ url_for('static', filename='uploads/' + post['image_filename']) }}"
+                        alt="FrameUp post"
+                    >
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+        <!-- POST MUSIC -->
+        {% if post["music_filename"] %}
+            <div class="frameup-post-music">
+                <audio
+                    class="frameup-post-music-audio"
+                    preload="auto"
+                    src="{{ url_for('static', filename='uploads/music/' + post['music_filename']) }}">
+                </audio>
+            </div>
+        {% endif %}
+
+        <!-- POST ACTIONS -->
+        <div class="post-actions">
+
+            <form method="POST" action="/like/{{ post['id'] }}" class="like-form">
+                <button type="submit" class="like-button{% if post['user_liked'] %} is-liked{% endif %}" aria-label="{% if post['user_liked'] %}Unlike{% else %}Like{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.8 8.7c0 5.7-8.8 10.4-8.8 10.4S3.2 14.4 3.2 8.7C3.2 5.9 5.1 4 7.8 4c1.5 0 2.9.8 4.2 2.2C13.4 4.8 14.8 4 16.2 4c2.7 0 4.6 1.9 4.6 4.7Z"/>
+                    </svg>
+                </button>
+            </form>
+
+            <button type="button" class="action-button comment-button" aria-label="Comment">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.5 11.5a8 8 0 0 1-8.5 8 8.3 8.3 0 0 1-4-.9L4 20l1.4-3.7A7.5 7.5 0 0 1 4 11.5a8.25 8.25 0 0 1 16.5 0Z"/>
+                </svg>
+            </button>
+
+            <form method="POST" action="/repost/{{ post['id'] }}" class="repost-form">
+                <button type="submit" class="action-button repost-button{% if post['user_reposted'] %} is-reposted{% endif %}" aria-label="{% if post['user_reposted'] %}Remove repost{% else %}Repost{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M17 3l4 4-4 4"/>
+                        <path d="M3 11V8.5A2.5 2.5 0 0 1 5.5 6H21"/>
+                        <path d="M7 21l-4-4 4-4"/>
+                        <path d="M21 13v2.5a2.5 2.5 0 0 1-2.5 2.5H3"/>
+                    </svg>
+                </button>
+            </form>
+
+            <button type="button" class="action-button share-button" aria-label="Share">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M22 2 11 13"/>
+                    <path d="m22 2-7 20-4-9-9-4Z"/>
+                </svg>
+            </button>
+
+            <button type="button" class="action-button save-button" aria-label="Save">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h7A2.5 2.5 0 0 1 18 4.5V21l-6-4-6 4Z"/>
+                </svg>
+            </button>
+
+        </div>
+
+        <!-- POST CAPTION -->
+        {% if post["content"] %}
+            <div class="frame-post-content">
+                {{ post["content"] }}
+            </div>
+        {% endif %}
+
+    </article>
+
+    {% endfor %}
+
+</section>
+
+
+
+    <section class="frameup-suggestions">
+
+    <div class="fu-my-profile">
+
+        <a
+            href="/profile/{{ session['username'] }}"
+            class="fu-my-profile-avatar"
+        >
+            {% if profile_picture %}
+                <img
+                    src="{{ url_for('static', filename='uploads/profile/' + profile_picture) }}"
+                    alt="{{ session['username'] }}"
+                >
+            {% endif %}
+        </a>
+
+        <div class="fu-my-profile-info">
+
+            <a
+                href="/profile/{{ session['username'] }}"
+                class="fu-my-profile-username"
+            >
+                {{ session['username'] }}
+            </a>
+
+            <span class="fu-my-profile-name">
+                {{ current_name }}
+            </span>
+
+        </div>
+
+        <a
+            href="/edit-profile"
+            class="fu-my-profile-switch"
+        >
+            Switch
+        </a>
+
+    </div>
+
+    <div class="frameup-suggestions-header">
+        <span>Suggestions for you</span>
+        <a href="#">See All</a>
+    </div>
+
+
+    <!-- SUGGESTED USERS -->
+    <div class="frameup-suggestions-list">
+
+        {% for suggestion in suggestions %}
+
+            <div class="frameup-suggestion">
+
+                <a
+                    href="{{ url_for('profile', username=suggestion['username']) }}"
+                    class="frameup-suggestion-profile"
+                >
+
+                    {% if suggestion["profile_picture"] %}
+
+                        <img
+                            src="{{ url_for(
+                                'static',
+                                filename='uploads/profile/' + suggestion['profile_picture']
+                            ) }}"
+                            alt="{{ suggestion['username'] }}"
+                        >
+
+                    {% else %}
+
+                        <div class="frameup-suggestion-default">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"></path>
+                            </svg>
+                        </div>
+
+                    {% endif %}
+
+                </a>
+
+                <div class="frameup-suggestion-info">
+
+                    <a
+                        href="{{ url_for('profile', username=suggestion['username']) }}"
+                        class="frameup-suggestion-name"
+                    >
+                        {{ suggestion["username"] }}
+                    </a>
+
+                    <span class="frameup-suggestion-subtitle">
+                        Suggested for you
+                    </span>
+
+                </div>
+
+                <form
+                    action="{{ url_for('follow_user', user_id=suggestion['id']) }}"
+                    method="POST"
+                    class="frameup-suggestion-follow-form"
+                >
+                    <button type="submit" class="frameup-suggestion-follow">
+                        Follow
+                    </button>
+                </form>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+
+
+
+
+<!-- =========================================================
+     FRAMEUP — RIGHT SIDE FOOTER
+     ========================================================= -->
+<footer class="frameup-home-footer">
+
+    <div class="frameup-home-footer-links">
+        <a href="#">About</a>
+        <span>·</span>
+        <a href="#">Help</a>
+        <span>·</span>
+        <a href="#">Press</a>
+        <span>·</span>
+        <a href="#">API</a>
+        <span>·</span>
+        <a href="#">Jobs</a>
+        <span>·</span>
+        <a href="#">Privacy</a>
+        <span>·</span>
+        <a href="#">Terms</a>
+    </div>
+
+    <div class="frameup-home-footer-links">
+        <a href="#">Locations</a>
+        <span>·</span>
+        <a href="#">Language</a>
+        <span>·</span>
+        <a href="#">FrameUp Verified</a>
+    </div>
+
+    <div class="frameup-home-footer-copy">
+        © 2026 FrameUp
+    </div>
+
+</footer>
+
+
+
+
+
+
+
+    <!-- =========================================================
+         FRAMEUP — FLOATING MESSAGES BAR
+         ========================================================= -->
+    <a
+        href="{{ url_for('messages') }}"
+        class="frameup-floating-messages"
+        aria-label="Open Messages"
+    >
+
+        <div class="frameup-floating-messages-title">
+            <span>Messages</span>
+
+            {% if unread_messages > 0 %}
+                <span class="frameup-messages-badge">
+                    {% if unread_messages > 9 %}9+{% else %}{{ unread_messages }}{% endif %}
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="frameup-floating-message-avatars">
+
+            {% if profile_picture %}
+                <img
+                    src="{{ url_for('static', filename='uploads/profile/' + profile_picture) }}"
+                    alt=""
+                >
+            {% else %}
+                <div class="frameup-message-avatar-placeholder">?</div>
+            {% endif %}
+
+            {% for suggestion in suggestions[:2] %}
+                {% if suggestion["profile_picture"] %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/profile/' + suggestion['profile_picture']) }}"
+                        alt=""
+                    >
+                {% endif %}
+            {% endfor %}
+
+        </div>
+
+        <button type="button" class="frameup-message-reaction" aria-label="Messages">
+            ☺
+        </button>
+
+    </a>
+
+    </main>
+
+</body>
+</html>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const moreButton = document.querySelector(".frameup-more-button");
+    const moreMenu = document.getElementById("frameupMoreMenu");
+
+    if (moreButton && moreMenu) {
+
+        moreButton.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const isOpen = moreMenu.hidden;
+
+            moreMenu.hidden = !isOpen;
+            moreMenu.classList.toggle("is-open", isOpen);
+
+            if (isOpen) {
+                const rect = moreButton.getBoundingClientRect();
+
+                moreMenu.style.position = "fixed";
+                moreMenu.style.left = rect.left + "px";
+                moreMenu.style.bottom = "auto";
+                moreMenu.style.top = (rect.top - moreMenu.offsetHeight - 10) + "px";
+            }
+
+            moreMenu.setAttribute(
+                "aria-hidden",
+                isOpen ? "false" : "true"
+            );
+        });
+
+        moreMenu.addEventListener("click", function (event) {
+            event.stopPropagation();
+        });
+
+        document.addEventListener("click", function () {
+            moreMenu.hidden = true;
+            moreMenu.classList.remove("is-open");
+            moreMenu.setAttribute("aria-hidden", "true");
+        });
+    }
+
+    const createButton = document.getElementById("frameupCreateButton");
+    const createMenu = document.getElementById("frameupCreateMenu");
+
+    if (!createButton || !createMenu) return;
+
+    createButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+
+        const isOpen = createMenu.classList.toggle("is-open");
+
+        createButton.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        createMenu.setAttribute("aria-hidden", isOpen ? "false" : "true");
+    });
+
+    createMenu.addEventListener("click", function (event) {
+        event.stopPropagation();
+    });
+
+    document.addEventListener("click", function () {
+        createMenu.classList.remove("is-open");
+        createButton.setAttribute("aria-expanded", "false");
+        createMenu.setAttribute("aria-hidden", "true");
+    });
+});
+</script>
+<script>
+/* =========================================================
+   FRAMEUP FEED VIDEO — AUTO PLAY WHEN VISIBLE
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const videos = document.querySelectorAll(
+        ".frame-post-video"
+    );
+
+    if (!videos.length) {
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        function (entries) {
+
+            entries.forEach(function (entry) {
+
+                const video = entry.target;
+
+                if (entry.isIntersecting) {
+
+                    videos.forEach(function (otherVideo) {
+
+                        if (otherVideo !== video) {
+                            otherVideo.pause();
+                            otherVideo.currentTime = 0;
+                            otherVideo.muted = true;
+                        }
+
+                    });
+
+                    video.muted = false;
+                    video.volume = 1;
+
+                    video.play().catch(function () {
+                        // Chrome may require a user interaction before audible autoplay.
+                    });
+
+                } else {
+
+                    video.pause();
+                    video.currentTime = 0;
+                    video.muted = true;
+
+                }
+
+            });
+
+        },
+        {
+            threshold: 0.55
+        }
+    );
+
+    videos.forEach(function (video) {
+        observer.observe(video);
+    });
+
+});
+</script>
+
+
+
+</script>
+
+<script>
+/* =========================================================
+   FRAMEUP VIDEO — SOUND UNLOCK
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    let videoSoundUnlocked = false;
+
+    function unlockVideoSound() {
+
+        if (videoSoundUnlocked) {
+            return;
+        }
+
+        videoSoundUnlocked = true;
+
+        document.querySelectorAll(".frame-post-video").forEach(function (video) {
+            video.muted = false;
+        });
+
+        document.removeEventListener("pointerdown", unlockVideoSound);
+        document.removeEventListener("keydown", unlockVideoSound);
+        document.removeEventListener("touchstart", unlockVideoSound);
+    }
+
+    document.addEventListener("pointerdown", unlockVideoSound, { once: true });
+    document.addEventListener("keydown", unlockVideoSound, { once: true });
+    document.addEventListener("touchstart", unlockVideoSound, { once: true });
+
+});
+</script>
+
+<script>
+/* =========================================================
+   FRAMEUP — CUSTOM VIDEO CONTROLS
+   ========================================================= */
+
+document.addEventListener("click", function (event) {
+
+    const playButton =
+        event.target.closest(".frameup-video-play");
+
+    const muteButton =
+        event.target.closest(".frameup-video-mute");
+
+    const fullscreenButton =
+        event.target.closest(".frameup-video-fullscreen");
+
+
+    if (playButton) {
+
+        const container =
+            playButton.closest(".frameup-video-container");
+
+        const video =
+            container?.querySelector(".frame-post-video");
+
+        if (!video) return;
+
+        if (video.paused) {
+
+            video.play();
+            playButton.textContent = "❚❚";
+            playButton.setAttribute(
+                "aria-label",
+                "Pause video"
+            );
+
+        } else {
+
+            video.pause();
+            playButton.textContent = "▶";
+            playButton.setAttribute(
+                "aria-label",
+                "Play video"
+            );
+        }
+
+        return;
+    }
+
+
+    if (muteButton) {
+
+        const container =
+            muteButton.closest(".frameup-video-container");
+
+        const video =
+            container?.querySelector(".frame-post-video");
+
+        if (!video) return;
+
+        video.muted = !video.muted;
+
+        muteButton.textContent =
+            video.muted ? "🔇" : "🔊";
+
+        muteButton.setAttribute(
+            "aria-label",
+            video.muted
+                ? "Turn sound on"
+                : "Turn sound off"
+        );
+
+        return;
+    }
+
+
+    if (fullscreenButton) {
+
+        const container =
+            fullscreenButton.closest(
+                ".frameup-video-container"
+            );
+
+        const video =
+            container?.querySelector(".frame-post-video");
+
+        if (!video) return;
+
+        if (video.requestFullscreen) {
+            video.requestFullscreen();
+        } else if (video.webkitRequestFullscreen) {
+            video.webkitRequestFullscreen();
+        }
+
+    }
+
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".frame-post-follow-form").forEach(function (form) {
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const button = form.querySelector(".frame-post-follow");
+            if (!button) return;
+
+            const wasFollowing = button.classList.contains("is-following");
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Follow request failed");
+                }
+
+                if (wasFollowing) {
+                    button.textContent = "Follow";
+                    button.classList.remove("is-following");
+                    button.style.color = "#0095f6";
+                } else {
+                    button.textContent = "Following";
+                    button.classList.add("is-following");
+                    button.style.color = "#fff";
+                }
+
+            } catch (error) {
+                console.error(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+    });
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".frame-post-more").forEach(function (button) {
+
+        button.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const header = button.closest(".frame-post-header");
+            if (!header) return;
+
+            const menu = header.querySelector(".frame-post-menu");
+            if (!menu) return;
+
+            document.querySelectorAll(".frame-post-menu").forEach(function (otherMenu) {
+                if (otherMenu !== menu) {
+                    otherMenu.hidden = true;
+                }
+            });
+
+            menu.hidden = !menu.hidden;
+        });
+
+    });
+
+    document.querySelectorAll(".frame-post-menu").forEach(function (menu) {
+
+        menu.addEventListener("click", function (event) {
+            event.stopPropagation();
+        });
+
+        const cancelButton = menu.querySelector(".frame-post-menu-cancel");
+
+        if (cancelButton) {
+            cancelButton.addEventListener("click", function () {
+                menu.hidden = true;
+            });
+        }
+
+    });
+
+    document.addEventListener("click", function () {
+        document.querySelectorAll(".frame-post-menu").forEach(function (menu) {
+            menu.hidden = true;
+        });
+    });
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".frame-post-menu-action").forEach(function (button) {
+
+        button.addEventListener("click", async function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const action = button.dataset.action;
+            const menu = button.closest(".frame-post-menu");
+
+            if (action === "report") {
+                return;
+            }
+
+            if (action === "copy-link") {
+                const url = button.dataset.postUrl;
+
+                try {
+                    await navigator.clipboard.writeText(url);
+                    button.textContent = "Link copied";
+                    setTimeout(function () {
+                        button.textContent = "Copy link";
+                    }, 1200);
+                } catch (error) {
+                    console.error("Copy link failed:", error);
+                }
+
+                return;
+            }
+
+            if (action === "unfollow") {
+                const userId = button.dataset.userId;
+
+                try {
+                    const response = await fetch("/follow/" + userId, {
+                        method: "POST",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        credentials: "same-origin"
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Unfollow failed");
+                    }
+
+                    button.textContent = "Follow";
+                    button.classList.remove("frame-post-menu-danger");
+
+                    setTimeout(function () {
+                        if (menu) menu.hidden = true;
+                    }, 400);
+
+                } catch (error) {
+                    console.error(error);
+                }
+            }
+
+        });
+
+    });
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll('.frame-post-menu-action[data-action="favorites"]').forEach(function (button) {
+
+        button.addEventListener("click", async function () {
+            const menu = button.closest(".frame-post-menu");
+            const post = button.closest(".frame-post");
+
+            if (!post) return;
+
+            const postId = post.dataset.postId;
+            if (!postId) return;
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch("/favorite-post/" + postId, {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Favorite failed");
+                }
+
+                const data = await response.json();
+
+                if (data.favorited) {
+                    button.textContent = "Remove from favorites";
+                } else {
+                    button.textContent = "Add to favorites";
+                }
+
+                setTimeout(function () {
+                    if (menu) menu.hidden = true;
+                }, 700);
+
+            } catch (error) {
+                console.error(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+    });
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".frame-post-report-reason").forEach(function (textarea) {
+
+        const panel = textarea.closest(".frame-post-report-panel");
+        const counter = panel
+            ? panel.querySelector(".frame-post-report-count")
+            : null;
+
+        function updateReportCount() {
+            if (counter) {
+                counter.textContent = textarea.value.length + "/200";
+            }
+        }
+
+        textarea.addEventListener("input", updateReportCount);
+        updateReportCount();
+
+    });
+
+
+    document.querySelectorAll(".frame-post-report-submit").forEach(function (submitButton) {
+
+        submitButton.addEventListener("click", async function () {
+
+            const panel = submitButton.closest(".frame-post-report-panel");
+            const menu = submitButton.closest(".frame-post-menu");
+            const post = submitButton.closest(".frame-post");
+
+            if (!panel || !menu || !post) return;
+
+            const textarea = panel.querySelector(".frame-post-report-reason");
+            const reason = textarea ? textarea.value.trim() : "";
+
+            if (!reason) {
+                alert("Please provide a reason for the report.");
+                if (textarea) textarea.focus();
+                return;
+            }
+
+            const postId = post.dataset.postId;
+            if (!postId) return;
+
+            submitButton.disabled = true;
+
+            try {
+                const response = await fetch("/report-post/" + postId, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        reason: reason
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Report failed");
+                }
+
+                submitButton.textContent = "Reported";
+
+                setTimeout(function () {
+                    panel.hidden = true;
+                    menu.hidden = true;
+                    submitButton.disabled = false;
+                    submitButton.textContent = "Submit report";
+                    if (textarea) textarea.value = "";
+                }, 700);
+
+            } catch (error) {
+                console.error(error);
+                alert("Could not submit the report.");
+                submitButton.disabled = false;
+            }
+        });
+
+    });
+
+
+    document.querySelectorAll(".frame-post-report-cancel").forEach(function (cancelButton) {
+
+        cancelButton.addEventListener("click", function () {
+
+            const panel = cancelButton.closest(".frame-post-report-panel");
+            const menu = cancelButton.closest(".frame-post-menu");
+
+            if (panel) panel.hidden = true;
+
+            const reportButton = menu
+                ? menu.querySelector('.frame-post-menu-action[data-action="report"]')
+                : null;
+
+            if (reportButton) reportButton.hidden = false;
+        });
+
+    });
+
+
+    document.querySelectorAll('.frame-post-menu-action[data-action="report"]').forEach(function (button) {
+
+        button.addEventListener("click", function (event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const menu = button.closest(".frame-post-menu");
+
+            if (!menu) return;
+
+            const reportPanel = menu.querySelector(".frame-post-report-panel");
+
+            if (!reportPanel) return;
+
+            reportPanel.hidden = false;
+            button.hidden = true;
+
+            const textarea = reportPanel.querySelector(".frame-post-report-reason");
+
+            if (textarea) {
+                textarea.focus();
+            }
+
+        });
+
+    });
+
+});
+</script>
+
+<style>
+.fu-my-profile {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.fu-my-profile a {
+    display: block;
+}
+
+.fu-my-profile img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+</style>
+
+<style>
+.fu-my-profile {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.fu-my-profile-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-left: 12px;
+}
+
+.fu-my-profile-username {
+    color: #f5f5f5;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fu-my-profile-name {
+    color: #8e8e8e;
+    font-size: 14px;
+    margin-top: 2px;
+}
+</style>
+
+<style>
+.fu-my-profile-switch {
+    margin-left: auto;
+    color: #0095f6;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fu-my-profile-switch:hover {
+    color: #1877f2;
+}
+</style>
+
+<style>
+.fu-my-profile {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.fu-my-profile-avatar {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+    display: block;
+}
+
+.fu-my-profile-avatar img {
+    width: 56px;
+    height: 56px;
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.fu-my-profile-info {
+    min-width: 0;
+    margin-left: 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+.fu-my-profile-username {
+    color: #f5f5f5;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fu-my-profile-name {
+    color: #8e8e8e;
+    font-size: 14px;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fu-my-profile-switch {
+    margin-left: auto;
+    flex: 0 0 auto;
+    color: #0095f6;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fu-my-profile-switch:hover {
+    color: #1877f2;
+}
+</style>
+
+<style>
+/* ==============================
+   FRAMEUP MORE — INSTAGRAM STYLE
+   ============================== */
+
+.frameup-more-menu {
+    position: fixed !important;
+    z-index: 99999 !important;
+
+    width: 260px;
+    max-width: calc(100vw - 24px);
+
+    padding: 8px;
+
+    background: #262626;
+    border-radius: 16px;
+
+    box-shadow:
+        0 4px 18px rgba(0, 0, 0, .35),
+        0 1px 3px rgba(0, 0, 0, .25);
+
+    box-sizing: border-box;
+
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+    transform-origin: bottom left;
+
+    transition:
+        opacity .16s ease,
+        transform .16s ease;
+}
+
+.frameup-more-menu.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.frameup-more-item {
+    width: 100%;
+    min-height: 48px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 16px;
+
+    border: 0;
+    border-radius: 10px;
+
+    background: transparent;
+
+    color: #f5f5f5;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+
+    text-decoration: none;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+}
+
+.frameup-more-item:hover {
+    background: rgba(255, 255, 255, .08);
+}
+
+.frameup-more-divider {
+    height: 1px;
+    margin: 8px 0;
+
+    background: rgba(255, 255, 255, .12);
+}
+
+.frameup-more-logout {
+    color: #ed4956;
+    font-weight: 600;
+}
+
+.frameup-more-logout:hover {
+    background: rgba(237, 73, 86, .08);
+}
+</style>
+
+<style>
+.frameup-more-item svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    margin-right: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.frameup-more-item span {
+    flex: 1;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const track = document.querySelector(".frameup-stories-track");
+    const prev = document.querySelector(".frameup-story-nav-prev");
+    const next = document.querySelector(".frameup-story-nav-next");
+
+    if (!track || !prev || !next) return;
+
+    const updateArrows = () => {
+        const maxScroll = track.scrollWidth - track.clientWidth;
+
+        prev.style.display = track.scrollLeft > 5 ? "flex" : "none";
+        next.style.display = track.scrollLeft < maxScroll - 5 ? "flex" : "none";
+    };
+
+    prev.addEventListener("click", () => {
+        track.scrollBy({
+            left: -track.clientWidth * 0.7,
+            behavior: "smooth"
+        });
+    });
+
+    next.addEventListener("click", () => {
+        track.scrollBy({
+            left: track.clientWidth * 0.7,
+            behavior: "smooth"
+        });
+    });
+
+    track.addEventListener("scroll", updateArrows);
+    window.addEventListener("resize", updateArrows);
+
+    updateArrows();
+});
+</script>
+
+<style>
+/* FIX STORY ARROW POSITION */
+.frameup-stories {
+    position: relative !important;
+}
+
+.frameup-story-nav {
+    position: absolute !important;
+    top: 55px !important;
+    transform: translateY(-50%) !important;
+    z-index: 50 !important;
+}
+
+.frameup-story-nav-prev {
+    left: 8px !important;
+}
+
+.frameup-story-nav-next {
+    right: 8px !important;
+}
+</style>
+
+<style>
+/* =========================================
+   INSTAGRAM-STYLE STORY NAVIGATION
+   ========================================= */
+
+.frameup-story-nav {
+    position: absolute !important;
+
+    top: 55px !important;
+    transform: translateY(-50%) !important;
+
+    width: 30px !important;
+    height: 30px !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    border: 0 !important;
+    border-radius: 50% !important;
+
+    background: #ffffff !important;
+    color: #111111 !important;
+
+    box-shadow:
+        0 1px 4px rgba(0,0,0,.22),
+        0 1px 2px rgba(0,0,0,.12) !important;
+
+    font-family: Arial, sans-serif !important;
+    font-size: 22px !important;
+    font-weight: 400 !important;
+    line-height: 30px !important;
+
+    cursor: pointer !important;
+
+    z-index: 100 !important;
+
+    transition:
+        transform .15s ease,
+        box-shadow .15s ease !important;
+}
+
+.frameup-story-nav:hover {
+    transform: translateY(-50%) scale(1.04) !important;
+
+    box-shadow:
+        0 2px 7px rgba(0,0,0,.25),
+        0 1px 3px rgba(0,0,0,.12) !important;
+}
+
+.frameup-story-nav:active {
+    transform: translateY(-50%) scale(.94) !important;
+}
+
+/* Arrow positions */
+.frameup-story-nav-prev {
+    left: 10px !important;
+}
+
+.frameup-story-nav-next {
+    right: 10px !important;
+}
+
+/* Cleaner chevrons */
+.frameup-story-nav-prev,
+.frameup-story-nav-next {
+    font-family: "Arial", sans-serif !important;
+    font-size: 0 !important;
+}
+
+.frameup-story-nav-prev::before {
+    content: "‹";
+    font-size: 25px;
+    line-height: 1;
+    transform: translate(-1px, -1px);
+}
+
+.frameup-story-nav-next::before {
+    content: "›";
+    font-size: 25px;
+    line-height: 1;
+    transform: translate(1px, -1px);
+}
+
+/* Hide the arrows when JS says they aren't needed */
+.frameup-story-nav[style*="display: none"] {
+    display: none !important;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    .frameup-story-nav {
+        width: 28px !important;
+        height: 28px !important;
+        top: 55px !important;
+    }
+
+    .frameup-story-nav-prev {
+        left: 7px !important;
+    }
+
+    .frameup-story-nav-next {
+        right: 7px !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function stopOtherMusic(currentAudio) {
+        document.querySelectorAll(".frameup-post-music-audio").forEach(function(audio) {
+            if (audio !== currentAudio) {
+                audio.pause();
+                audio.currentTime = 0;
+            }
+        });
+    }
+
+    /*
+     * FrameUp automatic audible music.
+     */
+
+    document.querySelectorAll(".frameup-post-music-audio").forEach(function(audio) {
+
+        audio.addEventListener("play", function() {
+
+            stopOtherMusic(audio);
+
+        });
+
+    });
+
+    let frameupMusicUnlocked = false;
+
+    function playVisibleFrameupMusic() {
+
+        if (!frameupMusicUnlocked) return;
+
+        let bestAudio = null;
+        let bestRatio = 0;
+
+        document.querySelectorAll(".frame-post").forEach(function(post) {
+
+            const audio = post.querySelector(".frameup-post-music-audio");
+            if (!audio) return;
+
+            const rect = post.getBoundingClientRect();
+
+            const visibleTop = Math.max(rect.top, 0);
+            const visibleBottom = Math.min(rect.bottom, window.innerHeight);
+            const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+
+            const ratio = rect.height > 0
+                ? visibleHeight / rect.height
+                : 0;
+
+            if (ratio > bestRatio) {
+                bestRatio = ratio;
+                bestAudio = audio;
+            }
+        });
+
+        if (bestAudio && bestRatio > 0.01) {
+
+            stopOtherMusic(bestAudio);
+
+            bestAudio.muted = false;
+            bestAudio.volume = 1;
+
+            bestAudio.play().then(function() {
+                console.log("FrameUp: automatic music started");
+            }).catch(function(error) {
+                console.log(
+                    "FrameUp: automatic music blocked:",
+                    error.name,
+                    error.message
+                );
+            });
+        }
+    }
+
+    function unlockFrameupMusic() {
+
+        if (frameupMusicUnlocked) return;
+
+        frameupMusicUnlocked = true;
+
+        document.removeEventListener(
+            "pointerdown",
+            unlockFrameupMusic
+        );
+
+        document.removeEventListener(
+            "keydown",
+            unlockFrameupMusic
+        );
+
+        document.removeEventListener(
+            "touchstart",
+            unlockFrameupMusic
+        );
+
+        console.log("FrameUp: music unlocked");
+
+        /*
+         * Warm up all post music immediately after the browser
+         * allows audio playback. This reduces buffering delay
+         * when a music post becomes visible.
+         */
+        document.querySelectorAll(".frameup-post-music-audio").forEach(function(audio) {
+            try {
+                audio.load();
+            } catch (error) {
+                console.log("FrameUp: music preload failed:", error);
+            }
+        });
+
+        playVisibleFrameupMusic();
+    }
+
+    document.addEventListener(
+        "pointerdown",
+        unlockFrameupMusic,
+        { passive: true }
+    );
+
+    document.addEventListener(
+        "keydown",
+        unlockFrameupMusic
+    );
+
+    document.addEventListener(
+        "touchstart",
+        unlockFrameupMusic,
+        { passive: true }
+    );
+
+    /*
+     * Stop FrameUp music when the browser tab is hidden.
+     * Resume the visible music post when the user returns.
+     */
+    document.addEventListener("visibilitychange", function() {
+
+        if (document.hidden) {
+
+            document.querySelectorAll(".frame-post-video").forEach(function(video) {
+                if (!video.paused) {
+                    video.pause();
+                    video.dataset.frameupWasPlaying = "true";
+                }
+            });
+
+            document.querySelectorAll(".frameup-post-music-audio").forEach(function(audio) {
+                if (!audio.paused) {
+                    audio.pause();
+                    audio.dataset.frameupWasPlaying = "true";
+                }
+            });
+
+        } else {
+
+            document.querySelectorAll(".frame-post-video").forEach(function(video) {
+                if (video.dataset.frameupWasPlaying === "true") {
+                    delete video.dataset.frameupWasPlaying;
+                    video.play().catch(function() {});
+                }
+            });
+
+            if (frameupMusicUnlocked) {
+                playVisibleFrameupMusic();
+            }
+
+        }
+
+    });
+
+    const musicPosts = document.querySelectorAll(".frame-post");
+
+    if ("IntersectionObserver" in window) {
+
+        const musicObserver = new IntersectionObserver(
+            function(entries) {
+
+                entries.forEach(function(entry) {
+
+                    const audio = entry.target.querySelector(
+                        ".frameup-post-music-audio"
+                    );
+
+                    if (!audio) return;
+
+                    if (!entry.isIntersecting) {
+
+                        audio.pause();
+                        audio.currentTime = 0;
+
+                    } else if (frameupMusicUnlocked) {
+
+                        stopOtherMusic(audio);
+
+                        audio.currentTime = 0;
+                        audio.muted = false;
+                        audio.volume = 1;
+
+                        audio.play().catch(function(error) {
+                            console.log(
+                                "FrameUp: automatic music blocked:",
+                                error.name,
+                                error.message
+                            );
+                        });
+                    }
+                });
+
+            },
+            {
+                threshold: 0.01
+            }
+        );
+
+        musicPosts.forEach(function(post) {
+
+            if (post.querySelector(".frameup-post-music-audio")) {
+                musicObserver.observe(post);
+            }
+
+        });
+
+    } else {
+        console.log("FrameUp: IntersectionObserver unavailable.");
+    }
+
+});
+</script>
+
+
+<script>
+/* =========================================================
+   FRAMEUP — FEED LIKE + REPOST ACTIONS
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".like-form").forEach(function (form) {
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const button = form.querySelector(".like-button");
+            if (!button) return;
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Like request failed");
+                }
+
+                button.classList.toggle("is-liked");
+
+            } catch (error) {
+                console.error("Like failed:", error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+    });
+
+
+    document.querySelectorAll(".repost-form").forEach(function (form) {
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const button = form.querySelector(".repost-button");
+            if (!button) return;
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Repost request failed");
+                }
+
+                button.classList.toggle("is-reposted");
+
+            } catch (error) {
+                console.error("Repost failed:", error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+    });
+
+});
+</script>
+
+<script>
+/* =========================================================
+   FRAMEUP — VIDEO CONTROL STATE SYNC
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".frameup-video-container").forEach(function (container) {
+
+        const video = container.querySelector(".frame-post-video");
+        const button = container.querySelector(".frameup-video-play");
+
+        if (!video || !button) return;
+
+        function syncVideoButton() {
+
+            if (video.paused) {
+                button.textContent = "▶";
+                button.setAttribute("aria-label", "Play video");
+                container.classList.add("frameup-video-paused");
+            } else {
+                button.textContent = "❚❚";
+                button.setAttribute("aria-label", "Pause video");
+                container.classList.remove("frameup-video-paused");
+            }
+
+        }
+
+        video.addEventListener("play", syncVideoButton);
+        video.addEventListener("pause", syncVideoButton);
+        video.addEventListener("ended", syncVideoButton);
+
+        syncVideoButton();
+
+    });
+
+});
+</script>

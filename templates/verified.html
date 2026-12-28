@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FrameUp Verified</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="frameup-settings-page">
+
+    <div class="frameup-settings-header">
+        <a href="{{ url_for('settings') }}"
+           class="frameup-settings-back">‹</a>
+
+        <h1>FrameUp Verified</h1>
+    </div>
+
+
+    <section class="frameup-settings-card frameup-verified-hero">
+
+        <div class="frameup-verified-badge">
+            ✓
+        </div>
+
+        <h2>Get verified on FrameUp</h2>
+
+        <p>
+            Get a verified badge on your profile and show people
+            that your account has been verified by FrameUp.
+        </p>
+
+
+        <div class="frameup-verified-account">
+
+            <div class="frameup-verified-avatar">
+                {% if user["profile_picture"] %}
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' ~ user['profile_picture']
+                        ) }}"
+                        alt=""
+                    >
+                {% else %}
+                    <span>
+                        {{ (user["name"] or user["username"] or "?")[0]|upper }}
+                    </span>
+                {% endif %}
+            </div>
+
+            <div>
+                <strong>{{ user["name"] or user["username"] }}</strong>
+
+                <div>
+                    @{{ user["username"] }}
+
+                    {% if user["is_blue_verified"] %}
+                        <span class="frameup-inline-verified">✓</span>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="frameup-settings-card">
+
+        <div class="frameup-settings-card-header">
+            <h2>FrameUp Verified</h2>
+            <p>Benefits of verification</p>
+        </div>
+
+
+        <div class="frameup-verified-benefit">
+            <span>✓</span>
+
+            <div>
+                <strong>Verified badge</strong>
+                <small>
+                    A blue verification badge appears beside your username.
+                </small>
+            </div>
+        </div>
+
+
+        <div class="frameup-verified-benefit">
+            <span>🛡️</span>
+
+            <div>
+                <strong>Account authenticity</strong>
+                <small>
+                    Help people recognize your verified FrameUp account.
+                </small>
+            </div>
+        </div>
+
+
+        <div class="frameup-verified-benefit">
+            <span>🔒</span>
+
+            <div>
+                <strong>Extra account protection</strong>
+                <small>
+                    Verification helps strengthen trust around your account.
+                </small>
+            </div>
+        </div>
+
+    </section>
+
+
+    <section class="frameup-settings-card frameup-verified-plan">
+
+        <div>
+            <strong>FrameUp Verified</strong>
+            <small>Monthly subscription</small>
+        </div>
+
+        <div class="frameup-verified-price">
+            <strong>RWF 5,000</strong>
+            <span>/ month</span>
+        </div>
+
+    </section>
+
+
+    {% if user["is_blue_verified"] %}
+
+        <section class="frameup-settings-card frameup-verified-status">
+
+            <div class="frameup-verified-status-icon">
+                ✓
+            </div>
+
+            <div>
+                <strong>You are verified</strong>
+                <small>
+                    Your FrameUp account currently has a verified badge.
+                </small>
+            </div>
+
+        </section>
+
+    {% else %}
+
+        <section class="frameup-settings-card">
+
+            <button
+                type="button"
+                class="frameup-verified-button"
+                onclick="startFrameUpVerification()">
+
+                Get Verified
+
+            </button>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+
+<script>
+function startFrameUpVerification() {
+    alert(
+        "FrameUp Verified payment is being prepared. " +
+        "The payment system will be connected next."
+    );
+}
+</script>
+
+</body>
+</html>

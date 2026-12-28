@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Search • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calls.css') }}">
+
+<style>
+/* =====================================================
+   FRAMEUP SEARCH — BLACK PAGE
+   Search-only overrides; does not affect Home.
+   ===================================================== */
+
+html,
+body.explore-page {
+    background: #000 !important;
+    color: #fff !important;
+}
+
+body.explore-page .explore-main {
+    background: #000 !important;
+    color: #fff !important;
+}
+
+body.explore-page .explore-header h1,
+body.explore-page .explore-header p,
+body.explore-page .search-results h2,
+body.explore-page .explore-user-info strong {
+    color: #fff !important;
+}
+
+body.explore-page .explore-search input {
+    background: #262626 !important;
+    color: #fff !important;
+}
+
+body.explore-page .explore-search input::placeholder {
+    color: #a8a8a8 !important;
+}
+
+body.explore-page .explore-search-icon {
+    color: #a8a8a8 !important;
+}
+
+body.explore-page .explore-search-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+body.explore-page .clear-search {
+    color: #a8a8a8 !important;
+}
+
+body.explore-page .explore-user {
+    background: #000 !important;
+    color: #fff !important;
+    border-color: #262626 !important;
+}
+
+body.explore-page .explore-user-info small {
+    color: #a8a8a8 !important;
+}
+
+body.explore-page .no-results,
+body.explore-page .explore-empty {
+    color: #fff !important;
+}
+
+body.explore-page .no-results h3,
+body.explore-page .explore-empty h3 {
+    color: #fff !important;
+}
+
+body.explore-page .no-results p,
+body.explore-page .explore-empty p {
+    color: #a8a8a8 !important;
+}
+
+/* SEARCH BAR — BLACK INSTAGRAM STYLE */
+body.explore-page .explore-search {
+    max-width: 650px !important;
+}
+
+body.explore-page .explore-search input {
+    height: 46px !important;
+    background: #262626 !important;
+    color: #fff !important;
+    border: 1px solid #262626 !important;
+    border-radius: 10px !important;
+    font-size: 15px !important;
+}
+
+body.explore-page .explore-search input::placeholder {
+    color: #a8a8a8 !important;
+}
+
+body.explore-page .explore-search-icon {
+    color: #a8a8a8 !important;
+}
+
+body.explore-page .explore-search-icon svg {
+    width: 20px !important;
+    height: 20px !important;
+    stroke: currentColor !important;
+    fill: none !important;
+    stroke-width: 1.8 !important;
+}
+
+
+/* SEARCH — BLANK PAGE REBUILD */
+/* Search content is visible; blank canvas handled by layout. */
+
+body.explore-page .explore-main {
+    min-height: 100vh !important;
+    background: #000 !important;
+}
+
+
+/* SEARCH — FORCE BLANK */
+body.explore-page .explore-main {
+    position: relative !important;
+    top: auto !important;
+    left: 265px !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: calc(100% - 265px) !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 24px 40px !important;
+    background: #000 !important;
+    color: #fff !important;
+    overflow-y: visible !important;
+}
+
+/* Search content is visible; blank canvas handled by layout. */
+
+
+/* SEARCH — ABSOLUTE BLACK BACKGROUND */
+html:has(body.explore-page),
+body.explore-page,
+body.explore-page .explore-main {
+    background: #000 !important;
+    background-color: #000 !important;
+}
+
+body.explore-page {
+    min-height: 100vh !important;
+    margin: 0 !important;
+    color: #fff !important;
+}
+
+
+/* SEARCH — CLEAN CANVAS */
+html,
+html body.explore-page {
+    width: 100% !important;
+    min-height: 100% !important;
+    background: #000 !important;
+    background-color: #000 !important;
+}
+
+body.explore-page {
+    overflow-x: hidden !important;
+}
+
+body.explore-page .explore-main {
+    background: #000 !important;
+    background-color: #000 !important;
+}
+
+body.explore-page .explore-main::before,
+body.explore-page .explore-main::after {
+    background: #000 !important;
+    background-color: #000 !important;
+}
+
+
+/* SEARCH — SHOW SEARCH BAR ONLY */
+body.explore-page .explore-main .explore-search {
+    display: block !important;
+    position: relative !important;
+    width: min(650px, calc(100% - 80px)) !important;
+    margin: 35px auto 0 !important;
+}
+
+
+/* SEARCH — FIX FIXED SIDEBAR */
+body.explore-page .sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    overflow-y: auto !important;
+    z-index: 9999 !important;
+}
+
+
+/* SEARCH — REMOVE OLD SEARCH BAR */
+body.explore-page .explore-main .explore-search {
+    display: none !important;
+}
+
+
+/* SEARCH — TRUE BLANK START REMOVED: rebuilt Search content stays visible. */
+
+</style>
+
+
+<style>
+/* SEARCH-ONLY SIDEBAR */
+body.explore-page .sidebar,
+body.explore-page .sidebar-menu,
+body.explore-page .sidebar-content {
+    background: #000 !important;
+}
+
+body.explore-page .sidebar {
+    border-right-color: #262626 !important;
+}
+
+body.explore-page .sidebar-item {
+    color: #fff !important;
+}
+
+body.explore-page .sidebar-item:hover {
+    background: #1a1a1a !important;
+}
+
+body.explore-page .sidebar-item.active {
+    background: #1a1a1a !important;
+    color: #fff !important;
+}
+
+body.explore-page .sidebar-icon {
+    color: #fff !important;
+}
+
+body.explore-page .sidebar-icon svg {
+    stroke: currentColor !important;
+}
+
+body.explore-page .sidebar-logo {
+    background: #000 !important;
+}
+
+body.explore-page .sidebar-bottom {
+    background: #000 !important;
+}
+
+body.explore-page .more-menu {
+    background: #1c1c1c !important;
+    color: #fff !important;
+}
+
+body.explore-page .more-menu-item,
+body.explore-page .more-menu-header {
+    color: #fff !important;
+}
+</style>
+
+
+<style>
+/* =====================================================
+   SEARCH — SIDEBAR ICON SIZE MATCH
+   Keep shared sidebar icons the same size on Search.
+   ===================================================== */
+
+body.explore-page .sidebar-icon {
+    width: 25px !important;
+    min-width: 25px !important;
+    max-width: 25px !important;
+    height: 25px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 25px !important;
+    font-size: 0 !important;
+}
+
+body.explore-page .sidebar-icon svg {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    max-width: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    stroke-width: 2px !important;
+}
+
+body.explore-page .sidebar-item.active .sidebar-icon svg {
+    width: 24px !important;
+    height: 24px !important;
+    stroke-width: 2px !important;
+}
+</style>
+
+
+<style>
+/* =====================================================
+   SEARCH — SAME SIDEBAR SYSTEM AS HOME
+   ===================================================== */
+
+.frameup-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 245px;
+    height: 100vh;
+    background: #000;
+    border-right: 1px solid #262626;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 14px 20px;
+    z-index: 1000;
+}
+
+.frameup-brand {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 12px;
+    margin-bottom: 36px;
+    text-decoration: none;
+    color: #fff;
+}
+
+.frameup-brand img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.frameup-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.frameup-nav-item {
+    width: 100%;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    padding: 0 13px;
+    border-radius: 12px;
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.frameup-nav-item:hover {
+    background: #171717;
+}
+
+.frameup-nav-item:active {
+    transform: scale(0.98);
+}
+
+.frameup-nav-icon {
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: block;
+}
+
+.frameup-nav-item:hover .frameup-nav-icon,
+.frameup-nav-active .frameup-nav-icon {
+    stroke-width: 2.2;
+}
+
+.frameup-nav-active {
+    font-weight: 600;
+}
+
+.frameup-nav-label {
+    margin-left: 17px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.frameup-sidebar-bottom {
+    margin-top: auto;
+}
+
+.frameup-more-button {
+    margin-top: 8px;
+}
+</style>
+
+
+<style>
+/* =====================================================
+   FRAMEUP SEARCH BAR — INSTAGRAM-INSPIRED
+   ===================================================== */
+
+.frameup-search-shell {
+    position: fixed;
+    top: 24px;
+    left: 245px;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.frameup-search-bar {
+    width: 360px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    background: #262626;
+    border-radius: 12px;
+    pointer-events: auto;
+}
+
+.frameup-search-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    margin-left: 13px;
+    fill: none;
+    stroke: #a8a8a8;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.frameup-search-bar input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 13px 0 9px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.frameup-search-bar input::placeholder {
+    color: #a8a8a8;
+    opacity: 1;
+}
+
+.frameup-search-clear {
+    width: 22px;
+    height: 22px;
+    margin-right: 11px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #737373;
+    color: #000;
+    text-decoration: none;
+    font-size: 17px;
+    line-height: 1;
+}
+
+.frameup-search-clear:hover {
+    background: #8a8a8a;
+}
+</style>
+
+
+<style>
+/* =====================================================
+   FRAMEUP EXPLORE — ACTUAL GRID FIX
+   ===================================================== */
+
+body.explore-page .explore-main {
+    box-sizing: border-box !important;
+}
+
+body.explore-page .explore-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: min(900px, calc(100vw - 293px)) !important;
+    max-width: 900px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+}
+
+body.explore-page .explore-tile {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important;
+}
+
+body.explore-page .explore-tile img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+}
+
+@media (max-width: 900px) {
+    body.explore-page .explore-grid {
+        width: 100% !important;
+    }
+}
+</style>
+
+</head>
+
+
+<body class="{{ theme }} explore-page">
+
+
+<aside class="frameup-sidebar">
+
+    <a href="/" class="frameup-brand">
+        <img
+            src="{{ url_for('static', filename='images/frameup-icon.svg') }}"
+            alt="FrameUp"
+        >
+    </a>
+
+    <nav class="frameup-nav">
+
+        <a href="/" class="frameup-nav-item">
+            <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5z"/>
+            </svg>
+            <span class="frameup-nav-label">Home</span>
+        </a>
+
+        <a href="/search" class="frameup-nav-item frameup-nav-active">
+            <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8"/>
+                <path d="m16 16 5 5"/>
+            </svg>
+            <span class="frameup-nav-label">Search</span>
+        </a>
+
+        <a href="/reels" class="frameup-nav-item">
+            <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="4"/>
+                <path d="m9 8 6 4-6 4z"/>
+                <path d="M3 8h18"/>
+                <path d="m8 3 3 5"/>
+                <path d="m15 3 3 5"/>
+            </svg>
+            <span class="frameup-nav-label">Reels</span>
+        </a>
+
+        <a href="/messages" class="frameup-nav-item">
+            <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2v-5.2A7.5 7.5 0 1 1 20 11.5z"/>
+            </svg>
+            <span class="frameup-nav-label">Messages</span>
+        </a>
+
+        <a href="/notifications" class="frameup-nav-item">
+            <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                <path d="M10 21h4"/>
+            </svg>
+            <span class="frameup-nav-label">Notifications</span>
+        </a>
+
+        <a href="/create" class="frameup-nav-item">
+            <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                <path d="M12 8v8M8 12h8"/>
+            </svg>
+            <span class="frameup-nav-label">Create</span>
+        </a>
+
+        <a href="/profile/{{ session['username'] }}" class="frameup-nav-item">
+            <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="9" r="3"/>
+                <path d="M6.5 19c.8-3 2.6-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/>
+            </svg>
+            <span class="frameup-nav-label">Profile</span>
+        </a>
+
+    </nav>
+
+    <div class="frameup-sidebar-bottom">
+        <a href="#" class="frameup-nav-item frameup-more-button">
+            <svg class="frameup-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16"/>
+                <path d="M4 12h16"/>
+                <path d="M4 17h16"/>
+            </svg>
+            <span class="frameup-nav-label">More</span>
+        </a>
+    </div>
+
+</aside>
+
+
+<main class="explore-main">
+
+<div class="frameup-search-shell">
+    <form class="frameup-search-bar" action="{{ url_for('search') }}" method="GET">
+        <svg class="frameup-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8"></circle>
+            <path d="M16 16l5 5"></path>
+        </svg>
+
+        <input
+            type="text"
+            name="q"
+            placeholder="Search"
+            value="{{ query }}"
+            autocomplete="off"
+            aria-label="Search"
+        >
+
+        {% if query %}
+        <a
+            class="frameup-search-clear"
+            href="{{ url_for('search') }}"
+            aria-label="Clear search"
+        >×</a>
+        {% endif %}
+    </form>
+
+    <div id="live-search-results" class="live-search-results"></div>
+</div>
+
+
+    {% if query %}
+
+        <section class="search-results">
+
+            <h2>People</h2>
+
+            {% if users %}
+
+                <div class="frameup-search-people">
+
+                    {% for user in users %}
+
+                        <div
+    class="frameup-search-person"
+    onclick="window.location.href='{{ url_for('profile', username=user['username']) }}'"
+    style="cursor:pointer;"
+>
+
+                            <a
+                                class="frameup-search-person-main"
+                                href="{{ url_for('profile', username=user['username']) }}"
+                            >
+
+                                <div class="frameup-search-person-avatar">
+
+                                    {% if user["profile_picture"] %}
+
+                                        <img
+                                            src="{{ url_for(
+                                                'static',
+                                                filename='uploads/' + user['profile_picture']
+                                            ) }}"
+                                            alt=""
+                                        >
+
+                                    {% else %}
+
+                                        {% include "partials/default_avatar.html" %}
+
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="frameup-search-person-info">
+
+                                    <div class="frameup-search-person-name">
+
+                                        <strong>
+                                            {{ user["name"] or user["username"] }}
+                                        </strong>
+
+                                        {% if user["is_verified"] %}
+                                            <span
+                                                class="frameup-search-verified"
+                                                title="Verified"
+                                            >✓</span>
+                                        {% endif %}
+
+                                    </div>
+
+                                    <a
+                                        class="frameup-search-person-username"
+                                        href="{{ url_for('profile', username=user['username']) }}"
+                                        onclick="event.stopPropagation();"
+                                    >
+                                        @{{ user["username"] }}
+                                    </a>
+
+                                    {% if user["followed_by"] %}
+                                        <div class="frameup-search-person-followed">
+                                            Followed by
+                                            <strong>{{ user["followed_by"] }}</strong>
+                                        </div>
+                                    {% endif %}
+
+                                </div>
+
+                            </a>
+
+                            {% if user["id"] != session["user_id"] %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('follow_user', user_id=user['id']) }}"
+                                    class="frameup-search-person-follow-form"
+                                    onclick="event.stopPropagation();"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="frameup-search-person-follow {% if user['is_following'] %}is-following{% endif %}"
+                                    >
+                                        {% if user["is_following"] %}
+                                            Following
+                                        {% else %}
+                                            Follow
+                                        {% endif %}
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="no-results">
+
+                    <h3>No users found</h3>
+
+                    <p>
+                        Try searching for another username.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% else %}
+
+        <div class="explore-content">
+
+        <section class="explore-header">
+
+            <h1>
+                Explore
+            </h1>
+
+            <p>
+                Discover photos and videos from FrameUp.
+            </p>
+
+        </section>
+
+
+        <section class="explore-grid">
+
+            {% for post in posts %}
+
+            <a
+                class="explore-tile"
+                href="{{ url_for(
+                    'view_post',
+                    post_id=post['id']
+                ) }}"
+            >
+
+                {% if post['media_type'] == 'video' %}
+                <video
+                    class="explore-media"
+                    src="{{ url_for(
+                        'static',
+                        filename='uploads/' + post['image_filename']
+                    ) }}"
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                ></video>
+                {% else %}
+                <img
+                    class="explore-media"
+                    src="{{ url_for(
+                        'static',
+                        filename='uploads/' + post['image_filename']
+                    ) }}"
+                    alt="FrameUp post"
+                >
+                {% endif %}
+
+                <div class="explore-overlay">
+
+                    <span>
+                        {{ post["username"] }}
+                    </span>
+
+                </div>
+
+            </a>
+
+            {% else %}
+
+            <div class="explore-empty">
+
+                <h2>📸</h2>
+
+                <h3>
+                    Nothing to explore yet
+                </h3>
+
+                <p>
+                    Start posting photos to fill the Explore page.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+        </div>
+
+    {% endif %}
+
+
+</main>
+
+
+
+
+<script>
+/* =========================================================
+   FRAMEUP — RECENT PEOPLE SEARCHES
+   ========================================================= */
+
+const FRAMEUP_RECENT_SEARCHES_KEY = "frameup_recent_people_searches";
+
+function getFrameUpRecentSearches() {
+    try {
+        const saved = localStorage.getItem(
+            FRAMEUP_RECENT_SEARCHES_KEY
+        );
+
+        return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+        console.error("Recent searches error:", error);
+        return [];
+    }
+}
+
+function saveFrameUpRecentSearch(user) {
+    try {
+        let searches = getFrameUpRecentSearches();
+
+        searches = searches.filter(function (item) {
+            return item.username !== user.username;
+        });
+
+        searches.unshift({
+            username: user.username,
+            name: user.name || user.username,
+            profile_picture: user.profile_picture || "",
+            is_verified: !!user.is_verified,
+            is_blue_verified: !!user.is_blue_verified
+        });
+
+        searches = searches.slice(0, 8);
+
+        localStorage.setItem(
+            FRAMEUP_RECENT_SEARCHES_KEY,
+            JSON.stringify(searches)
+        );
+
+    } catch (error) {
+        console.error("Could not save recent search:", error);
+    }
+}
+</script>
+
+<script>
+
+const searchInput = document.querySelector('input[name="q"]');
+const resultsBox = document.getElementById("live-search-results");
+const exploreContent = document.querySelector(".explore-content");
+
+function updateExploreVisibility() {
+    const searching = searchInput.value.trim().length > 0;
+
+    if (exploreContent) {
+        exploreContent.style.display = searching ? "none" : "";
+    }
+
+    if (resultsBox && searching) {
+        resultsBox.style.display = "block";
+    }
+}
+
+let searchTimer;
+
+searchInput.addEventListener("focus", function () {
+    if (exploreContent) {
+        exploreContent.style.display = "none";
+    }
+});
+
+searchInput.addEventListener("input", function () {
+
+    updateExploreVisibility();
+
+    clearTimeout(searchTimer);
+
+    const query = this.value.trim();
+
+    if (!query) {
+        resultsBox.innerHTML = "";
+        updateExploreVisibility();
+        return;
+    }
+
+    searchTimer = setTimeout(async function () {
+
+        try {
+
+            const response = await fetch(
+                "/search_users?q=" + encodeURIComponent(query)
+            );
+
+            const data = await response.json();
+
+            resultsBox.innerHTML = "";
+
+            if (data.users.length === 0) {
+                resultsBox.style.display = "none";
+                return;
+            }
+
+            data.users.forEach(function (user) {
+
+                const link = document.createElement("div");
+
+                link.className = "live-search-user";
+                link.style.cursor = "pointer";
+
+                link.addEventListener("click", function () {
+                    window.location.href =
+                        "/profile/" + encodeURIComponent(user.username);
+                });
+
+                const avatar = document.createElement("div");
+
+
+                avatar.className = "live-search-avatar";
+
+                if (user.profile_picture) {
+
+                    const img = document.createElement("img");
+
+                    img.src =
+                        "/static/uploads/profile/" +
+                        user.profile_picture;
+
+                    img.alt = "";
+
+                    avatar.appendChild(img);
+
+                } else {
+
+                    avatar.innerHTML = `
+                        <svg
+                            viewBox="0 0 48 48"
+                            aria-hidden="true"
+                            class="live-search-default-avatar"
+                        >
+                            <circle
+                                cx="24"
+                                cy="17"
+                                r="8"
+                                fill="currentColor"
+                            />
+                            <path
+                                d="M9 43c1.8-9.2 7.1-14 15-14s13.2 4.8 15 14"
+                                fill="currentColor"
+                            />
+                        </svg>
+                    `;
+
+                }
+
+                const info = document.createElement("div");
+
+                info.className = "live-search-info";
+
+                const top = document.createElement("div");
+
+                top.className = "live-search-top";
+
+                const displayName = document.createElement("strong");
+
+                displayName.textContent =
+                    user.name || user.username;
+
+                top.appendChild(displayName);
+
+                if (
+                    user.is_blue_verified ||
+                    user.is_verified
+                ) {
+
+                    const badge =
+                        document.createElement("span");
+
+                    badge.className =
+                        "live-search-verified";
+
+                    badge.textContent = "✓";
+
+                    top.appendChild(badge);
+
+                }
+
+                const username = document.createElement("div");
+
+                username.className =
+                    "live-search-username";
+
+                username.textContent =
+                    "@" + user.username;
+
+                info.appendChild(top);
+                info.appendChild(username);
+
+                if (user.followed_by) {
+
+                    const followedBy =
+                        document.createElement("div");
+
+                    followedBy.className =
+                        "live-search-followed";
+
+                    followedBy.textContent =
+                        "Followed by " +
+                        user.followed_by;
+
+                    info.appendChild(followedBy);
+
+                }
+
+                link.appendChild(avatar);
+                link.appendChild(info);
+
+                link.addEventListener("click", function () {
+                    saveFrameUpRecentSearch(user);
+                });
+
+                resultsBox.appendChild(link);
+
+            });
+
+            resultsBox.style.display = "block";
+
+        } catch (error) {
+
+            console.error("Live search error:", error);
+
+        }
+
+    }, 150);
+
+});
+
+function renderFrameUpRecentSearches() {
+
+    if (searchInput.value.trim()) {
+        return;
+    }
+
+    const searches = getFrameUpRecentSearches();
+
+    if (!searches.length) {
+        resultsBox.innerHTML = "";
+        resultsBox.style.display = "none";
+        return;
+    }
+
+    resultsBox.innerHTML = "";
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "frameup-recent-searches";
+
+    const title = document.createElement("div");
+    title.className = "frameup-recent-title";
+
+    const heading = document.createElement("strong");
+    heading.textContent = "Recent";
+
+    title.appendChild(heading);
+    wrapper.appendChild(title);
+
+    searches.forEach(function (user) {
+
+        const row = document.createElement("div");
+        row.className = "frameup-recent-user";
+
+        const avatar = document.createElement("div");
+        avatar.className = "frameup-recent-avatar";
+
+        if (user.profile_picture) {
+
+            const img = document.createElement("img");
+
+            img.src =
+                "/static/uploads/profile/" +
+                user.profile_picture;
+
+            img.alt = "";
+
+            avatar.appendChild(img);
+
+        } else {
+
+            avatar.innerHTML = `
+                <svg
+                    viewBox="0 0 48 48"
+                    aria-hidden="true"
+                    class="live-search-default-avatar"
+                >
+                    <circle
+                        cx="24"
+                        cy="17"
+                        r="8"
+                        fill="currentColor"
+                    />
+                    <path
+                        d="M9 43c1.8-9.2 7.1-14 15-14s13.2 4.8 15 14"
+                        fill="currentColor"
+                    />
+                </svg>
+            `;
+
+        }
+
+        const info = document.createElement("div");
+        info.className = "frameup-recent-info";
+
+        const name = document.createElement("div");
+        name.className = "frameup-recent-name";
+        name.textContent = user.name || user.username;
+
+        if (user.is_blue_verified || user.is_verified) {
+
+            const badge = document.createElement("span");
+            badge.className = "live-search-verified";
+            badge.textContent = "✓";
+
+            name.appendChild(badge);
+        }
+
+        const username = document.createElement("div");
+        username.className = "frameup-recent-username";
+        username.textContent = "@" + user.username;
+
+        info.appendChild(name);
+        info.appendChild(username);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "frameup-recent-remove";
+        remove.textContent = "×";
+
+        remove.addEventListener("click", function (event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const updated =
+                getFrameUpRecentSearches().filter(function (item) {
+                    return item.username !== user.username;
+                });
+
+            localStorage.setItem(
+                FRAMEUP_RECENT_SEARCHES_KEY,
+                JSON.stringify(updated)
+            );
+
+            renderFrameUpRecentSearches();
+        });
+
+        row.appendChild(avatar);
+        row.appendChild(info);
+        row.appendChild(remove);
+
+        row.addEventListener("click", function () {
+
+            window.location.href =
+                "/profile/" +
+                encodeURIComponent(user.username);
+
+        });
+
+        wrapper.appendChild(row);
+    });
+
+    resultsBox.appendChild(wrapper);
+    resultsBox.style.display = "block";
+}
+
+updateExploreVisibility();
+
+document.addEventListener("click", function (event) {
+
+    if (
+        !resultsBox.contains(event.target) &&
+        event.target !== searchInput
+    ) {
+
+        resultsBox.style.display = "none";
+
+    }
+
+});
+
+</script>
+
+
+{% include "global_call.html" %}
+    <script src="{{ url_for('static', filename='js/calls.js') }}"></script>
+</body>
+
+
+<style>
+/* FRAMEUP SEARCH — AUTHORITATIVE POSITION */
+body.explore-page .frameup-search-shell {
+    position: fixed !important;
+    top: 4px !important;
+    left: 535px !important;
+    right: auto !important;
+    width: 800px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+    z-index: 5000 !important;
+}
+
+body.explore-page .frameup-search-bar {
+    width: 650px !important;
+    max-width: 650px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+</style>
+
+</html>
+
+<style>
+/* FRAMEUP EXPLORE — HEADER POSITION */
+body.explore-page .explore-header {
+    position: relative !important;
+    width: min(1080px, calc(100vw - 293px)) !important;
+    max-width: 1080px !important;
+    margin: 38px auto 20px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+body.explore-page .explore-header h1 {
+    margin: 0 0 6px !important;
+    font-size: 28px !important;
+    line-height: 1.2 !important;
+}
+
+body.explore-page .explore-header p {
+    margin: 0 !important;
+    font-size: 14px !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — PERFECT SQUARE TILES */
+body.explore-page .explore-tile {
+    width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+body.explore-page .explore-tile img {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    object-fit: cover !important;
+    display: block !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — CLEAN HEADER */
+body.explore-page .explore-header p {
+    display: none !important;
+}
+
+body.explore-page .explore-header {
+    margin-bottom: 24px !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — TIGHT SEARCH TO GRID */
+body.explore-page .explore-header {
+    margin-top: 28px !important;
+    margin-bottom: 16px !important;
+}
+
+body.explore-page .explore-grid {
+    margin-top: 0 !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — USE AVAILABLE WIDTH */
+body.explore-page .explore-grid,
+body.explore-page .explore-header {
+    width: calc(100% - 40px) !important;
+    max-width: 1100px !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — ALIGN HEADER + GRID */
+body.explore-page .explore-header,
+body.explore-page .explore-grid {
+    margin-left: 20px !important;
+    margin-right: 20px !important;
+}
+
+body.explore-page .explore-grid {
+    width: calc(100% - 40px) !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — FINAL GRID SPACING */
+body.explore-page .explore-grid {
+    row-gap: 4px !important;
+    column-gap: 4px !important;
+    padding: 0 !important;
+}
+
+body.explore-page .explore-tile {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — CONTINUOUS GRID */
+body.explore-page .explore-grid {
+    align-items: start !important;
+    justify-items: stretch !important;
+}
+
+body.explore-page .explore-tile {
+    align-self: start !important;
+    justify-self: stretch !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — TILE HOVER */
+body.explore-page .explore-tile {
+    cursor: pointer !important;
+    transition: opacity .15s ease !important;
+}
+
+body.explore-page .explore-tile:hover {
+    opacity: .88 !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — INSTAGRAM IMAGE CROP */
+body.explore-page .explore-tile img {
+    object-fit: cover !important;
+    object-position: center center !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — CENTER GRID */
+body.explore-page .explore-grid {
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+body.explore-page .explore-header {
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — RESPONSIVE GRID */
+@media (max-width: 900px) {
+    body.explore-page .explore-main {
+        left: 0 !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
+    body.explore-page .explore-grid,
+    body.explore-page .explore-header {
+        width: 100% !important;
+        max-width: none !important;
+    }
+}
+
+@media (max-width: 600px) {
+    body.explore-page .explore-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 2px !important;
+    }
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — SEARCH BAR FINAL POSITION */
+
+
+body.explore-page .frameup-search-bar {
+    width: 650px !important;
+    max-width: calc(100vw - 32px) !important;
+    height: 44px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+body.explore-page .live-search-results {
+    width: 650px !important;
+    max-width: calc(100vw - 32px) !important;
+    margin: 8px 0 0 !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — FINAL VERTICAL STRUCTURE */
+body.explore-page .explore-header {
+    margin-top: 30px !important;
+    margin-bottom: 16px !important;
+}
+
+body.explore-page .explore-header h1 {
+    line-height: 1.2 !important;
+}
+
+body.explore-page .explore-grid {
+    margin-top: 0 !important;
+}
+</style>
+
+
+<style>
+/* FRAMEUP EXPLORE — CLEAN PHOTO GRID */
+body.explore-page .explore-overlay {
+    display: none !important;
+}
+</style>
+
+
+<script>
+/* ---------- EXPLORE VIDEO AUTOPLAY ---------- */
+document.addEventListener("DOMContentLoaded", function () {
+    const videos = document.querySelectorAll(
+        "body.explore-page .explore-tile video.explore-media"
+    );
+
+    videos.forEach(function (video) {
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    video.play().catch(function () {});
+                } else {
+                    video.pause();
+                }
+            });
+        }, {
+            threshold: 0.5
+        });
+
+        observer.observe(video);
+    });
+});
+</script>
+
+<style>
+/* =========================================================
+   FRAMEUP — POLISHED LIVE PEOPLE SEARCH
+   ========================================================= */
+
+body.explore-page .live-search-results {
+    box-sizing: border-box !important;
+    padding: 8px 0 !important;
+    border-radius: 12px !important;
+    background: #121212 !important;
+    overflow: hidden !important;
+    z-index: 1000 !important;
+}
+
+body.explore-page .live-search-user {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-height: 68px !important;
+    padding: 8px 14px !important;
+    box-sizing: border-box !important;
+    color: #fff !important;
+    text-decoration: none !important;
+    background: transparent !important;
+}
+
+body.explore-page .live-search-user:hover {
+    background: #1c1c1c !important;
+}
+
+body.explore-page .live-search-avatar {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    margin-right: 12px !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    background: #262626 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #fff !important;
+    font-size: 17px !important;
+    font-weight: 600 !important;
+}
+
+body.explore-page .live-search-avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    object-fit: cover !important;
+}
+
+body.explore-page .live-search-info {
+    min-width: 0 !important;
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+}
+
+body.explore-page .live-search-top {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    line-height: 18px !important;
+}
+
+body.explore-page .live-search-top strong {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    color: #fff !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+body.explore-page .live-search-verified {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 50% !important;
+    background: #3797f0 !important;
+    color: #fff !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+}
+
+body.explore-page .live-search-username {
+    margin-top: 1px !important;
+    color: #a8a8a8 !important;
+    font-size: 13px !important;
+    line-height: 17px !important;
+}
+
+body.explore-page .live-search-followed {
+    margin-top: 1px !important;
+    color: #737373 !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+}
+
+</style>
+
+<style>
+body.explore-page .live-search-default-avatar {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    color: #8e8e8e !important;
+}
+</style>
+
+<style>
+body.explore-page .live-search-recent-heading {
+    padding: 12px 14px 8px !important;
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+}
+
+body.explore-page .live-search-results {
+    max-height: 520px !important;
+    overflow-y: auto !important;
+}
+</style>

@@ -1,0 +1,269 @@
+<!-- FRAMEUP GLOBAL INCOMING CALL -->
+
+<div id="frameupGlobalCall" class="frameup-global-call" hidden>
+
+    <div class="frameup-global-call-avatar" id="globalCallAvatar">
+        ?
+    </div>
+
+    <div class="frameup-global-call-info">
+        <strong id="globalCallName">Someone</strong>
+        <span id="globalCallType">Incoming call</span>
+    </div>
+
+    <div class="frameup-global-call-actions">
+
+        <button
+            type="button"
+            id="globalAcceptCall"
+            class="global-call-accept">
+            Accept
+        </button>
+
+        <button
+            type="button"
+            id="globalRejectCall"
+            class="global-call-reject">
+            Decline
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+
+    const popup = document.getElementById("frameupGlobalCall");
+    const nameElement = document.getElementById("globalCallName");
+    const typeElement = document.getElementById("globalCallType");
+    const avatarElement = document.getElementById("globalCallAvatar");
+
+    const acceptButton = document.getElementById("globalAcceptCall");
+    const rejectButton = document.getElementById("globalRejectCall");
+
+    let incomingCall = null;
+
+    console.log("FrameUp global call system loaded:", !!popup);
+
+    function showIncomingCall(call) {
+
+        incomingCall = call;
+
+        console.log("FrameUp showing incoming call:", call);
+
+        if (nameElement) {
+            nameElement.textContent =
+                call.caller_username || "Someone";
+        }
+
+        if (typeElement) {
+            typeElement.textContent =
+                call.call_type === "video"
+                    ? "Incoming video call"
+                    : "Incoming voice call";
+        }
+
+        if (avatarElement) {
+            const username =
+                call.caller_username || "?";
+
+            avatarElement.textContent =
+                username.charAt(0).toUpperCase();
+        }
+
+        if (popup) {
+            popup.hidden = false;
+
+            console.log(
+                "FrameUp popup visible:",
+                !popup.hidden
+            );
+        }
+    }
+
+    function hideIncomingCall() {
+
+        incomingCall = null;
+
+        if (popup) {
+            popup.hidden = true;
+        }
+    }
+
+    async function checkIncomingCalls() {
+
+        try {
+
+            const response =
+                await fetch("/api/calls/incoming", {
+                    cache: "no-store"
+                });
+
+            if (!response.ok) {
+                console.error(
+                    "Incoming calls API error:",
+                    response.status
+                );
+                return;
+            }
+
+            const calls =
+                await response.json();
+
+            console.log(
+                "FrameUp incoming calls:",
+                calls
+            );
+
+            if (!calls.length) {
+                return;
+            }
+
+            /*
+             * Use the newest ringing call.
+             */
+            const call = calls[0];
+
+            if (
+                !incomingCall ||
+                incomingCall.id !== call.id
+            ) {
+                showIncomingCall(call);
+            }
+
+        } catch (error) {
+
+            console.error(
+                "FrameUp incoming call error:",
+                error
+            );
+
+        }
+    }
+
+    if (acceptButton) {
+
+        acceptButton.addEventListener(
+            "click",
+            async function () {
+
+                if (!incomingCall) {
+                    return;
+                }
+
+                const callId =
+                    incomingCall.id;
+
+                /*
+                 * Open the dedicated call tab immediately
+                 * from the user's Accept click.
+                 */
+                const callWindow =
+                    window.open(
+                        `/call/${callId}`,
+                        "_blank"
+                    );
+
+                if (!callWindow) {
+                    console.warn(
+                        "FrameUp: browser blocked the call tab."
+                    );
+                }
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `/api/calls/${callId}/status`,
+                            {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+                                body: JSON.stringify({
+                                    status: "accepted"
+                                })
+                            }
+                        );
+
+                    if (!response.ok) {
+                        throw new Error(
+                            "Could not accept call"
+                        );
+                    }
+
+                    const acceptedCall =
+                        incomingCall;
+
+                    hideIncomingCall();
+
+                } catch (error) {
+
+                    console.error(
+                        "FrameUp accept call error:",
+                        error
+                    );
+
+                }
+
+            }
+        );
+
+    }
+
+    if (rejectButton) {
+
+        rejectButton.addEventListener(
+            "click",
+            async function () {
+
+                if (!incomingCall) {
+                    return;
+                }
+
+                const callId =
+                    incomingCall.id;
+
+                try {
+
+                    await fetch(
+                        `/api/calls/${callId}/status`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+                            body: JSON.stringify({
+                                status: "rejected"
+                            })
+                        }
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        "FrameUp reject call error:",
+                        error
+                    );
+
+                }
+
+                hideIncomingCall();
+
+            }
+        );
+
+    }
+
+    checkIncomingCalls();
+
+    setInterval(
+        checkIncomingCalls,
+        1000
+    );
+
+})();
+</script>

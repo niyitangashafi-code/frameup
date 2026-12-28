@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Blocked Accounts • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="settings-page">
+
+<main class="settings-container">
+
+    <div class="settings-header">
+
+        <a href="/settings" class="back-button">
+            ←
+        </a>
+
+        <div>
+            <h1>Blocked Accounts</h1>
+            <p>Manage accounts you've blocked</p>
+        </div>
+
+    </div>
+
+
+    <section class="settings-card">
+
+        {% if blocked_users %}
+
+            {% for blocked in blocked_users %}
+
+            <div class="setting-row">
+
+                <div style="display:flex; align-items:center; gap:14px;">
+
+                    <div class="settings-avatar"
+                         style="width:50px;height:50px;min-width:50px;">
+
+                        {{ blocked["username"][0].upper() }}
+
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            {{ blocked["username"] }}
+                        </strong>
+
+                        <p>
+                            This account is blocked.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'unblock_user',
+                        user_id=blocked['id']
+                    ) }}"
+                >
+
+                    <button
+                        type="submit"
+                        class="profile-action-button"
+                    >
+                        Unblock
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div style="text-align:center; padding:40px 20px;">
+
+                <div style="font-size:48px;">
+                    🚫
+                </div>
+
+                <h2>No blocked accounts</h2>
+
+                <p>
+                    Accounts you block will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

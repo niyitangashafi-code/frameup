@@ -1,0 +1,1528 @@
+/* =========================================================
+   FRAMEUP PROFILE
+   Clean social-media profile design
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                 Roboto, Helvetica, Arial, sans-serif;
+}
+
+.frameup-profile-page {
+    width: 100%;
+    max-width: 935px;
+    margin: 0 auto;
+    padding: 40px 20px 70px;
+}
+
+/* =========================================================
+   PROFILE HEADER
+   ========================================================= */
+
+.frameup-profile-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 75px;
+    padding: 20px 0 45px;
+}
+
+.frameup-profile-avatar {
+    width: 150px;
+    height: 150px;
+    min-width: 150px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #efefef;
+}
+
+.frameup-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.frameup-profile-avatar-empty {
+    width: 100%;
+    height: 100%;
+    background: #eeeeee;
+}
+
+/* =========================================================
+   PROFILE INFORMATION
+   ========================================================= */
+
+.frameup-profile-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.frameup-profile-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+.frameup-profile-top h1 {
+    margin: 0 20px 0 0;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: #111111;
+}
+
+.frameup-profile-top form {
+    margin: 0;
+    padding: 0;
+}
+
+.profile-action-button {
+    height: 34px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 8px;
+    background: #efefef;
+    color: #111111;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.profile-action-button:hover {
+    background: #dddddd;
+}
+
+.profile-follow-button {
+    background: #0095f6;
+    color: #ffffff;
+}
+
+.profile-follow-button:hover {
+    background: #1877d1;
+}
+
+/* =========================================================
+   STATS
+   ========================================================= */
+
+.frameup-profile-stats {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    color: #111111;
+}
+
+.frameup-profile-stats span {
+    white-space: nowrap;
+}
+
+.frameup-profile-stats strong {
+    font-weight: 700;
+}
+
+/* =========================================================
+   BIO
+   ========================================================= */
+
+.frameup-profile-bio {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #111111;
+}
+
+.frameup-profile-bio strong {
+    font-weight: 600;
+}
+
+.frameup-profile-bio p {
+    margin: 3px 0 0;
+    white-space: pre-line;
+}
+
+/* =========================================================
+   TABS
+   ========================================================= */
+
+.frameup-profile-tabs {
+    height: 53px;
+    border-top: 1px solid #dbdbdb;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 70px;
+}
+
+.frameup-profile-tabs a {
+    position: relative;
+    min-width: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #737373;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.frameup-profile-tabs a.active {
+    color: #111111;
+}
+
+.frameup-profile-tabs a.active::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #111111;
+}
+
+body.dark .frameup-profile-tabs {
+    border-color: #363636;
+}
+
+body.dark .frameup-profile-tabs a {
+    color: #8e8e8e;
+}
+
+body.dark .frameup-profile-tabs a.active {
+    color: #ffffff;
+}
+
+body.dark .frameup-profile-tabs a.active::before {
+    background: #ffffff;
+}
+
+/* =========================================================
+   POST GRID
+   ========================================================= */
+
+.frameup-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
+.frameup-profile-post {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #eeeeee;
+    text-decoration: none;
+}
+
+.frameup-profile-post img,
+.frameup-profile-post video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.frameup-profile-post:hover img,
+.frameup-profile-post:hover video {
+    transform: scale(1.02);
+    transition: transform 0.2s ease;
+}
+
+/* Text-only posts */
+
+.frameup-profile-text-post {
+    width: 100%;
+    height: 100%;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #f5f5f5;
+    color: #222222;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+body.dark {
+    background: #000000;
+    color: #ffffff;
+}
+
+body.dark .frameup-profile-top h1,
+body.dark .frameup-profile-stats,
+body.dark .frameup-profile-bio {
+    color: #ffffff;
+}
+
+body.dark .frameup-profile-tabs {
+    border-color: #363636;
+}
+
+body.dark .frameup-profile-tabs button {
+    color: #8e8e8e;
+}
+
+body.dark .frameup-profile-tabs button:first-child {
+    color: #ffffff;
+}
+
+body.dark .frameup-profile-tabs button:first-child::before {
+    background: #ffffff;
+}
+
+body.dark .profile-action-button {
+    background: #363636;
+    color: #ffffff;
+}
+
+body.dark .profile-action-button:hover {
+    background: #454545;
+}
+
+body.dark .profile-follow-button {
+    background: #0095f6;
+    color: #ffffff;
+}
+
+body.dark .frameup-profile-avatar,
+body.dark .frameup-profile-avatar-empty,
+body.dark .frameup-profile-post {
+    background: #181818;
+}
+
+body.dark .frameup-profile-text-post {
+    background: #181818;
+    color: #ffffff;
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 800px) {
+
+    .frameup-profile-page {
+        padding: 30px 16px 50px;
+    }
+
+    .frameup-profile-header {
+        gap: 45px;
+    }
+
+    .frameup-profile-avatar {
+        width: 120px;
+        height: 120px;
+        min-width: 120px;
+    }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .frameup-profile-page {
+        padding: 15px 0 40px;
+    }
+
+    .frameup-profile-header {
+        gap: 20px;
+        padding: 20px 16px 30px;
+    }
+
+    .frameup-profile-avatar {
+        width: 86px;
+        height: 86px;
+        min-width: 86px;
+    }
+
+    .frameup-profile-top {
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+    }
+
+    .frameup-profile-top h1 {
+        width: 100%;
+        margin: 0 0 5px;
+        font-size: 20px;
+    }
+
+    .profile-action-button {
+        height: 32px;
+        padding: 0 14px;
+        font-size: 13px;
+    }
+
+    .frameup-profile-stats {
+        gap: 18px;
+        margin-bottom: 14px;
+        font-size: 14px;
+    }
+
+    .frameup-profile-bio {
+        font-size: 13px;
+    }
+
+    .frameup-profile-tabs {
+        gap: 0;
+    }
+
+    .frameup-profile-tabs button {
+        flex: 1;
+    }
+
+    .frameup-profile-grid {
+        gap: 2px;
+    }
+}
+
+/* =========================================================
+   VERY SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    .frameup-profile-avatar {
+        width: 75px;
+        height: 75px;
+        min-width: 75px;
+    }
+
+    .frameup-profile-header {
+        gap: 15px;
+    }
+
+    .frameup-profile-stats {
+        gap: 10px;
+        font-size: 13px;
+    }
+}
+
+.frameup-profile-reel-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eeeeee;
+    color: #888888;
+    font-size: 28px;
+}
+
+
+
+
+/* =========================================================
+   FRAMEUP PROFILE HIGHLIGHTS
+   ========================================================= */
+
+.frameup-profile-highlights {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    padding: 0 0 38px;
+    overflow-x: auto;
+}
+
+.frameup-highlight {
+    flex: 0 0 auto;
+    width: 72px;
+    text-align: center;
+}
+
+.frameup-highlight-cover {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 1px solid #dbdbdb;
+    background: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    box-sizing: border-box;
+}
+
+.frameup-highlight:first-child .frameup-highlight-cover {
+    background: #fff;
+    font-size: 28px;
+    color: #111;
+}
+
+.frameup-highlight-title {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #111;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+    .frameup-profile-highlights {
+        gap: 20px;
+        padding: 0 16px 30px;
+    }
+
+    .frameup-highlight,
+    .frameup-highlight-cover {
+        width: 66px;
+    }
+
+    .frameup-highlight-cover {
+        height: 66px;
+    }
+}
+
+
+.frameup-profile-highlights .frameup-highlight {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.frameup-profile-highlights .frameup-highlight:hover {
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   INSTAGRAM-STYLE PROFILE HIGHLIGHTS
+   ========================================================= */
+
+.frameup-profile-highlights {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    padding: 4px 0 38px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.frameup-profile-highlights::-webkit-scrollbar {
+    display: none;
+}
+
+.frameup-profile-highlights .frameup-highlight {
+    flex: 0 0 74px;
+    width: 74px;
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: #111;
+}
+
+.frameup-highlight-cover {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #c13584;
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.frameup-highlight-cover img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.frameup-highlight-new {
+    background: #fff;
+    border: 1px solid #dbdbdb;
+}
+
+.frameup-highlight-new span {
+    font-size: 30px;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.frameup-highlight-title {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 15px;
+    color: #111;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.frameup-profile-highlights .frameup-highlight:hover {
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+
+    .frameup-profile-highlights {
+        gap: 20px;
+        padding: 4px 16px 30px;
+    }
+
+    .frameup-profile-highlights .frameup-highlight {
+        flex-basis: 66px;
+        width: 66px;
+    }
+
+    .frameup-highlight-cover {
+        width: 66px;
+        height: 66px;
+    }
+}
+
+
+/* =========================================================
+   FRAMEUP — HIGHLIGHT STORY VIEWER
+   ========================================================= */
+
+.frameup-highlight-viewer {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.frameup-highlight-header {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    right: 0;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 24px;
+    box-sizing: border-box;
+    z-index: 10;
+    color: #fff;
+    background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,.65),
+        transparent
+    );
+}
+
+.frameup-highlight-back {
+    color: #fff;
+    text-decoration: none;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.frameup-highlight-header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.frameup-highlight-header-info strong {
+    font-size: 14px;
+}
+
+.frameup-highlight-header-info span {
+    font-size: 12px;
+    opacity: .75;
+}
+
+.frameup-highlight-story-stage {
+    width: min(430px, 100vw);
+    height: min(760px, 100vh);
+    position: relative;
+    overflow: hidden;
+    background: #111;
+    border-radius: 4px;
+}
+
+.frameup-highlight-story {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.frameup-highlight-story.active {
+    display: flex;
+}
+
+.frameup-highlight-media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.frameup-highlight-progress {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    gap: 4px;
+    z-index: 5;
+}
+
+.frameup-highlight-progress-bar {
+    height: 2px;
+    flex: 1;
+    background: rgba(255,255,255,.4);
+    border-radius: 5px;
+}
+
+.frameup-highlight-progress-bar.active,
+.frameup-highlight-progress-bar.seen {
+    background: #fff;
+}
+
+.frameup-highlight-caption {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 28px;
+    color: #fff;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.4;
+    text-shadow: 0 1px 5px rgba(0,0,0,.7);
+    z-index: 5;
+}
+
+.frameup-highlight-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 20;
+}
+
+.frameup-highlight-prev {
+    left: calc(50% - 275px);
+}
+
+.frameup-highlight-next {
+    right: calc(50% - 275px);
+}
+
+.frameup-highlight-empty {
+    color: #fff;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+
+    .frameup-highlight-story-stage {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+    }
+
+    .frameup-highlight-nav {
+        display: none;
+    }
+
+    .frameup-highlight-header {
+        padding: 0 16px;
+    }
+}
+
+
+/* =========================================================
+   FRAMEUP — STORY ARCHIVE PANEL
+   ========================================================= */
+
+.frameup-archive-page {
+    min-height: 100vh;
+    background: #fafafa;
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.frameup-archive-panel {
+    width: 100%;
+    max-width: 935px;
+    min-height: 100vh;
+    background: #fff;
+    border-left: 1px solid #dbdbdb;
+    border-right: 1px solid #dbdbdb;
+}
+
+.frameup-archive-header {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    border-bottom: 1px solid #dbdbdb;
+    background: #fff;
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.frameup-archive-back {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #111;
+    text-decoration: none;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.frameup-archive-header h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #111;
+}
+
+.frameup-archive-next {
+    border: 0;
+    background: transparent;
+    color: #0095f6;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.frameup-archive-next:disabled {
+    color: #b2dffc;
+    cursor: default;
+}
+
+.frameup-archive-content {
+    padding: 12px;
+}
+
+.frameup-archive-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+}
+
+.frameup-archive-item {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    cursor: pointer;
+    background: #efefef;
+}
+
+.frameup-archive-item input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.frameup-archive-media {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.frameup-archive-media img,
+.frameup-archive-media video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.frameup-archive-video-icon {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    color: #fff;
+    font-size: 15px;
+    text-shadow: 0 1px 4px rgba(0,0,0,.45);
+}
+
+.frameup-archive-check {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: rgba(0,0,0,.25);
+    color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+.frameup-archive-item input:checked
+~ .frameup-archive-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,.18);
+}
+
+.frameup-archive-item input:checked
+~ .frameup-archive-media .frameup-archive-check {
+    background: #0095f6;
+    color: #fff;
+    border-color: #fff;
+}
+
+.frameup-archive-date {
+    position: absolute;
+    left: 7px;
+    bottom: 6px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 500;
+    text-shadow: 0 1px 4px rgba(0,0,0,.6);
+    pointer-events: none;
+}
+
+.frameup-archive-empty {
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+}
+
+.frameup-archive-empty h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.frameup-archive-empty p {
+    margin: 0 0 20px;
+    color: #737373;
+    font-size: 14px;
+}
+
+.frameup-archive-empty a {
+    color: #0095f6;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 700px) {
+    .frameup-archive-page {
+        background: #fff;
+    }
+
+    .frameup-archive-panel {
+        border: 0;
+    }
+
+    .frameup-archive-header {
+        padding: 0 16px;
+    }
+
+    .frameup-archive-content {
+        padding: 3px 0 0;
+    }
+
+    .frameup-archive-grid {
+        gap: 2px;
+    }
+}
+
+
+/* Compact Instagram-style Story Archive */
+.frameup-archive-page {
+    padding: 24px 0;
+    align-items: flex-start;
+}
+
+.frameup-archive-panel {
+    max-width: 620px;
+    min-height: auto;
+    border: 1px solid #dbdbdb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.frameup-archive-content {
+    padding: 8px;
+}
+
+.frameup-archive-grid {
+    gap: 3px;
+}
+
+@media (max-width: 700px) {
+    .frameup-archive-page {
+        padding: 0;
+    }
+
+    .frameup-archive-panel {
+        max-width: none;
+        width: 100%;
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+
+/* Extra compact Story Archive */
+.frameup-archive-page {
+    padding: 16px 0;
+}
+
+.frameup-archive-panel {
+    max-width: 520px;
+    border-radius: 6px;
+}
+
+.frameup-archive-header {
+    height: 52px;
+    padding: 0 14px;
+}
+
+.frameup-archive-header h1 {
+    font-size: 15px;
+}
+
+.frameup-archive-back {
+    width: 28px;
+    height: 28px;
+    font-size: 22px;
+}
+
+.frameup-archive-next {
+    font-size: 13px;
+}
+
+.frameup-archive-content {
+    padding: 5px;
+}
+
+.frameup-archive-grid {
+    gap: 2px;
+}
+
+.frameup-archive-item {
+    aspect-ratio: 1 / 1;
+}
+
+.frameup-archive-check {
+    width: 19px;
+    height: 19px;
+    right: 6px;
+    top: 6px;
+    font-size: 11px;
+}
+
+.frameup-archive-date {
+    left: 5px;
+    bottom: 4px;
+    font-size: 9px;
+}
+
+
+/* Fix Archive panel layout */
+.frameup-archive-page {
+    display: block !important;
+    width: 100% !important;
+}
+
+.frameup-archive-panel {
+    display: block !important;
+    width: min(520px, calc(100% - 32px)) !important;
+    max-width: 520px !important;
+    min-height: auto !important;
+    margin: 16px auto !important;
+    box-sizing: border-box !important;
+}
+
+.frameup-archive-header {
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.frameup-archive-content {
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.frameup-archive-grid {
+    width: 100% !important;
+}
+
+
+/* Final compact Instagram-style archive size */
+@media (min-width: 701px) {
+    .frameup-archive-panel {
+        width: 500px !important;
+        max-width: 500px !important;
+    }
+}
+
+@media (max-width: 700px) {
+    .frameup-archive-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+}
+
+
+/* Smaller + centered Story Archive */
+@media (min-width: 701px) {
+    .frameup-archive-page {
+        width: 100% !important;
+        min-height: 100vh !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+        padding: 30px 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .frameup-archive-panel {
+        width: 430px !important;
+        max-width: 430px !important;
+        margin: 0 auto !important;
+    }
+}
+
+
+.frameup-archive-page {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    width: 100vw !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.frameup-archive-panel {
+    flex: 0 0 430px !important;
+    width: 430px !important;
+    max-width: 430px !important;
+    margin: 30px auto !important;
+}
+
+@media (max-width: 700px) {
+    .frameup-archive-page {
+        width: 100% !important;
+    }
+
+    .frameup-archive-panel {
+        flex: 0 0 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+}
+
+
+/* Archive header above story grid */
+.frameup-archive-panel {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.frameup-archive-header {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    width: 100% !important;
+}
+
+.frameup-archive-content {
+    flex: 0 0 auto !important;
+    display: block !important;
+    width: 100% !important;
+}
+
+.frameup-archive-grid {
+    display: grid !important;
+    width: 100% !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+}
+
+
+/* =========================================================
+   FRAMEUP — NEW HIGHLIGHT
+   ========================================================= */
+
+.frameup-highlight-create-page {
+    min-height: 100vh;
+    background: #fafafa;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 0;
+    box-sizing: border-box;
+}
+
+.frameup-highlight-create-panel {
+    width: 430px;
+    max-width: calc(100vw - 32px);
+    background: #fff;
+    border: 1px solid #dbdbdb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.frameup-highlight-create-header {
+    height: 52px;
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+    border-bottom: 1px solid #dbdbdb;
+    padding: 0 12px;
+    box-sizing: border-box;
+}
+
+.frameup-highlight-create-header h1 {
+    margin: 0;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.frameup-highlight-create-back {
+    color: #111;
+    text-decoration: none;
+    font-size: 24px;
+}
+
+.frameup-highlight-create-content {
+    padding: 18px;
+}
+
+.frameup-highlight-preview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    margin-bottom: 22px;
+}
+
+.frameup-highlight-preview-item {
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #eee;
+}
+
+.frameup-highlight-preview-item img,
+.frameup-highlight-preview-item video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.frameup-highlight-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.frameup-highlight-create-form label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.frameup-highlight-create-form input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbdbdb;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.frameup-highlight-create-form input:focus {
+    border-color: #999;
+}
+
+.frameup-highlight-create-form button {
+    height: 40px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: #0095f6;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .frameup-highlight-create-page {
+        padding: 0;
+        background: #fff;
+    }
+
+    .frameup-highlight-create-panel {
+        width: 100%;
+        max-width: none;
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+
+/* =========================================================
+   FRAMEUP HIGHLIGHT MUSIC — INSTAGRAM STYLE
+   ========================================================= */
+
+.frameup-highlight-music-bar {
+    position: absolute;
+    top: 60px;
+    left: 12px;
+    right: 12px;
+
+    z-index: 15;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    pointer-events: none;
+
+    background: transparent;
+    padding: 0;
+}
+
+.frameup-highlight-music-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    min-width: 0;
+
+    color: #fff;
+
+    text-shadow: 0 1px 4px rgba(0,0,0,.8);
+}
+
+.frameup-highlight-music-icon {
+    width: 25px;
+    height: 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 25px;
+
+    border-radius: 50%;
+
+    background: rgba(0,0,0,.28);
+
+    font-size: 13px;
+}
+
+.frameup-highlight-music-text {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 1px;
+}
+
+.frameup-highlight-music-text strong {
+    max-width: 155px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #fff;
+}
+
+.frameup-highlight-music-time {
+    font-size: 10px;
+    color: rgba(255,255,255,.85);
+}
+
+.frameup-highlight-music-controls {
+    transform: translateY(-8px);
+    display: flex;
+    align-items: center;
+
+    gap: 1px;
+
+    pointer-events: auto;
+}
+
+.frameup-highlight-music-controls button {
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: #fff;
+
+    font-size: 15px;
+
+    cursor: pointer;
+
+    text-shadow: 0 1px 5px rgba(0,0,0,.9);
+}
+
+.frameup-highlight-music-controls button:hover {
+    background: rgba(255,255,255,.12);
+}
+
+.frameup-music-menu {
+    font-size: 20px !important;
+}
+
+.frameup-highlight-music-menu {
+    position: absolute;
+
+    top: 34px;
+    right: 0;
+
+    min-width: 100px;
+
+    padding: 5px;
+
+    background: rgba(0,0,0,.75);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    border-radius: 8px;
+
+    z-index: 50;
+}
+
+.frameup-highlight-music-menu button {
+    width: 100%;
+
+    padding: 8px 10px;
+
+    border: 0;
+
+    background: transparent;
+
+    color: #fff;
+
+    text-align: left;
+
+    font-size: 12px;
+
+    border-radius: 5px;
+
+    cursor: pointer;
+}
+
+.frameup-highlight-music-menu button:hover {
+    background: rgba(255,255,255,.12);
+}
+
+@media (max-width: 600px) {
+
+    .frameup-highlight-music-bar {
+        top: 34px;
+        left: 10px;
+        right: 10px;
+    }
+
+    .frameup-highlight-music-text strong {
+        max-width: 130px;
+    }
+
+}
+
+/* =========================================================
+   PROFILE — SETTINGS GEAR
+   ========================================================= */
+
+.frameup-profile-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-settings-button {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 50%;
+    flex: 0 0 40px;
+}
+
+.profile-settings-button:hover {
+    background: rgba(128, 128, 128, 0.12);
+}
+
+.profile-settings-button svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Stories • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="{{ theme }}">
+
+<nav class="top-nav">
+
+    <a class="brand" href="/">
+        FrameUp
+    </a>
+
+    <div class="nav-links">
+
+        <a href="/">
+            🏠
+            <span>Home</span>
+        </a>
+
+        <a href="/reels">
+            🎬
+            <span>Reels</span>
+        </a>
+
+        <a href="/stories">
+            📸
+            <span>Stories</span>
+        </a>
+
+        <a href="/notifications">
+            🔔
+            <span>Notifications</span>
+        </a>
+
+        <a href="/messages">
+            💬
+            <span>Messages</span>
+        </a>
+
+    </div>
+
+</nav>
+
+
+<main class="stories-container">
+
+    <!-- CREATE STORY -->
+
+    <section class="story-upload">
+
+        <h2>📸 Create a Story</h2>
+
+        <form method="POST"
+              enctype="multipart/form-data">
+
+            <input
+                type="file"
+                name="media"
+                accept="image/*,video/*"
+                required
+            >
+
+            <input
+                type="text"
+                name="caption"
+                placeholder="Write something..."
+                maxlength="300"
+            >
+
+            <button type="submit">
+                ➕ Post Story
+            </button>
+
+        </form>
+
+        <p class="story-note">
+            ⏰ Stories disappear automatically after 24 hours.
+        </p>
+
+    </section>
+
+
+    <!-- STORIES -->
+
+    <section class="stories-feed">
+
+        {% if stories %}
+
+            {% for story in stories %}
+
+            <a href="{{ url_for('view_story', story_id=story['id']) }}"
+               class="story-card story-card-link">
+
+                <div class="story-user">
+
+                    <div class="story-avatar">
+                        {% include "partials/default_avatar.html" %}
+                    </div>
+
+                    <strong>
+                        {{ story["username"] }}
+                        {% if storystory["is_verified"] %}
+                            <span class="verified-badge"
+                                  aria-label="Verified"
+                                  title="Verified">✓</span>
+                        {% endif %}
+                    </strong>
+
+                </div>
+
+
+                {% if story["media_type"] == "image" %}
+
+                    <img
+                        class="story-media"
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/stories/' + story['media_filename']
+                        ) }}"
+                        alt="Story"
+                    >
+
+                {% else %}
+
+                    <video
+                        class="story-media"
+                        controls
+                        autoplay
+                        muted
+                        loop
+                        playsinline
+                    >
+
+                        <source
+                            src="{{ url_for(
+                                'static',
+                                filename='uploads/stories/' + story['media_filename']
+                            ) }}"
+                        >
+
+                    </video>
+
+                {% endif %}
+
+
+                {% if story["caption"] %}
+
+                    <p class="story-caption">
+                        {{ story["caption"] }}
+                    </p>
+
+                {% endif %}
+
+
+                <small class="story-time">
+                    {{ story["created_at"] }}
+                </small>
+
+            </a>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+
+                <h2>📸 No Stories yet</h2>
+
+                <p>
+                    Be the first person to share a Story!
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

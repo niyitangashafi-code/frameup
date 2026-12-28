@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Following • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body class="{{ theme }}">
+
+<div class="followers-page">
+
+    <div class="followers-header">
+
+        <a href="/profile/{{ profile_user['username'] }}"
+           class="followers-back">
+            ←
+        </a>
+
+        <h1>Following</h1>
+
+    </div>
+
+
+    <div class="followers-list">
+
+        {% for person in following %}
+
+        <a
+            href="/profile/{{ person['username'] }}"
+            class="follower-item"
+        >
+
+            <div class="follower-avatar">
+
+                {% if person["profile_picture"] %}
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' +
+                            person['profile_picture']
+                        ) }}"
+                        alt="{{ person['username'] }}">
+
+                {% else %}
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='images/default-avatar.png'
+                        ) }}"
+                        alt="Default avatar">
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="follower-info">
+
+                <strong>
+
+                    {{ person["username"] }}
+
+                    {% if person["is_blue_verified"] %}
+                        <span class="verified-badge">✓</span>
+                    {% endif %}
+
+                </strong>
+
+                {% if person["bio"] %}
+                    <span>{{ person["bio"] }}</span>
+                {% endif %}
+
+            </div>
+
+        </a>
+
+        {% else %}
+
+        <div class="followers-empty">
+
+            <div class="followers-empty-icon">
+                👥
+            </div>
+
+            <h2>Not following anyone yet</h2>
+
+            <p>
+                Accounts you follow will appear here.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

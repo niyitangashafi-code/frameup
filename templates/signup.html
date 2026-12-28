@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign Up • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafafa;
+            padding: 20px;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .auth-card {
+            background: white;
+            border: 1px solid #dbdbdb;
+            padding: 40px 40px 30px;
+            text-align: center;
+        }
+
+        .auth-logo {
+            width: 180px;
+            max-width: 100%;
+            margin: 0 auto 22px;
+            display: block;
+        }
+
+        .auth-title {
+            color: #737373;
+            font-size: 17px;
+            line-height: 22px;
+            margin: 0 auto 24px;
+            font-weight: 600;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .auth-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border: 1px solid #dbdbdb;
+            border-radius: 3px;
+            background: #fafafa;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .auth-input:focus {
+            border-color: #a8a8a8;
+            background: white;
+        }
+
+        .auth-button {
+            width: 100%;
+            margin-top: 8px;
+            padding: 9px;
+            border: none;
+            border-radius: 8px;
+            background: #0095f6;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .auth-button:hover {
+            background: #1877f2;
+        }
+
+        .auth-info {
+            color: #737373;
+            font-size: 12px;
+            line-height: 17px;
+            margin: 22px 0 0;
+        }
+
+        .auth-login {
+            margin-top: 10px;
+            padding: 22px;
+            background: white;
+            border: 1px solid #dbdbdb;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .auth-login a {
+            color: #0095f6;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .auth-footer {
+            text-align: center;
+            color: #737373;
+            font-size: 12px;
+            margin-top: 28px;
+        }
+
+        body.dark-mode .auth-page {
+            background: #000;
+        }
+
+        body.dark-mode .auth-card,
+        body.dark-mode .auth-login {
+            background: #000;
+            border-color: #363636;
+            color: white;
+        }
+
+        body.dark-mode .auth-input {
+            background: #121212;
+            border-color: #363636;
+            color: white;
+        }
+    </style>
+</head>
+
+<body class="{{ theme }}">
+
+<div class="auth-page">
+
+    <div class="auth-wrapper">
+
+        <div class="auth-card">
+
+            <img
+                class="auth-logo"
+                src="{{ url_for('static', filename='images/frameup-logo.svg') }}"
+                alt="FrameUp"
+            >
+
+            <p class="auth-title">
+                Sign up to see photos and videos
+                from your friends.
+            </p>
+
+            <form method="POST" class="auth-form">
+
+                <input
+                    class="auth-input"
+                    type="text"
+                    name="name"
+                    placeholder="Name"
+                    autocomplete="name"
+                    maxlength="80"
+                    required
+                >
+
+                <input
+                    class="auth-input"
+                    type="text"
+                    name="username"
+                    placeholder="Username"
+                    autocomplete="username"
+                    required
+                >
+
+                <input
+                    class="auth-input"
+                    type="email"
+                    name="email"
+                    placeholder="Email"
+                    autocomplete="email"
+                    required
+                >
+
+                <input
+                    class="auth-input"
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button
+                    class="auth-button"
+                    type="submit"
+                >
+                    Sign up
+                </button>
+
+            </form>
+
+            <p class="auth-info">
+                By signing up, you agree to use FrameUp
+                responsibly and keep your account secure.
+            </p>
+
+        </div>
+
+        <div class="auth-login">
+
+            Have an account?
+            <a href="/login">Log in</a>
+
+        </div>
+
+        <div class="auth-footer">
+            © 2026 FrameUp
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

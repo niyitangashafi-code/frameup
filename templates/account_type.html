@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Account type • FrameUp</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+        .frameup-account-type-page {
+            min-height: 100vh;
+            padding: 28px 20px 60px;
+        }
+
+        .frameup-account-type-shell {
+            width: min(680px, 100%);
+            margin: 0 auto;
+        }
+
+        .frameup-account-type-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .frameup-account-type-back {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            text-decoration: none;
+            font-size: 25px;
+            color: inherit;
+            background: rgba(127,127,127,.12);
+        }
+
+        .frameup-account-type-header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .frameup-account-type-header p {
+            margin: 4px 0 0;
+            opacity: .65;
+            font-size: 14px;
+        }
+
+        .frameup-account-type-card {
+            border: 1px solid rgba(127,127,127,.18);
+            border-radius: 18px;
+            overflow: hidden;
+            background: var(--card-bg, rgba(127,127,127,.06));
+        }
+
+        .frameup-account-type-option {
+            width: 100%;
+            border: 0;
+            border-bottom: 1px solid rgba(127,127,127,.15);
+            background: transparent;
+            color: inherit;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .frameup-account-type-option:last-child {
+            border-bottom: 0;
+        }
+
+        .frameup-account-type-option:hover {
+            background: rgba(127,127,127,.07);
+        }
+
+        .frameup-account-type-icon {
+            width: 46px;
+            height: 46px;
+            flex: 0 0 46px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            background: rgba(127,127,127,.12);
+        }
+
+        .frameup-account-type-text {
+            flex: 1;
+        }
+
+        .frameup-account-type-text strong {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .frameup-account-type-text span {
+            display: block;
+            font-size: 13px;
+            line-height: 1.45;
+            opacity: .62;
+        }
+
+        .frameup-account-type-check {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 2px solid rgba(127,127,127,.4);
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+            flex: 0 0 25px;
+        }
+
+        .frameup-account-type-option.selected
+        .frameup-account-type-check {
+            background: #0095f6;
+            border-color: #0095f6;
+            color: white;
+        }
+
+        .frameup-account-type-status {
+            min-height: 20px;
+            margin: 14px 4px 0;
+            font-size: 13px;
+            opacity: .7;
+        }
+
+        @media (max-width: 600px) {
+            .frameup-account-type-page {
+                padding: 18px 12px 40px;
+            }
+
+            .frameup-account-type-header h1 {
+                font-size: 22px;
+            }
+
+            .frameup-account-type-option {
+                padding: 17px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body class="{{ theme|default('light') }}">
+
+<main class="frameup-account-type-page">
+
+    <div class="frameup-account-type-shell">
+
+        <header class="frameup-account-type-header">
+
+            <a
+                href="{{ url_for('settings') }}"
+                class="frameup-account-type-back"
+                aria-label="Back to settings"
+            >
+                ‹
+            </a>
+
+            <div>
+                <h1>Account type</h1>
+                <p>Choose how you want to use FrameUp.</p>
+            </div>
+
+        </header>
+
+
+        <section class="frameup-account-type-card">
+
+            <button
+                type="button"
+                class="frameup-account-type-option
+                    {% if user['account_type'] == 'personal' or not user['account_type'] %}
+                        selected
+                    {% endif %}"
+                data-account-type="personal"
+            >
+
+                <span class="frameup-account-type-icon">👤</span>
+
+                <span class="frameup-account-type-text">
+                    <strong>Personal</strong>
+                    <span>
+                        A regular FrameUp account for sharing with
+                        friends and people you know.
+                    </span>
+                </span>
+
+                <span class="frameup-account-type-check">✓</span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="frameup-account-type-option
+                    {% if user['account_type'] == 'creator' %}
+                        selected
+                    {% endif %}"
+                data-account-type="creator"
+            >
+
+                <span class="frameup-account-type-icon">✨</span>
+
+                <span class="frameup-account-type-text">
+                    <strong>Creator</strong>
+                    <span>
+                        Tools for creators who share content and
+                        build an audience.
+                    </span>
+                </span>
+
+                <span class="frameup-account-type-check">✓</span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="frameup-account-type-option
+                    {% if user['account_type'] == 'business' %}
+                        selected
+                    {% endif %}"
+                data-account-type="business"
+            >
+
+                <span class="frameup-account-type-icon">💼</span>
+
+                <span class="frameup-account-type-text">
+                    <strong>Business</strong>
+                    <span>
+                        Professional features for businesses,
+                        brands and organizations.
+                    </span>
+                </span>
+
+                <span class="frameup-account-type-check">✓</span>
+
+            </button>
+
+        </section>
+
+
+        <p
+            id="frameupAccountTypeStatus"
+            class="frameup-account-type-status"
+            aria-live="polite"
+        ></p>
+
+    </div>
+
+</main>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const options = document.querySelectorAll(
+        ".frameup-account-type-option"
+    );
+
+    const status = document.getElementById(
+        "frameupAccountTypeStatus"
+    );
+
+    options.forEach(function (option) {
+
+        option.addEventListener("click", async function () {
+
+            const accountType = option.dataset.accountType;
+
+            options.forEach(function (item) {
+                item.classList.remove("selected");
+            });
+
+            option.classList.add("selected");
+
+            status.textContent = "Saving…";
+
+            const data = new FormData();
+
+            data.append("account_type", accountType);
+
+            try {
+
+                const response = await fetch(
+                    "{{ url_for('account_type') }}",
+                    {
+                        method: "POST",
+                        body: data,
+                        credentials: "same-origin"
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.error || "Could not save account type."
+                    );
+                }
+
+                status.textContent = "Saved";
+
+                setTimeout(function () {
+                    status.textContent = "";
+                }, 1800);
+
+            } catch (error) {
+
+                status.textContent =
+                    error.message || "Could not save account type.";
+
+            }
+
+        });
+
+    });
+
+});
+</script>
+
+</body>
+</html>

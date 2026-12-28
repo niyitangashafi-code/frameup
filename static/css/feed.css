@@ -1,0 +1,712 @@
+/* =========================================================
+   FRAMEUP — CLEAN FEED
+   ========================================================= */
+
+.frameup-feed-rebuild {
+    width: 630px;
+    max-width: none;
+    margin: 38px 0 0 103px;
+    padding: 0;
+    box-sizing: border-box;
+    background: transparent;
+}
+
+.frameup-feed-rebuild .frame-post {
+    width: 100%;
+    margin: 0 0 28px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.frameup-feed-rebuild .frame-post-header {
+    width: 468px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
+
+.frameup-feed-rebuild .frame-post-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.frameup-feed-rebuild .frame-post-avatar {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #262626;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+
+.frameup-feed-rebuild .frame-post-avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.frameup-feed-rebuild .frame-post-username {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.frameup-feed-rebuild .frame-post-more {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.frameup-feed-rebuild .frame-post-more span {
+    display: none;
+}
+
+.frameup-feed-rebuild .frame-post-more::before {
+    content: "⋮";
+    display: block;
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.frameup-feed-rebuild .frame-post-media {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #000;
+}
+
+.frameup-feed-rebuild .frame-post-image,
+.frameup-feed-rebuild .frame-post-video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.frameup-feed-rebuild .post-actions {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
+
+.frameup-feed-rebuild .like-form,
+.frameup-feed-rebuild .repost-form {
+    margin: 0;
+    padding: 0;
+    display: flex;
+}
+
+.frameup-feed-rebuild .like-button,
+.frameup-feed-rebuild .action-button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 25px;
+    line-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.frameup-feed-rebuild .frame-post-content {
+    padding: 0 4px;
+    color: #fff;
+    font-size: 14px;
+    line-height: 20px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+@media (max-width: 700px) {
+    .frameup-feed-rebuild {
+        width: 630px;
+        max-width: none;
+        margin-left: 40px;
+    }
+
+    .frameup-feed-rebuild .frame-post-header {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .frameup-feed-rebuild .post-actions,
+    .frameup-feed-rebuild .frame-post-content {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+/* =========================================================
+   FRAMEUP — FEED POST SIZE
+   ========================================================= */
+
+.frameup-feed-rebuild .frame-post-media {
+    width: 468px;
+    height: 585px;
+    aspect-ratio: auto;
+}
+
+.frameup-feed-rebuild .frame-post-image,
+.frameup-feed-rebuild .frame-post-video {
+    width: 468px;
+    height: 585px;
+    object-fit: cover;
+}
+
+/* =========================================================
+   FRAMEUP — POST MORE ICON: HORIZONTAL THREE DOTS
+   ========================================================= */
+
+.frameup-feed-rebuild .frame-post-more::before {
+    content: "•••";
+    display: block;
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    letter-spacing: 2px;
+}
+
+.frameup-feed-rebuild .frame-post-more span {
+    display: none;
+}
+
+/* =========================================================
+   FRAMEUP — POST MORE ICON: SMOOTH ROUND DOTS
+   ========================================================= */
+
+.frameup-feed-rebuild .frame-post-more::before {
+    content: "";
+    display: block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 7px 0 0 #fff, 14px 0 0 #fff;
+}
+
+.frameup-feed-rebuild .frame-post-more {
+    gap: 0;
+}
+
+/* =========================================================
+   FRAMEUP — FEED MEDIA ROUNDED EDGES
+   ========================================================= */
+
+.frameup-feed-rebuild .frame-post-media {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.frameup-feed-rebuild .frame-post-image,
+.frameup-feed-rebuild .frame-post-video {
+    border-radius: 8px;
+}
+
+/* =========================================================
+   FRAMEUP — LIKE ICON
+   ========================================================= */
+
+.frameup-feed-rebuild .like-button {
+    position: relative;
+    font-size: 0;
+}
+
+.frameup-feed-rebuild .like-button::before {
+    content: "♡";
+    font-size: 30px;
+    line-height: 1;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    display: block;
+}
+
+.frameup-feed-rebuild .like-button:hover::before {
+    transform: scale(1.08);
+}
+
+/* =========================================================
+   FRAMEUP — FEED ACTION ICONS
+   ========================================================= */
+
+.frameup-feed-rebuild .like-button,
+.frameup-feed-rebuild .action-button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.frameup-feed-rebuild .like-button svg,
+.frameup-feed-rebuild .action-button svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.frameup-feed-rebuild .like-button:hover svg,
+.frameup-feed-rebuild .action-button:hover svg {
+    transform: scale(1.06);
+}
+
+
+/* =========================================================
+   FRAMEUP — FINAL INSTAGRAM-STYLE FEED ICONS
+   ========================================================= */
+
+.frameup-feed-rebuild .like-button::before {
+    content: none !important;
+    display: none !important;
+}
+
+.frameup-feed-rebuild .like-button svg,
+.frameup-feed-rebuild .action-button svg {
+    width: 25px;
+    height: 25px;
+    display: block;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.frameup-feed-rebuild .like-button:hover svg,
+.frameup-feed-rebuild .action-button:hover svg {
+    transform: none;
+}
+
+
+/* =========================================================
+   FRAMEUP — FEED ACTION ROW + MORE SPACING
+   ========================================================= */
+
+.frameup-feed-rebuild .post-actions {
+    width: 468px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
+
+.frameup-feed-rebuild .like-form,
+.frameup-feed-rebuild .repost-form {
+    margin: 0;
+    padding: 0;
+    display: flex;
+}
+
+.frameup-feed-rebuild .like-button,
+.frameup-feed-rebuild .action-button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin: 0;
+}
+
+.frameup-feed-rebuild .frame-post-header {
+    width: 468px;
+    height: 54px;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
+
+.frameup-feed-rebuild .frame-post-more {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* =========================================================
+   FRAMEUP — SAVE ICON
+   ========================================================= */
+
+.frameup-feed-rebuild .save-button {
+    margin-left: auto;
+}
+
+.frameup-feed-rebuild .save-button svg {
+    width: 25px;
+    height: 25px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* =========================================================
+   FRAMEUP — INSTAGRAM-STYLE ACTION ROW FINAL
+   ========================================================= */
+
+.frameup-feed-rebuild .post-actions {
+    width: 468px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    gap: 8px;
+}
+
+.frameup-feed-rebuild .like-form,
+.frameup-feed-rebuild .repost-form {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+}
+
+.frameup-feed-rebuild .like-button,
+.frameup-feed-rebuild .action-button {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.frameup-feed-rebuild .like-button svg,
+.frameup-feed-rebuild .action-button svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.frameup-feed-rebuild .save-button {
+    margin-left: auto;
+}
+
+.frameup-feed-rebuild .save-button svg {
+    width: 24px;
+    height: 24px;
+}
+
+
+/* =========================================================
+   FRAMEUP — POST FOLLOW BUTTON
+   ========================================================= */
+
+.frameup-feed-rebuild .frame-post-user-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.frameup-feed-rebuild .frame-post-follow-form {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.frameup-feed-rebuild .frame-post-follow {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: #0095f6;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.frameup-feed-rebuild .frame-post-follow:hover {
+    color: #fff;
+}
+
+
+/* FOLLOW BUTTON — RIGHT SIDE, NEXT TO MORE */
+.frameup-feed-rebuild .frame-post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.frameup-feed-rebuild .frame-post-user-area {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.frameup-feed-rebuild .frame-post-follow-form {
+    margin-left: auto;
+    margin-right: 12px;
+    flex: 0 0 auto;
+}
+
+.frameup-feed-rebuild .frame-post-more {
+    flex: 0 0 36px;
+}
+
+
+/* =========================================================
+   FINAL — FOLLOW NEXT TO MORE
+   ========================================================= */
+
+.frameup-feed-rebuild .frame-post-header {
+    display: flex;
+    align-items: center;
+    width: 468px;
+    height: 54px;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
+
+.frameup-feed-rebuild .frame-post-user-area {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.frameup-feed-rebuild .frame-post-follow-form {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin: 0 10px 0 0;
+    padding: 0;
+}
+
+.frameup-feed-rebuild .frame-post-follow {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: #0095f6;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.frameup-feed-rebuild .frame-post-more {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* =========================================================
+   FRAMEUP — POST MORE MENU
+   ========================================================= */
+
+.frameup-feed-rebuild .frame-post-header {
+    position: relative;
+}
+
+.frameup-feed-rebuild .frame-post-menu {
+    position: absolute;
+    top: 40px;
+    right: -224px;
+    z-index: 10000;
+    width: 220px;
+    background: #262626;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,.45);
+}
+
+.frameup-feed-rebuild .frame-post-menu[hidden] {
+    display: none;
+}
+
+.frameup-feed-rebuild .frame-post-menu-form {
+    margin: 0;
+    padding: 0;
+}
+
+.frameup-feed-rebuild .frame-post-menu-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.frameup-feed-rebuild .frame-post-menu-item:hover {
+    background: #333;
+}
+
+.frameup-feed-rebuild .frame-post-menu-danger {
+    color: #ed4956;
+    font-weight: 600;
+}
+
+.frameup-feed-rebuild .frame-post-menu-cancel {
+    border-top: 1px solid #3a3a3a;
+}
+
+/* =========================================================
+   FRAMEUP — INSTAGRAM STYLE POST MORE MENU
+   ========================================================= */
+
+.frameup-feed-rebuild .frame-post-menu {
+    width: 260px;
+    background: #262626;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(0,0,0,.55);
+}
+
+.frameup-feed-rebuild .frame-post-menu-item {
+    min-height: 50px;
+    padding: 0 18px;
+    color: #f5f5f5;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-decoration: none;
+    transition: background .12s ease;
+}
+
+.frameup-feed-rebuild .frame-post-menu-item:hover {
+    background: #333;
+}
+
+.frameup-feed-rebuild .frame-post-menu-danger {
+    color: #ed4956;
+    font-weight: 600;
+}
+
+.frameup-feed-rebuild .frame-post-menu-form + .frame-post-menu-action,
+.frameup-feed-rebuild .frame-post-menu-action + .frame-post-menu-action {
+    border-top: 1px solid #3a3a3a;
+}
+
+.frameup-feed-rebuild .frame-post-menu-cancel {
+    border-top: 1px solid #3a3a3a;
+    font-weight: 500;
+}
+
+.frameup-feed-rebuild .frame-post-menu-link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* FrameUp — music attribution under username */
+.frameup-feed-rebuild .frame-post-user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+}
+
+.frameup-feed-rebuild .frame-post-music {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 190px;
+    margin-top: 1px;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.frameup-feed-rebuild .frame-post-music-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   FRAMEUP — VIDEO POSTS: KEEP ORIGINAL ACTION ROW VISIBLE
+   ========================================================= */
+
+.frameup-feed-rebuild .frame-post-media + .frameup-post-music + .post-actions,
+.frameup-feed-rebuild .frame-post-media + .post-actions {
+    display: flex !important;
+    width: 468px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 20 !important;
+    box-sizing: border-box !important;
+}
+
+.frameup-feed-rebuild .post-actions > form,
+.frameup-feed-rebuild .post-actions > button {
+    visibility: visible !important;
+    opacity: 1 !important;
+}

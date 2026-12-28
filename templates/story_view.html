@@ -1,0 +1,2975 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ story["username"] }} • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            color: white;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        .story-page {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* =====================================================
+           LAYER 9 — STORY VIEWER BACKGROUND
+           ===================================================== */
+
+        body {
+            background:
+                radial-gradient(
+                    circle at center,
+                    #252525 0%,
+                    #151515 48%,
+                    #090909 100%
+                );
+
+            min-height: 100vh;
+        }
+
+        .story-page {
+            width: 100vw;
+            height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 0;
+
+            box-sizing: border-box;
+        }
+
+        .story-viewer {
+            /* Instagram-style 9:16 story canvas */
+            aspect-ratio: 9 / 16;
+
+            /* Scale with browser height */
+            height: min(90vh, 1920px);
+            width: auto;
+
+            /* Keep the 9:16 ratio on smaller screens */
+            max-width: calc(100vw - 24px);
+            max-height: 90vh;
+
+            background: #000;
+
+            position: relative;
+            z-index: 2;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            margin: 0 auto;
+
+            border-radius: 10px;
+            overflow: hidden;
+
+            box-shadow:
+                0 8px 30px rgba(0, 0, 0, .28);
+        }
+
+        /* Keep the 9:16 canvas fully visible on narrow screens */
+        @media (max-width: 600px) {
+            .story-viewer {
+                width: calc(100vw - 16px);
+                height: auto;
+                aspect-ratio: 9 / 16;
+                max-width: calc(100vw - 16px);
+                max-height: calc(100vh - 16px);
+                border-radius: 8px;
+            }
+        }
+
+        .story-slide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+        .story-slide.active {
+            display: flex;
+        }
+
+        /* =====================================================
+           LAYER 2 — FULL-FRAME STORY MEDIA
+           ===================================================== */
+
+        .story-slide img,
+        .story-slide video {
+            width: 100%;
+            height: 100%;
+
+            max-width: none;
+            max-height: none;
+
+            object-fit: cover;
+            object-position: center center;
+
+            display: block;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* =====================================================
+           LAYER 3 — STORY TOP CONTROLS
+           ===================================================== */
+
+        .story-top {
+            position: relative;
+            z-index: 999;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+
+            z-index: 10;
+
+            padding: 10px 14px 16px;
+
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,.72) 0%,
+                rgba(0,0,0,.42) 38%,
+                rgba(0,0,0,0) 100%
+            );
+
+            pointer-events: none;
+        }
+
+        .progress-container {
+            width: 100%;
+
+            display: flex;
+            gap: 3px;
+
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            height: 2.5px;
+            flex: 1;
+
+            background: rgba(255,255,255,.38);
+
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        /* =====================================================
+           LAYER 12 — STORY PROGRESS ANIMATION
+           ===================================================== */
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+
+            background: #ffffff;
+
+            border-radius: inherit;
+
+            transform: translateZ(0);
+            will-change: width;
+
+            transition: width 5s linear;
+        }
+
+        .progress-fill.is-complete {
+            width: 100%;
+            transition: none;
+        }
+
+        .progress-fill.is-current {
+            width: 0%;
+        }
+
+        /* =====================================================
+           LAYER 6 — STORY PROFILE HEADER
+           ===================================================== */
+
+        .story-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            position: relative;
+
+            min-width: 0;
+        }
+
+        .story-avatar {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+
+            border-radius: 50%;
+
+            background: #555;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            overflow: hidden;
+
+            border: 1px solid rgba(255,255,255,.45);
+
+            box-shadow:
+                0 1px 5px rgba(0,0,0,.35);
+        }
+
+        .story-avatar img {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            display: block;
+        }
+
+        .story-info {
+            min-width: 0;
+
+            display: flex;
+            flex-direction: column;
+
+            gap: 1px;
+        }
+
+        .story-user-line {
+            display: flex;
+            align-items: center;
+
+            gap: 6px;
+
+            min-width: 0;
+        }
+
+        .story-user-line strong {
+            max-width: 170px;
+
+            font-size: 14px;
+            line-height: 18px;
+            font-weight: 700;
+
+            color: #fff;
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+
+            text-shadow: 0 1px 4px rgba(0,0,0,.6);
+        }
+
+        .story-time {
+            font-size: 11px;
+            line-height: 14px;
+
+            color: rgba(255,255,255,.78);
+
+            opacity: 1;
+
+            text-shadow: 0 1px 3px rgba(0,0,0,.7);
+        }
+
+        .story-music {
+            max-width: 210px;
+
+            font-size: 11px;
+            line-height: 14px;
+
+            color: rgba(255,255,255,.9);
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+
+            text-shadow: 0 1px 3px rgba(0,0,0,.7);
+        }
+
+        .story-viewer-controls {
+            position: relative;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            margin-right: 40px;
+            flex-shrink: 0;
+        }
+
+        .story-control-button,
+        .story-menu {
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            padding: 0;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+            flex-shrink: 0;
+        }
+
+        .story-control-button:hover,
+        .story-menu:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .story-menu {
+            margin-left: auto;
+
+            width: 36px;
+            height: 36px;
+
+            padding: 0;
+
+            border: 0;
+            border-radius: 50%;
+
+            background: rgba(0,0,0,.18);
+
+            color: #fff;
+
+            font-size: 23px;
+            line-height: 36px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            text-shadow: 0 1px 4px rgba(0,0,0,.7);
+
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .story-menu:hover {
+            background: rgba(0,0,0,.32);
+        }
+
+        .close-story {
+            position: absolute;
+
+            right: 10px;
+            top: 50px;
+
+            width: 34px;
+            height: 34px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            color: #fff;
+
+            text-decoration: none;
+
+            font-size: 25px;
+            line-height: 34px;
+
+            background: rgba(0,0,0,.18);
+
+            text-shadow: 0 1px 4px rgba(0,0,0,.7);
+
+            z-index: 12;
+        }
+
+        .close-story:hover {
+            background: rgba(0,0,0,.32);
+        }
+
+        @media (max-width: 600px) {
+
+            .story-user-line strong {
+                max-width: 135px;
+            }
+
+            .story-music {
+                max-width: 170px;
+            }
+
+            .close-story {
+                right: 7px;
+            }
+        }
+
+        /* =====================================================
+           STORY VIEWER — INSTAGRAM STYLE BOTTOM REPLY BAR
+           ===================================================== */
+
+        .story-reply-bar {
+            position: absolute;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+
+            width: min(430px, calc(100% - 28px));
+
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            z-index: 1000;
+        }
+
+        .story-reply-input-wrapper {
+            flex: 1;
+            min-width: 0;
+            height: 40px;
+
+            display: flex;
+            align-items: center;
+
+            border: 1px solid rgba(255,255,255,.58);
+            border-radius: 22px;
+
+            background: rgba(0,0,0,.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+
+            transition:
+                border-color .15s ease,
+                background .15s ease;
+        }
+
+        .story-reply-input-wrapper:focus-within {
+            border-color: rgba(255,255,255,.85);
+            background: rgba(0,0,0,.34);
+        }
+
+        .story-reply-input {
+            flex: 1;
+            min-width: 0;
+
+            height: 100%;
+            padding: 0 14px;
+
+            border: 0;
+            outline: 0;
+
+            background: transparent;
+            color: #fff;
+
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .story-reply-input::placeholder {
+            color: rgba(255,255,255,.82);
+        }
+
+        .story-send-button {
+            width: 36px;
+            height: 36px;
+
+            margin-right: 2px;
+            flex-shrink: 0;
+
+            border: 0;
+            border-radius: 50%;
+
+            background: transparent;
+            color: #fff;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 18px;
+            line-height: 1;
+
+            cursor: pointer;
+
+            opacity: .9;
+
+            transition:
+                transform .12s ease,
+                background .12s ease,
+                opacity .12s ease;
+        }
+
+        .story-send-button:hover {
+            background: rgba(255,255,255,.12);
+            opacity: 1;
+        }
+
+        .story-send-button:active {
+            transform: scale(.88);
+        }
+
+        .story-reaction-picker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+        }
+
+        .story-reaction {
+            width: 40px;
+            height: 40px;
+
+            padding: 0;
+
+            border: 0;
+            background: transparent;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #fff;
+
+            font-size: 27px;
+            line-height: 1;
+
+            cursor: pointer;
+
+            transition:
+                transform .12s ease,
+                filter .12s ease;
+        }
+
+        .story-reaction:hover {
+            transform: scale(1.08);
+        }
+
+        .story-reaction:active {
+            transform: scale(.86);
+        }
+
+        .story-reaction.active {
+            transform: scale(1.08);
+            filter: drop-shadow(0 0 5px rgba(255,80,100,.75));
+        }
+
+        .story-reaction:not(:first-child) {
+            display: none;
+        }
+
+        /* ===================================================== */
+
+        /* =====================================================
+           LAYER 7 — SHARED POST CARD
+           ===================================================== */
+
+        .frameup-shared-post-card {
+            width: 88%;
+            max-width: 350px;
+
+            max-height: 78%;
+
+            margin: 0 auto;
+
+            display: flex;
+            flex-direction: column;
+
+            background: #fff;
+            color: #111;
+
+            border-radius: 11px;
+            overflow: hidden;
+
+            position: relative;
+            z-index: 2;
+
+            box-shadow:
+                0 8px 28px rgba(0,0,0,.24);
+        }
+
+        .frameup-shared-post-media {
+            width: 100%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            overflow: hidden;
+
+            background: #f5f5f5;
+        }
+
+        .frameup-shared-post-media img,
+        .frameup-shared-post-media video {
+            display: block;
+
+            width: 100%;
+            height: auto;
+
+            max-width: 100%;
+            max-height: 58vh;
+
+            object-fit: contain;
+            object-position: center;
+
+            background: #f5f5f5;
+        }
+
+        .frameup-shared-post-info {
+            box-sizing: border-box;
+
+            width: 100%;
+            min-height: 58px;
+
+            padding: 9px 11px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 9px;
+
+            background: #fff;
+
+            border-top: 1px solid #ededed;
+        }
+
+        .frameup-shared-post-user {
+            min-width: 0;
+
+            display: flex;
+            align-items: center;
+
+            gap: 8px;
+        }
+
+        .frameup-shared-post-user img,
+        .frameup-shared-post-avatar {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+
+            border-radius: 50%;
+
+            object-fit: cover;
+        }
+
+        .frameup-shared-post-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #eee;
+            color: #222;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .frameup-shared-post-user strong {
+            max-width: 140px;
+
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 650;
+
+            color: #111;
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .frameup-shared-post-view {
+            flex: 0 0 auto;
+
+            min-height: 30px;
+
+            padding: 0 11px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 8px;
+
+            background: #111;
+            color: #fff !important;
+
+            text-decoration: none !important;
+
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        @media (max-width: 600px) {
+
+            .frameup-shared-post-card {
+                width: 90%;
+                max-width: 350px;
+                max-height: 76%;
+
+                border-radius: 10px;
+            }
+
+            .frameup-shared-post-media img,
+            .frameup-shared-post-media video {
+                max-height: 52vh;
+            }
+
+            .frameup-shared-post-info {
+                min-height: 54px;
+                padding: 8px 10px;
+            }
+
+            .frameup-shared-post-user strong {
+                max-width: 115px;
+            }
+        }
+
+                /* =====================================================
+           LAYER 8 — SHARED POST INFO ROW
+           ===================================================== */
+
+        .frameup-shared-post-info {
+            flex: 0 0 auto;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            min-height: 60px;
+            padding: 9px 11px;
+
+            box-sizing: border-box;
+
+            background: #fff;
+            border-top: 1px solid rgba(0,0,0,.08);
+
+            gap: 10px;
+        }
+
+        .frameup-shared-post-user {
+            display: flex;
+            align-items: center;
+
+            min-width: 0;
+            flex: 1 1 auto;
+
+            gap: 8px;
+        }
+
+        .frameup-shared-post-user img,
+        .frameup-shared-post-avatar {
+            width: 34px;
+            height: 34px;
+
+            min-width: 34px;
+            min-height: 34px;
+
+            border-radius: 50%;
+
+            object-fit: cover;
+            display: block;
+        }
+
+        .frameup-shared-post-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #eeeeee;
+            color: #222;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .frameup-shared-post-user strong {
+            min-width: 0;
+            max-width: 145px;
+
+            color: #111;
+
+            font-size: 13px;
+            line-height: 17px;
+            font-weight: 600;
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .frameup-shared-post-view {
+            flex: 0 0 auto;
+
+            height: 32px;
+            padding: 0 12px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 8px;
+
+            background: #111;
+            color: #fff !important;
+
+            text-decoration: none !important;
+
+            font-size: 11px;
+            line-height: 1;
+            font-weight: 600;
+
+            white-space: nowrap;
+
+            transition:
+                opacity .15s ease,
+                transform .15s ease;
+        }
+
+        .frameup-shared-post-view:hover {
+            opacity: .88;
+        }
+
+        .frameup-shared-post-view:active {
+            transform: scale(.96);
+        }
+
+        @media (max-width: 600px) {
+
+            .frameup-shared-post-info {
+                min-height: 56px;
+                padding: 8px 10px;
+            }
+
+            .frameup-shared-post-user img,
+            .frameup-shared-post-avatar {
+                width: 32px;
+                height: 32px;
+                min-width: 32px;
+                min-height: 32px;
+            }
+
+            .frameup-shared-post-user strong {
+                max-width: 120px;
+                font-size: 12px;
+            }
+
+            .frameup-shared-post-view {
+                height: 30px;
+                padding: 0 10px;
+                font-size: 10px;
+            }
+        }
+
+        /* =====================================================
+           LAYER 10 — SHARED POST MEDIA PROPORTIONS
+           ===================================================== */
+
+        .frameup-shared-post-media {
+            width: 100%;
+            aspect-ratio: 4 / 5;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            overflow: hidden;
+
+            background: #f5f5f5;
+        }
+
+        .frameup-shared-post-media img,
+        .frameup-shared-post-media video {
+            width: 100%;
+            height: 100%;
+
+            max-width: 100%;
+            max-height: 100%;
+
+            display: block;
+
+            object-fit: cover;
+            object-position: center;
+        }
+
+        @media (max-width: 600px) {
+
+            .frameup-shared-post-media {
+                aspect-ratio: 4 / 5;
+            }
+
+            .frameup-shared-post-media img,
+            .frameup-shared-post-media video {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+
+                        /* =====================================================
+           LAYER 16 — SHARED POST MEDIA FILL
+           ===================================================== */
+
+        .frameup-shared-post-media {
+            width: 100% !important;
+            aspect-ratio: 4 / 5 !important;
+
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+
+            overflow: hidden !important;
+
+            background: #f2f2f2;
+
+            position: relative;
+        }
+
+        .frameup-shared-post-media img,
+        .frameup-shared-post-media video {
+            display: block !important;
+
+            width: 100% !important;
+            height: 100% !important;
+
+            max-width: none !important;
+            max-height: none !important;
+
+            object-fit: cover !important;
+            object-position: center center !important;
+
+            margin: 0 !important;
+            padding: 0 !important;
+
+            background: #f2f2f2;
+        }
+
+        @media (max-width: 600px) {
+
+            .frameup-shared-post-media {
+                width: 100% !important;
+                aspect-ratio: 4 / 5 !important;
+            }
+
+            .frameup-shared-post-media img,
+            .frameup-shared-post-media video {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important;
+            }
+
+        }
+
+        /* =====================================================
+           LAYER 14 — SHARED POST CARD POLISH
+           ===================================================== */
+
+        .frameup-shared-post-card {
+            width: min(88%, 348px);
+            max-height: 76%;
+
+            border-radius: 12px;
+
+            background: #ffffff;
+
+            box-shadow:
+                0 12px 35px rgba(0,0,0,.30),
+                0 2px 8px rgba(0,0,0,.16);
+
+            overflow: hidden;
+
+            isolation: isolate;
+        }
+
+        .frameup-shared-post-media {
+            aspect-ratio: 4 / 5;
+
+            background: #f2f2f2;
+
+            position: relative;
+        }
+
+        .frameup-shared-post-media::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+
+            pointer-events: none;
+
+            box-shadow:
+                inset 0 0 0 1px rgba(0,0,0,.04);
+        }
+
+        .frameup-shared-post-info {
+            min-height: 58px;
+
+            padding: 9px 12px;
+
+            background: #ffffff;
+
+            border-top: 1px solid rgba(0,0,0,.07);
+        }
+
+        .frameup-shared-post-user {
+            gap: 9px;
+        }
+
+        .frameup-shared-post-user img,
+        .frameup-shared-post-avatar {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            min-height: 34px;
+
+            border: 1px solid rgba(0,0,0,.06);
+        }
+
+        .frameup-shared-post-view {
+            height: 32px;
+
+            padding: 0 13px;
+
+            border-radius: 8px;
+
+            font-size: 11px;
+            font-weight: 650;
+
+            transition:
+                transform .15s ease,
+                opacity .15s ease;
+        }
+
+        .frameup-shared-post-view:active {
+            transform: scale(.95);
+        }
+
+        @media (max-width: 600px) {
+
+            .frameup-shared-post-card {
+                width: 90%;
+                max-width: 348px;
+
+                max-height: 74%;
+
+                border-radius: 11px;
+            }
+
+            .frameup-shared-post-info {
+                min-height: 56px;
+                padding: 8px 10px;
+            }
+
+            .frameup-shared-post-view {
+                height: 30px;
+                padding: 0 11px;
+                font-size: 10px;
+            }
+
+        }
+
+                /* =====================================================
+           LAYER 15 — STORY TOP-RIGHT CONTROLS
+           ===================================================== */
+
+        .story-menu {
+            margin-left: auto;
+
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+
+            padding: 0;
+
+            border: 0;
+            border-radius: 50%;
+
+            background: rgba(0,0,0,.14);
+
+            color: rgba(255,255,255,.96);
+
+            font-size: 22px;
+            line-height: 34px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            text-shadow:
+                0 1px 4px rgba(0,0,0,.75);
+
+            transition:
+                background .15s ease,
+                transform .15s ease,
+                opacity .15s ease;
+
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .story-menu:hover {
+            background: rgba(0,0,0,.30);
+        }
+
+        .story-menu:active {
+            transform: scale(.92);
+        }
+
+        .story-menu:focus {
+            outline: none;
+        }
+
+        .close-story {
+            position: absolute;
+
+            right: 9px;
+            top: 18px;
+
+            width: 34px;
+            height: 34px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            color: rgba(255,255,255,.96);
+
+            text-decoration: none;
+
+            font-size: 25px;
+            font-weight: 400;
+            line-height: 34px;
+
+            background: rgba(0,0,0,.14);
+
+            text-shadow:
+                0 1px 4px rgba(0,0,0,.8);
+
+            z-index: 12;
+
+            transition:
+                background .15s ease,
+                transform .15s ease,
+                opacity .15s ease;
+
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .close-story:hover {
+            background: rgba(0,0,0,.30);
+        }
+
+        .close-story:active {
+            transform: scale(.92);
+        }
+
+        @media (max-width: 600px) {
+
+            .story-menu {
+                width: 32px;
+                height: 32px;
+                min-width: 32px;
+
+                font-size: 21px;
+                line-height: 32px;
+            }
+
+            .close-story {
+                right: 7px;
+                top: 47px;
+
+                width: 32px;
+                height: 32px;
+
+                font-size: 23px;
+                line-height: 32px;
+            }
+
+        }
+
+        /* =====================================================
+           LAYER 11 — SHARED POST CARD POSITIONING
+           ===================================================== */
+
+        .story-slide:has(.frameup-shared-post-card) {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            box-sizing: border-box;
+
+            padding: 72px 14px 70px;
+        }
+
+        .frameup-shared-post-card {
+            flex: 0 0 auto;
+
+            align-self: center;
+
+            margin: 0 auto;
+
+            transform: translateZ(0);
+        }
+
+        @media (max-width: 600px) {
+
+            .story-slide:has(.frameup-shared-post-card) {
+                padding: 68px 10px 64px;
+            }
+
+            .frameup-shared-post-card {
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+/* =====================================================
+           LAYER 4 — BOTTOM STORY AREA
+           ===================================================== */
+
+        /* =====================================================
+           LAYER 13 — BOTTOM STORY AREA
+           ===================================================== */
+
+        .story-caption {
+            position: absolute;
+
+            left: 0;
+            right: 0;
+            bottom: 0;
+
+            z-index: 8;
+
+            padding:
+                70px 22px
+                32px;
+
+            box-sizing: border-box;
+
+            color: #fff;
+
+            font-size: 15px;
+            line-height: 1.4;
+            font-weight: 500;
+
+            text-align: center;
+
+            text-shadow:
+                0 1px 3px rgba(0,0,0,.95),
+                0 2px 8px rgba(0,0,0,.7);
+
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0) 0%,
+                rgba(0,0,0,.10) 28%,
+                rgba(0,0,0,.35) 62%,
+                rgba(0,0,0,.72) 100%
+            );
+
+            pointer-events: none;
+
+            word-wrap: break-word;
+        }
+
+        @media (max-width: 600px) {
+
+            .story-caption {
+                padding:
+                    62px 18px
+                    28px;
+
+                font-size: 14px;
+            }
+
+        }
+
+        /* =====================================================
+           LAYER 5 — STORY NAVIGATION / TOUCH ZONES
+           ===================================================== */
+
+        .story-button {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+
+            width: 35%;
+
+            border: 0;
+            background: transparent;
+
+            z-index: 6;
+
+            padding: 0;
+            margin: 0;
+
+            cursor: pointer;
+
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .story-left {
+            left: 0;
+        }
+
+        .story-right {
+            right: 0;
+        }
+
+        .story-button:focus {
+            outline: none;
+        }
+
+        .arrow {
+            position: absolute;
+
+            top: 50%;
+            transform: translateY(-50%);
+
+            z-index: 8;
+
+            width: 36px;
+            height: 36px;
+
+            padding: 0;
+
+            border: 0;
+            border-radius: 50%;
+
+            background: rgba(0,0,0,.22);
+            color: rgba(255,255,255,.9);
+
+            font-size: 25px;
+            line-height: 36px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            opacity: .65;
+
+            transition:
+                opacity .15s ease,
+                background .15s ease,
+                transform .15s ease;
+
+            pointer-events: none;
+        }
+
+        .arrow:hover {
+            opacity: .9;
+            background: rgba(0,0,0,.35);
+        }
+
+        .arrow:active {
+            transform: translateY(-50%) scale(.94);
+        }
+
+        .story-left .arrow {
+            left: 10px;
+        }
+
+        .story-right .arrow {
+            right: 10px;
+        }
+
+        @media (max-width: 600px) {
+
+            .story-button {
+                width: 38%;
+            }
+
+            .arrow {
+                width: 32px;
+                height: 32px;
+                font-size: 22px;
+                line-height: 32px;
+            }
+
+            .story-left .arrow {
+                left: 7px;
+            }
+
+            .story-right .arrow {
+                right: 7px;
+            }
+        }
+
+        .arrow-left {
+            left: 15px;
+        }
+
+        .arrow-right {
+            right: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .arrow {
+                display: none;
+            }
+        }
+    
+/* =====================================================
+   DESKTOP — NEXT STORY PREVIEW
+   ===================================================== */
+
+.story-next-preview {
+    display: none;
+}
+
+@media (min-width: 601px) {
+
+    .story-viewer {
+        overflow: visible;
+    }
+
+    .story-next-preview {
+        display: block;
+        position: absolute;
+        left: calc(100% + 28px);
+        top: 0;
+        width: 70%;
+        height: 100%;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #111;
+        opacity: .9;
+        z-index: 1;
+    }
+
+    .story-viewer > .story-top {
+        z-index: 1000;
+    }
+
+    .story-viewer > .story-slide,
+    .story-viewer > .story-button,
+    .story-viewer > .arrow {
+        z-index: 2;
+    }
+
+    .story-viewer > .story-reply-bar {
+        z-index: 1000;
+    }
+
+}
+/* =========================================================
+   FRAMEUP STORY VIEWER — DESKTOP INSTAGRAM-STYLE LAYOUT
+   ========================================================= */
+
+@media (min-width: 601px) {
+
+    html,
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100%;
+        height: 100%;
+        overflow: hidden !important;
+        background: #121212 !important;
+    }
+
+    body {
+        min-height: 100vh;
+    }
+
+    .story-page {
+        position: relative !important;
+        width: 100% !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        background: #121212 !important;
+        overflow: hidden !important;
+    }
+
+    .story-viewer {
+        position: relative !important;
+
+        width: 430px !important;
+        height: min(92vh, 760px) !important;
+
+        margin: 0 !important;
+
+        background: #000 !important;
+
+        border-radius: 8px !important;
+
+        overflow: hidden !important;
+
+        box-shadow:
+            0 18px 55px rgba(0,0,0,.55),
+            0 4px 18px rgba(0,0,0,.35) !important;
+    }
+
+    .story-slide img,
+    .story-slide video {
+        object-fit: contain !important;
+        background: #000 !important;
+    }
+
+}
+@media (min-width: 601px) {
+
+    /* CSS we added before */
+
+} 
+
+
+/* =========================================================
+   FRAMEUP STORY VIEWER — SIDE STORY PREVIEWS
+   ========================================================= */
+
+@media (min-width: 601px) {
+
+    .story-page {
+        gap: 0 !important;
+    }
+
+    .story-viewer {
+        overflow: visible !important;
+        box-shadow: none !important;
+    }
+
+    .story-next-preview {
+        position: absolute;
+
+        top: 50%;
+        right: -315px;
+
+        width: 270px;
+        height: 480px;
+
+        transform: translateY(-50%);
+
+        background: #000;
+        border-radius: 8px;
+
+        overflow: hidden;
+
+        opacity: .45;
+
+        box-shadow:
+            0 12px 35px rgba(0,0,0,.45);
+
+        z-index: 1;
+
+        pointer-events: none;
+    }
+
+}
+/* =========================================================
+   FRAMEUP — NEXT STORY PREVIEW CONTENT
+   ========================================================= */
+
+@media (min-width: 601px) {
+
+    .story-next-preview {
+        display: none;
+
+        position: absolute;
+        top: 50%;
+        right: -315px;
+
+        width: 270px;
+        height: 480px;
+
+        transform: translateY(-50%);
+
+        background: #000;
+        border-radius: 8px;
+
+        overflow: hidden;
+
+        opacity: .45;
+
+        box-shadow:
+            0 12px 35px rgba(0,0,0,.45);
+
+        z-index: 1;
+
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .story-next-preview-header {
+        position: absolute;
+
+        top: 14px;
+        left: 14px;
+        right: 14px;
+
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        z-index: 3;
+
+        color: #fff;
+
+        font-size: 13px;
+
+        text-shadow:
+            0 1px 4px rgba(0,0,0,.8);
+    }
+
+    .story-next-preview-avatar {
+        width: 30px;
+        height: 30px;
+
+        flex: 0 0 30px;
+
+        border-radius: 50%;
+
+        overflow: hidden;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #333;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        color: #fff;
+    }
+
+    .story-next-preview-avatar img {
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+
+        display: block;
+    }
+
+    .story-next-preview-media {
+        position: absolute;
+
+        inset: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #000;
+    }
+
+    .story-next-preview-media img,
+    .story-next-preview-media video {
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+
+        display: block;
+    }
+
+}
+/* =========================================================
+   FRAMEUP — PREVIOUS STORY PREVIEW
+   ========================================================= */
+
+@media (min-width: 601px) {
+
+    .story-prev-preview {
+        display: none;
+
+        position: absolute;
+        top: 50%;
+        left: -315px;
+
+        width: 270px;
+        height: 480px;
+
+        transform: translateY(-50%);
+
+        background: #000;
+        border-radius: 8px;
+
+        overflow: hidden;
+
+        opacity: .45;
+
+        box-shadow:
+            0 12px 35px rgba(0,0,0,.45);
+
+        z-index: 1;
+
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .story-prev-preview-header {
+        position: absolute;
+
+        top: 14px;
+        left: 14px;
+        right: 14px;
+
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        z-index: 3;
+
+        color: #fff;
+
+        font-size: 13px;
+
+        text-shadow:
+            0 1px 4px rgba(0,0,0,.8);
+    }
+
+    .story-prev-preview-avatar {
+        width: 30px;
+        height: 30px;
+
+        flex: 0 0 30px;
+
+        border-radius: 50%;
+
+        overflow: hidden;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #333;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        color: #fff;
+    }
+
+    .story-prev-preview-avatar img {
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+
+        display: block;
+    }
+
+    .story-prev-preview-media {
+        position: absolute;
+
+        inset: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #000;
+    }
+
+    .story-prev-preview-media img,
+    .story-prev-preview-media video {
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+
+        display: block;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="story-page">
+
+<div class="story-viewer">
+    <div class="story-prev-preview" id="storyPrevPreview"></div>
+
+    <div class="story-next-preview" id="storyNextPreview"></div>
+
+    <div class="story-top">
+
+        <div class="progress-container">
+
+            {% for item in stories %}
+
+            <div class="progress">
+                <div
+                    class="progress-fill"
+                    id="progress-{{ loop.index0 }}" data-username="{{ item["username"] }}">
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="story-user">
+
+    <div class="story-avatar">
+
+        {% if story["profile_picture"] %}
+
+            <img
+                src="{{ url_for(
+                    'static',
+                    filename='uploads/profile/' + story['profile_picture']
+                ) }}"
+                alt="{{ story['username'] }}"
+            >
+
+        {% else %}
+
+            {{ story["username"][0]|upper }}
+
+        {% endif %}
+
+    </div>
+
+    <div class="story-info">
+
+        <div class="story-user-line">
+
+            <strong>
+                {{ story["username"] }}
+                {% if story["is_blue_verified"] %}
+                    <span class="verified-badge"
+                          aria-label="Verified"
+                          title="Verified">✓</span>
+                {% endif %}
+            </strong>
+
+            <span class="story-time"
+                  id="story-time">
+                Just now
+            </span>
+
+        </div>
+
+        {% if story["music_name"] %}
+
+            <div class="story-music">
+                🎵 {{ story["music_name"] }}
+            </div>
+
+        {% endif %}
+
+        <audio
+            id="storyMusic"
+            preload="auto"
+            loop>
+        </audio>
+
+    </div>
+
+    <div class="story-viewer-controls">
+
+        <button
+            type="button"
+            class="story-control-button"
+            id="storyMuteButton"
+            onclick="toggleStoryMute()"
+            aria-label="Mute story">
+            🔇
+        </button>
+
+        <button
+            type="button"
+            class="story-control-button"
+            id="storyPauseButton"
+            onclick="toggleStoryPause()"
+            aria-label="Pause story">
+            ⏸
+        </button>
+
+        <button
+            type="button"
+            class="story-menu"
+            onclick="toggleStoryMenu()"
+            aria-label="Story menu">
+            ⋯
+        </button>
+
+    </div>
+
+</div>
+
+
+        <a href="/" class="close-story">×</a>
+
+    </div>
+
+
+    {% for item in stories %}
+
+    <div
+        class="story-slide"
+        id="story-{{ loop.index0 }}" data-story-id="{{ item["id"] }}"
+        data-created="{{ item['created_at'] }}"
+        data-music-filename="{{ item['music_filename'] or '' }}"
+        data-username="{{ item['username'] }}"
+        data-profile-picture="{{ item['profile_picture'] or '' }}"
+    >
+
+                {% if item["media_type"] == "image" %}
+
+        <img
+            src="{{ url_for(
+                'static',
+                filename='uploads/stories/' + item['media_filename']
+            ) }}"
+            alt="Story">
+
+        {% else %}
+
+        <video
+            playsinline
+            preload="metadata">
+
+            <source
+                src="{{ url_for(
+                    'static',
+                    filename='uploads/stories/' + item['media_filename']
+                ) }}">
+
+        </video>
+
+        {% endif %}
+
+        {% if item["caption"] %}
+
+        <div class="story-caption">
+            {{ item["caption"] }}
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+
+    <button
+        type="button"
+        class="story-button story-left"
+        onclick="previousStory()"
+        aria-label="Previous story">
+        <span class="arrow arrow-left" aria-hidden="true">‹</span>
+    </button>
+
+    <button
+        type="button"
+        class="story-button story-right"
+        onclick="nextStory()"
+        aria-label="Next story">
+        <span class="arrow arrow-right" aria-hidden="true">›</span>
+    </button>
+<div class="story-reply-bar">
+
+    <div class="story-reaction-picker" id="storyReactionPicker">
+        <button type="button" class="story-reaction" data-reaction="❤️">❤️</button>
+        <button type="button" class="story-reaction" data-reaction="😂">😂</button>
+        <button type="button" class="story-reaction" data-reaction="😮">😮</button>
+        <button type="button" class="story-reaction" data-reaction="😢">😢</button>
+        <button type="button" class="story-reaction" data-reaction="👏">👏</button>
+    </div>
+
+    <div class="story-reply-input-wrapper">
+    <input
+        type="text"
+        class="story-reply-input"
+        id="storyReplyInput"
+        placeholder="Send message..."
+        maxlength="500"
+    >
+
+    <button type="button" class="story-send-button" id="storySendButton">➤</button>
+</div>
+
+
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+let current = 0;
+let timer = null;
+let storyPausedForReply = false;
+let storyTimerStartedAt = 0;
+let storyTimerDuration = 0;
+let storyTimerRemaining = 0;
+
+const slides = document.querySelectorAll(".story-slide");
+
+const startingStoryId = "{{ story['id'] }}";
+
+slides.forEach((slide, index) => {
+    if (slide.dataset.storyId === startingStoryId) {
+        current = index;
+    }
+});
+
+const progress =
+    document.querySelectorAll(".progress-fill");
+
+
+function timeAgo(value) {
+
+    if (!value) return "Just now";
+
+    const created =
+        new Date(value.replace(" ", "T"));
+
+    const seconds =
+        Math.floor((Date.now() - created.getTime()) / 1000);
+
+    if (seconds < 60)
+        return "Just now";
+
+    const minutes =
+        Math.floor(seconds / 60);
+
+    if (minutes < 60)
+        return minutes + "m";
+
+    const hours =
+        Math.floor(minutes / 60);
+
+    if (hours < 24)
+        return hours + "h";
+
+    return Math.floor(hours / 24) + "d";
+}
+
+
+function stopVideos() {
+
+    slides.forEach(slide => {
+
+        const video =
+            slide.querySelector("video");
+
+        if (video) {
+            video.pause();
+            video.currentTime = 0;
+        }
+
+    });
+
+    const music =
+        document.getElementById("storyMusic");
+
+    if (music) {
+        music.pause();
+        music.currentTime = 0;
+    }
+
+}
+
+
+function toggleStoryMute() {
+
+    const active = slides[current];
+    const video = active ? active.querySelector("video") : null;
+    const music = document.getElementById("storyMusic");
+    const button = document.getElementById("storyMuteButton");
+
+    const currentlyMuted =
+        video ? video.muted : (music ? music.muted : false);
+
+    const newMuted = !currentlyMuted;
+
+    if (video) {
+        video.muted = newMuted;
+    }
+
+    if (music) {
+        music.muted = newMuted;
+    }
+
+    if (button) {
+        button.textContent = newMuted ? "🔇" : "🔊";
+        button.setAttribute(
+            "aria-label",
+            newMuted ? "Unmute story" : "Mute story"
+        );
+    }
+}
+
+
+function toggleStoryPause() {
+
+    const active = slides[current];
+    if (!active) return;
+
+    const video = active.querySelector("video");
+    const music = document.getElementById("storyMusic");
+    const button = document.getElementById("storyPauseButton");
+
+    const videoPlaying =
+        video && !video.paused;
+
+    const musicPlaying =
+        music && !music.paused;
+
+    const isPlaying =
+        videoPlaying || musicPlaying;
+
+    if (isPlaying) {
+
+        if (video) {
+            video.pause();
+        }
+
+        if (music) {
+            music.pause();
+        }
+
+        clearInterval(timer);
+
+        if (button) {
+            button.textContent = "▶";
+            button.setAttribute("aria-label", "Play story");
+        }
+
+    } else {
+
+        if (video) {
+            video.play().catch(() => {});
+        }
+
+        if (music) {
+            music.play().catch(() => {});
+        }
+
+        if (button) {
+            button.textContent = "⏸";
+            button.setAttribute("aria-label", "Pause story");
+        }
+
+    }
+}
+
+
+function playStoryMusic() {
+
+    let music =
+        document.getElementById("storyMusic");
+
+    if (!music) {
+        music = document.createElement("audio");
+        music.id = "storyMusic";
+        music.preload = "auto";
+        music.loop = true;
+        document.body.appendChild(music);
+    }
+
+    const active =
+        slides[current];
+
+    if (!active) return;
+
+    const filename =
+        active.dataset.musicFilename;
+
+    if (!filename) {
+        music.pause();
+        music.removeAttribute("src");
+        return;
+    }
+
+    const musicUrl =
+        "/static/uploads/story_music/" + filename;
+
+    if (music.src !== window.location.origin + musicUrl) {
+        music.src = musicUrl;
+        music.load();
+    }
+
+    music.play().catch(() => {
+        // Browser may require user interaction before audio can play.
+    });
+
+}
+
+
+function startTimer(duration) {
+
+    clearTimeout(timer);
+
+    const bar = progress[current];
+
+    if (!bar) return;
+
+    storyTimerDuration = duration;
+    storyTimerRemaining = duration;
+    storyTimerStartedAt = Date.now();
+
+    bar.style.transition = "none";
+    bar.style.width = "0%";
+
+    requestAnimationFrame(() => {
+
+        bar.style.transition =
+            "width " + duration + "ms linear";
+
+        bar.style.width = "100%";
+
+    });
+
+    timer = setTimeout(() => {
+
+        storyTimerRemaining = 0;
+
+        nextStory();
+
+    }, duration);
+}
+
+function updateNextStoryPreview() {
+
+    const preview =
+        document.getElementById("storyNextPreview");
+
+    if (!preview) return;
+
+    const currentSlide =
+        slides[current];
+
+    if (!currentSlide) return;
+
+    const currentUsername =
+        currentSlide.dataset.username || "";
+
+    let next = null;
+
+    for (let i = current + 1; i < slides.length; i++) {
+
+        const username =
+            slides[i].dataset.username || "";
+
+        if (username !== currentUsername) {
+            next = slides[i];
+            break;
+        }
+    }
+
+    if (!next) {
+        preview.innerHTML = "";
+        preview.style.display = "none";
+        return;
+    }
+
+    const username =
+        next.dataset.username || "";
+
+    const profilePicture =
+        next.dataset.profilePicture || "";
+
+    const image =
+        next.querySelector("img");
+
+    const video =
+        next.querySelector("video");
+
+    let mediaHTML = "";
+
+    if (image) {
+
+        mediaHTML =
+            '<img src="' +
+            image.src +
+            '" alt="Next story">';
+
+    } else if (video) {
+
+        const source =
+            video.querySelector("source");
+
+        if (source) {
+
+            mediaHTML =
+                '<video muted playsinline preload="metadata">' +
+                '<source src="' +
+                source.src +
+                '">' +
+                '</video>';
+
+        }
+
+    }
+
+    let avatarHTML = "";
+
+    if (profilePicture) {
+
+        avatarHTML =
+            '<img src="/static/uploads/profile/' +
+            profilePicture +
+            '" alt="' +
+            username +
+            '">';
+
+    } else {
+
+        avatarHTML =
+            '<span>' +
+            (username ? username[0].toUpperCase() : "?") +
+            '</span>';
+
+    }
+
+    preview.innerHTML =
+
+        '<div class="story-next-preview-header">' +
+
+            '<div class="story-next-preview-avatar">' +
+                avatarHTML +
+            '</div>' +
+
+            '<strong>' +
+                username +
+            '</strong>' +
+
+        '</div>' +
+
+        '<div class="story-next-preview-media">' +
+            mediaHTML +
+        '</div>';
+
+    preview.onclick = function() {
+        const storyId = next.dataset.storyId;
+        if (storyId) {
+            window.location.href = "/story/" + storyId;
+        }
+    };
+    preview.style.display = "block";
+}
+function updatePreviousStoryPreview() {
+
+    const preview =
+        document.getElementById("storyPrevPreview");
+
+    if (!preview) return;
+
+    const currentSlide =
+        slides[current];
+
+    if (!currentSlide) return;
+
+    const currentUsername =
+        currentSlide.dataset.username || "";
+
+    let previous = null;
+
+    for (let i = current - 1; i >= 0; i--) {
+
+        const username =
+            slides[i].dataset.username || "";
+
+        if (username !== currentUsername) {
+            previous = slides[i];
+            break;
+        }
+    }
+
+    if (!previous) {
+
+        preview.innerHTML = "";
+        preview.style.display = "none";
+
+        return;
+    }
+
+    const username =
+        previous.dataset.username || "";
+
+    const profilePicture =
+        previous.dataset.profilePicture || "";
+
+    const image =
+        previous.querySelector("img");
+
+    const video =
+        previous.querySelector("video");
+
+    let mediaHTML = "";
+
+    if (image) {
+
+        mediaHTML =
+            '<img src="' +
+            image.src +
+            '" alt="Previous story">';
+
+    } else if (video) {
+
+        const source =
+            video.querySelector("source");
+
+        if (source) {
+
+            mediaHTML =
+                '<video muted playsinline preload="metadata">' +
+                '<source src="' +
+                source.src +
+                '">' +
+                '</video>';
+
+        }
+
+    }
+
+    let avatarHTML = "";
+
+    if (profilePicture) {
+
+        avatarHTML =
+            '<img src="/static/uploads/profile/' +
+            profilePicture +
+            '" alt="' +
+            username +
+            '">';
+
+    } else {
+
+        avatarHTML =
+            '<span>' +
+            (username ? username[0].toUpperCase() : "?") +
+            '</span>';
+
+    }
+
+    preview.innerHTML =
+
+        '<div class="story-prev-preview-header">' +
+
+            '<div class="story-prev-preview-avatar">' +
+                avatarHTML +
+            '</div>' +
+
+            '<strong>' +
+                username +
+            '</strong>' +
+
+        '</div>' +
+
+        '<div class="story-prev-preview-media">' +
+            mediaHTML +
+        '</div>';
+
+    preview.onclick = function() {
+
+        const storyId =
+            previous.dataset.storyId;
+
+        if (storyId) {
+
+            window.location.href =
+                "/story/" + storyId;
+
+        }
+
+    };
+
+    preview.style.display = "block";
+}
+function showStory(index) {
+
+    if (slides.length === 0) {
+
+        window.location.href = "/";
+        return;
+
+    }
+
+    if (index < 0)
+        index = 0;
+
+    if (index >= slides.length) {
+
+        window.location.href = "/";
+        return;
+
+    }
+
+    clearTimeout(timer);
+    stopVideos();
+
+    current = index;
+
+    slides.forEach((slide, i) => {
+
+        slide.classList.toggle(
+            "active",
+            i === current
+        );
+
+    });
+
+    updateNextStoryPreview();    
+    updatePreviousStoryPreview();
+
+    const activeUsername =
+        slides[current].dataset.username || "";
+
+    progress.forEach((bar, i) => {
+
+        const barUsername =
+            bar.dataset.username || "";
+
+        bar.style.transition = "none";
+        bar.classList.remove(
+            "is-complete",
+            "is-current"
+        );
+
+        if (barUsername !== activeUsername) {
+            bar.parentElement.style.display = "none";
+            return;
+        }
+
+        bar.parentElement.style.display = "block";
+
+        const slideIndex =
+            Array.from(slides).findIndex(
+                slide => slide === slides[i]
+            );
+
+        if (i < current && slides[i].dataset.username === activeUsername) {
+
+            bar.style.width = "100%";
+            bar.classList.add("is-complete");
+
+        } else {
+
+            bar.style.width = "0%";
+
+            if (i === current) {
+                bar.classList.add("is-current");
+            }
+
+        }
+
+    });
+
+    const active =
+        slides[current];
+
+    playStoryMusic();
+
+    const created =
+        active.dataset.created;
+
+    document.getElementById("story-time")
+        .textContent = timeAgo(created);
+
+    const video =
+        active.querySelector("video");
+
+    if (video) {
+
+        video.play().catch(() => {});
+
+        video.onended = function() {
+            nextStory();
+        };
+
+        const duration =
+            Math.max(
+                (video.duration || 5) * 1000,
+                1000
+            );
+
+        if (video.readyState >= 1) {
+            startTimer(storyTimerRemaining, true);
+        } else {
+
+            video.onloadedmetadata =
+                function() {
+
+                    startTimer(
+                        Math.max(
+                            video.duration * 1000,
+                            1000
+                        )
+                    );
+
+                };
+
+        }
+
+    } else {
+
+        startTimer(5000);
+
+    }
+
+}
+
+
+function nextStory() {
+
+    clearTimeout(timer);
+
+    if (current >= slides.length - 1) {
+        window.location.href = "/";
+        return;
+    }
+
+    const currentUsername =
+        slides[current].dataset.username || "";
+
+    const nextIndex =
+        current + 1;
+
+    const nextUsername =
+        slides[nextIndex].dataset.username || "";
+
+    showStory(nextIndex);
+}
+
+
+function previousStory() {
+
+    clearTimeout(timer);
+
+    if (current > 0) {
+
+        showStory(current - 1);
+
+    }
+
+}
+
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "ArrowRight") {
+            nextStory();
+        }
+
+        if (event.key === "ArrowLeft") {
+            previousStory();
+        }
+
+        if (event.key === "Escape") {
+            window.location.href = "/";
+        }
+
+    }
+);
+
+
+showStory(0);
+
+const storyReplyInput = document.getElementById("storyReplyInput");
+const storyReactionPicker = document.getElementById("storyReactionPicker");
+const storySendButton = document.getElementById("storySendButton");
+
+if (storyReplyInput && storyReactionPicker) {
+
+    storyReplyInput.addEventListener("focus", function () {
+
+        storyReactionPicker.classList.add("show");
+
+        const active = slides[current];
+        if (!active) return;
+
+        const video = active.querySelector("video");
+        const music = document.getElementById("storyMusic");
+
+        /*
+         * Reply mode always pauses the story.
+         */
+        storyPausedForReply = true;
+
+        /*
+         * Save exactly how much story time is left.
+         */
+        if (storyTimerStartedAt && storyTimerDuration > 0) {
+
+            const elapsed =
+                Date.now() - storyTimerStartedAt;
+
+            storyTimerRemaining = Math.max(
+                storyTimerDuration - elapsed,
+                0
+            );
+        }
+
+        clearTimeout(timer);
+        timer = null;
+
+        /*
+         * Pause story media.
+         */
+        if (video) {
+            video.pause();
+        }
+
+        if (music) {
+            music.pause();
+        }
+
+        /*
+         * Freeze the progress bar.
+         */
+        const bar = progress[current];
+
+        if (bar && storyTimerDuration > 0) {
+
+            const elapsed =
+                storyTimerDuration - storyTimerRemaining;
+
+            const percent =
+                Math.min(
+                    Math.max(
+                        (elapsed / storyTimerDuration) * 100,
+                        0
+                    ),
+                    100
+                );
+
+            bar.style.transition = "none";
+            bar.style.width = percent + "%";
+        }
+
+    });
+}
+
+if (storySendButton && storyReplyInput) {
+
+    storySendButton.addEventListener("click", async function () {
+
+        const content = storyReplyInput.value.trim();
+
+        if (!content) {
+            storyReplyInput.focus();
+            return;
+        }
+
+        const activeSlide = slides[current];
+
+        if (!activeSlide) return;
+
+        const storyId = activeSlide.dataset.storyId;
+
+        if (!storyId) return;
+
+        storySendButton.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                `/api/story/${storyId}/reply`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        content: content
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!data.success) {
+                console.error(
+                    "Story reply failed:",
+                    data.error
+                );
+                return;
+            }
+
+            storyReplyInput.value = "";
+            storyReplyInput.blur();
+
+            const active = slides[current];
+
+            if (active && storyPausedForReply) {
+
+                const video =
+                    active.querySelector("video");
+
+                const music =
+                    document.getElementById("storyMusic");
+
+                const remaining =
+                    storyTimerRemaining;
+
+                storyPausedForReply = false;
+
+                if (video) {
+                    video.play().catch(() => {});
+                }
+
+                if (music) {
+                    music.play().catch(() => {});
+                }
+
+                if (remaining > 0) {
+
+                    const bar = progress[current];
+
+                    if (bar) {
+
+                        const elapsed =
+                            storyTimerDuration - remaining;
+
+                        const percent =
+                            storyTimerDuration > 0
+                                ? (elapsed / storyTimerDuration) * 100
+                                : 0;
+
+                        bar.style.transition = "none";
+                        bar.style.width = percent + "%";
+
+                        requestAnimationFrame(() => {
+
+                            bar.style.transition =
+                                "width " + remaining + "ms linear";
+
+                            bar.style.width = "100%";
+
+                        });
+                    }
+
+                    clearTimeout(timer);
+
+                    timer = setTimeout(() => {
+
+                        storyTimerRemaining = 0;
+                        nextStory();
+
+                    }, remaining);
+
+                    storyTimerStartedAt = Date.now();
+
+                } else {
+
+                    nextStory();
+
+                }
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Story reply error:",
+                error
+            );
+
+        } finally {
+
+            storySendButton.disabled = false;
+
+        }
+
+    });
+
+    storyReplyInput.addEventListener("keydown", function (event) {
+
+        if (event.key === "Enter") {
+            event.preventDefault();
+            storySendButton.click();
+        }
+
+    });
+
+}
+
+document.querySelectorAll(".story-reaction").forEach(function (button) {
+
+    button.addEventListener("click", async function () {
+
+        const reaction = button.dataset.reaction;
+        const activeSlide = slides[current];
+
+        if (!activeSlide) return;
+
+        const storyId = activeSlide.dataset.storyId;
+
+        if (!storyId) return;
+
+        try {
+
+            const response = await fetch(
+                `/api/story/${storyId}/reaction`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        reaction: reaction
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            console.log("Story reaction:", data);
+
+            if (!data.success) {
+                console.error("Story reaction failed:", data.error);
+                return;
+            }
+
+            button.classList.toggle("active", data.liked);
+
+        } catch (error) {
+
+            console.error("Story reaction error:", error);
+
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,440 @@
+<div class="notifications-panel-inner">
+    <!-- ✨ WHAT'S HAPPENING -->
+    <!-- ✨ FRAMEUP WHAT'S HAPPENING -->
+<section class="frameup-happening">
+
+    <div class="frameup-happening-title">
+        <span class="frameup-happening-spark">✦</span>
+        <span>What's Happening</span>
+    </div>
+
+    <div class="frameup-happening-subtitle">
+        Your FrameUp activity
+    </div>
+
+    {% set follow_count = notifications
+        |selectattr('type', 'equalto', 'follow')
+        |list
+        |length
+    %}
+
+    {% set like_count = notifications
+        |selectattr('type', 'equalto', 'like')
+        |list
+        |length
+    %}
+
+    {% set comment_count = notifications
+        |selectattr('type', 'equalto', 'comment')
+        |list
+        |length
+    %}
+
+    {% set total_activity = notifications|length %}
+
+
+    <!-- DYNAMIC MESSAGE -->
+
+    <div class="frameup-happening-main">
+
+        {% if like_count >= 5 %}
+
+            <div class="frameup-happening-main-icon">
+                🔥
+            </div>
+
+            <div>
+                <div class="frameup-happening-main-title">
+                    Your content is catching fire!
+                </div>
+
+                <div class="frameup-happening-main-text">
+                    People are loving what you're sharing.
+                </div>
+            </div>
+
+        {% elif comment_count >= 3 %}
+
+            <div class="frameup-happening-main-icon">
+                💬
+            </div>
+
+            <div>
+                <div class="frameup-happening-main-title">
+                    You're starting a conversation!
+                </div>
+
+                <div class="frameup-happening-main-text">
+                    People are talking about your content.
+                </div>
+            </div>
+
+        {% elif follow_count >= 2 %}
+
+            <div class="frameup-happening-main-icon">
+                🚀
+            </div>
+
+            <div>
+                <div class="frameup-happening-main-title">
+                    Your audience is growing!
+                </div>
+
+                <div class="frameup-happening-main-text">
+                    New people are following your FrameUp journey.
+                </div>
+            </div>
+
+        {% elif total_activity > 0 %}
+
+            <div class="frameup-happening-main-icon">
+                ✨
+            </div>
+
+            <div>
+                <div class="frameup-happening-main-title">
+                    You're getting noticed!
+                </div>
+
+                <div class="frameup-happening-main-text">
+                    People are interacting with your account.
+                </div>
+            </div>
+
+        {% else %}
+
+            <div class="frameup-happening-main-icon">
+                🎬
+            </div>
+
+            <div>
+                <div class="frameup-happening-main-title">
+                    Your next big moment starts here.
+                </div>
+
+                <div class="frameup-happening-main-text">
+                    Share something and start the conversation.
+                </div>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+   <!-- CLICKABLE ACTIVITY NUMBERS -->
+
+<div class="frameup-happening-stats">
+
+    <button
+        type="button"
+        class="frameup-happening-stat"
+        data-happening-filter="like"
+    >
+        <span class="frameup-happening-stat-icon">❤️</span>
+        <span>
+            <strong>{{ like_count }}</strong>
+            <span>Likes</span>
+        </span>
+    </button>
+
+    <button
+        type="button"
+        class="frameup-happening-stat"
+        data-happening-filter="comment"
+    >
+        <span class="frameup-happening-stat-icon">💬</span>
+        <span>
+            <strong>{{ comment_count }}</strong>
+            <span>Comments</span>
+        </span>
+    </button>
+
+    <button
+        type="button"
+        class="frameup-happening-stat"
+        data-happening-filter="follow"
+    >
+        <span class="frameup-happening-stat-icon">👥</span>
+        <span>
+            <strong>{{ follow_count }}</strong>
+            <span>Followers</span>
+        </span>
+    </button>
+
+</div> <!-- ACTIVITY FOOTER -->
+
+    <div class="frameup-happening-footer">
+
+        <span>⚡</span>
+
+        {% if total_activity >= 10 %}
+
+            You're having a very active day!
+
+        {% elif total_activity >= 5 %}
+
+            Your FrameUp activity is picking up!
+
+        {% elif total_activity > 0 %}
+
+            Keep creating. Your audience is watching!
+
+        {% else %}
+
+            Your next post could change everything.
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+
+
+    <!-- FILTERS -->
+    <div class="notification-panel-filters">
+
+        <button
+            type="button"
+            class="notification-panel-filter active"
+            data-filter="all"
+        >
+            All
+        </button>
+
+        <button
+            type="button"
+            class="notification-panel-filter"
+            data-filter="follow"
+        >
+            Follows
+        </button>
+
+        <button
+            type="button"
+            class="notification-panel-filter"
+            data-filter="comment"
+        >
+            Comments
+        </button>
+
+        <button
+            type="button"
+            class="notification-panel-filter"
+            data-filter="like"
+        >
+            Likes
+        </button>
+
+    </div>
+
+
+    <!-- NOTIFICATIONS -->
+
+    {% if notifications %}
+
+        <div class="notification-panel-section-title">
+            Recent
+        </div>
+
+        <div class="notifications-panel-list">
+
+            {% for notification in notifications %}
+
+                <article
+                    class="instagram-notification"
+                    data-type="{{ notification['type'] }}"
+                >
+
+                    <!-- AVATAR -->
+
+                    <div class="instagram-notification-avatar">
+
+                        {% if notification['sender_profile_picture'] %}
+
+                            <img
+                                src="{{ url_for(
+                                    'static',
+                                    filename='uploads/profile/' ~ notification['sender_profile_picture']
+                                ) }}"
+                                alt="{{ notification['sender_username'] or 'FrameUp user' }}"
+                            >
+
+                        {% else %}
+
+                            <div class="instagram-notification-default-avatar">
+                                {{ (notification['sender_username'] or 'F')[0]|upper }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- MESSAGE -->
+
+                    <div class="instagram-notification-content">
+
+                        <div class="instagram-notification-text">
+
+                            {% if notification['sender_username'] %}
+
+                                <a
+                                    href="/profile/{{ notification['sender_username'] }}"
+                                    class="instagram-notification-username"
+                                >
+                                    {{ notification['sender_username'] }}
+                                </a>
+
+                            {% endif %}
+
+                            {% if notification['type'] == 'like' %}
+
+                                liked your post
+
+                            {% elif notification['type'] == 'comment' %}
+
+                                commented on your post
+
+                            {% elif notification['type'] == 'follow' %}
+
+                                started following you
+
+                            {% elif notification['type'] == 'verify' %}
+
+                                your account has been verified
+
+                            {% elif notification['type'] == 'suspension' %}
+
+                                your account received an account notice
+
+                            {% else %}
+
+                                {{ notification['message'] }}
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- TIME -->
+
+                        <div
+                            class="instagram-notification-time"
+                            data-created-at="{{ notification['created_at'] }}"
+                        >
+                            {{ notification['created_at'] }}
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACTION -->
+
+                    {% if notification['type'] == 'follow_request' %}
+
+                        <div class="follow-request-actions">
+
+                            <form
+                                method="POST"
+                                action="/follow-request/{{ notification['sender_id'] }}/confirm"
+                            >
+                                <button
+                                    type="submit"
+                                    class="follow-request-confirm"
+                                >
+                                    Confirm
+                                </button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="/follow-request/{{ notification['sender_id'] }}/delete"
+                            >
+                                <button
+                                    type="submit"
+                                    class="follow-request-delete"
+                                >
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+
+
+                    {% elif notification['type'] == 'follow' %}
+
+                        <a
+                            href="/profile/{{ notification['sender_username'] }}"
+                            class="instagram-notification-action"
+                        >
+
+                            {% if notification['is_following'] %}
+                                Following
+                            {% else %}
+                                Follow Back
+                            {% endif %}
+
+                        </a>
+
+
+                    {% elif notification['type'] == 'like'
+                        or notification['type'] == 'comment' %}
+
+                        {% if notification['post_id'] %}
+
+                            <a
+                                href="/#post-{{ notification['post_id'] }}"
+                                class="instagram-notification-post"
+                            >
+                                View
+                            </a>
+
+                        {% endif %}
+
+                    {% elif notification['type'] == 'reel_comment'
+                        or notification['type'] == 'reel_reply' %}
+
+                        {% if notification['reel_id'] %}
+
+                            <a
+                                href="/reels#reel-{{ notification['reel_id'] }}"
+                                class="instagram-notification-post instagram-notification-reel"
+                                aria-label="View Reel"
+                            >
+                                View Reel
+                            </a>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+
+    {% else %}
+
+        <div class="instagram-notifications-empty">
+
+            <div class="instagram-empty-bell">
+                ♡
+            </div>
+
+            <h2>You're all caught up</h2>
+
+            <p>
+                When people interact with your posts or follow you,
+                you'll see their activity here.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>

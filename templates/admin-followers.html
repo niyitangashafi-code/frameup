@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Followers • FrameUp Admin</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body class="{{ theme }}">
+
+<div class="frameup-admin-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="frameup-admin-sidebar">
+
+        <div class="frameup-admin-logo">
+            FRAMEUP
+            <span>ADMIN</span>
+        </div>
+
+        <nav class="frameup-admin-menu">
+
+            <a href="{{ url_for('admin') }}">
+                <span>📊</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('admin') }}#users" class="active">
+                <span>👥</span>
+                <span>Users</span>
+            </a>
+
+            <a href="{{ url_for('admin') }}#content">
+                <span>📝</span>
+                <span>Content</span>
+            </a>
+
+            <a href="{{ url_for('admin') }}#reports">
+                <span>🚨</span>
+                <span>Reports</span>
+            </a>
+
+            <a href="{{ url_for('admin') }}#messages">
+                <span>💬</span>
+                <span>Messages</span>
+            </a>
+
+            <a href="{{ url_for('admin') }}#calls">
+                <span>📞</span>
+                <span>Calls</span>
+            </a>
+
+            <a href="{{ url_for('admin') }}#analytics">
+                <span>📈</span>
+                <span>Analytics</span>
+            </a>
+
+            <a href="{{ url_for('admin') }}#notifications">
+                <span>🔔</span>
+                <span>Notifications</span>
+            </a>
+
+            <a href="{{ url_for('admin') }}#settings">
+                <span>⚙️</span>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="frameup-admin-sidebar-bottom">
+
+            <a href="/">
+                <span>🏠</span>
+                <span>View FrameUp</span>
+            </a>
+
+            <a href="/logout">
+                <span>🚪</span>
+                <span>Logout</span>
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <div class="frameup-admin-main">
+
+        <main class="admin-container">
+
+            <div class="admin-header">
+
+                <div>
+
+                    <a
+                        href="{{ url_for('admin') }}"
+                        style="text-decoration:none;"
+                    >
+                        ← Back to Dashboard
+                    </a>
+
+                    <h1 style="margin-top:12px;">
+                        👥 Manage Followers
+                    </h1>
+
+                    <p>
+                        Manage real followers for
+                        <strong>
+                            @{{ target_user["username"] }}
+                        </strong>
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- CURRENT FOLLOWERS -->
+
+            <section class="admin-card">
+
+                <div class="admin-card-header">
+
+                    <div>
+                        <h2>Current Followers</h2>
+
+                        <p>
+                            {{ followers|length }}
+                            follower{% if followers|length != 1 %}s{% endif %}
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="admin-users">
+
+                    {% if followers %}
+
+                        {% for follower in followers %}
+
+                        <div class="admin-user">
+
+                            <div class="admin-user-info">
+
+                                <div class="admin-avatar">
+                                    {{ follower["username"][0]|upper }}
+                                </div>
+
+                                <div>
+
+                                    <strong>
+                                        {{ follower["username"] }}
+                                    </strong>
+
+                                    <small>
+                                        {{ follower["email"] }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div style="padding:30px;text-align:center;">
+                            <strong>No followers yet</strong>
+
+                            <p style="opacity:.65;">
+                                Add existing FrameUp users below.
+                            </p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+
+            <!-- ADD FOLLOWERS -->
+
+            <section
+                class="admin-card"
+                style="margin-top:24px;"
+            >
+
+                <div class="admin-card-header">
+
+                    <div>
+                        <h2>➕ Add Followers</h2>
+
+                        <p>
+                            Select existing FrameUp users to become
+                            real followers of
+                            @{{ target_user["username"] }}.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'admin_add_followers',
+                        user_id=target_user['id']
+                    ) }}"
+                >
+
+                    <div class="admin-users">
+
+                        {% if available_users %}
+
+                            {% for user in available_users %}
+
+                            <label
+                                class="admin-user"
+                                style="cursor:pointer;"
+                            >
+
+                                <div class="admin-user-info">
+
+                                    <input
+                                        type="checkbox"
+                                        name="follower_ids"
+                                        value="{{ user['id'] }}"
+                                    >
+
+                                    <div class="admin-avatar">
+                                        {{ user["username"][0]|upper }}
+                                    </div>
+
+                                    <div>
+
+                                        <strong>
+                                            {{ user["username"] }}
+                                        </strong>
+
+                                        <small>
+                                            {{ user["email"] }}
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </label>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div style="padding:30px;text-align:center;">
+                                <strong>
+                                    No available users
+                                </strong>
+
+                                <p style="opacity:.65;">
+                                    Every other user already follows
+                                    this account.
+                                </p>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    {% if available_users %}
+
+                    <div style="padding:20px 26px;">
+
+                        <button
+                            type="submit"
+                            class="admin-button verify-button"
+                        >
+                            ➕ Add Selected Followers
+                        </button>
+
+                    </div>
+
+                    {% endif %}
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

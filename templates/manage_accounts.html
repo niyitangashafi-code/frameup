@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage accounts • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="settings-page {{ user['theme'] }}">
+
+<main class="settings-container">
+
+    <div class="settings-header">
+        <a href="/settings" class="back-button">←</a>
+
+        <div>
+            <h1>Manage accounts</h1>
+            <p>Manage the accounts connected to FrameUp.</p>
+        </div>
+    </div>
+
+    <section class="settings-card">
+
+        <div class="settings-profile">
+
+            <div class="settings-avatar">
+                {% if user["profile_picture"] %}
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' + user['profile_picture']
+                        ) }}"
+                        alt="Profile picture">
+                {% else %}
+                    <span>{{ user["username"][0].upper() }}</span>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2>{{ user["username"] }}</h2>
+                <p>{{ user["email"] }}</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="settings-card">
+
+        <a href="/edit-profile" class="account-center-item">
+            <span class="account-center-icon">✏️</span>
+
+            <span class="account-center-text">
+                <strong>Account information</strong>
+                <small>Edit your username, email, bio and profile information.</small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+        </a>
+
+        <a href="/change-password" class="account-center-item">
+            <span class="account-center-icon">🔒</span>
+
+            <span class="account-center-text">
+                <strong>Password and security</strong>
+                <small>Change your password and protect your account.</small>
+            </span>
+
+            <span class="account-center-arrow">›</span>
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

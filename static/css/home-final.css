@@ -1,0 +1,1170 @@
+/* =========================================================
+   FRAMEUP — FINAL HOME PAGE ALIGNMENT
+   One clean layout system for the Home page
+   ========================================================= */
+
+/* ---------- SIDEBAR ---------- */
+
+/*
+   The main stylesheet already controls the 245px sidebar.
+   Do NOT resize it here.
+*/
+
+@media (min-width: 1051px) {
+
+    .sidebar,
+    .sidebar:hover {
+        width: 245px !important;
+        min-width: 245px !important;
+        max-width: 245px !important;
+
+        left: 0 !important;
+        top: 0 !important;
+
+        transform: none !important;
+    }
+
+    /*
+       Keep the FrameUp logo on the same vertical center
+       line as the sidebar icons.
+    */
+
+    .sidebar-logo,
+    .sidebar:hover .sidebar-logo {
+        width: 245px !important;
+        height: 30px !important;
+
+        margin: 0 0 51px 0 !important;
+        padding: 0 !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+
+        position: static !important;
+
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .sidebar-logo img,
+    .sidebar:hover .sidebar-logo img {
+        width: 30px !important;
+        height: 30px !important;
+
+        max-width: 30px !important;
+        max-height: 30px !important;
+
+        margin-left: 12px !important;
+        margin-right: 0 !important;
+
+        padding: 0 !important;
+
+        position: static !important;
+
+        display: block !important;
+        object-fit: contain !important;
+
+        transform: none !important;
+        transition: none !important;
+        zoom: 1 !important;
+    }
+}
+
+/* ---------- STORIES + MAIN AREA ---------- */
+
+/*
+   Desktop grid:
+   sidebar | feed | gap | suggestions
+
+   Feed starts at 252px.
+   Feed width = 630px.
+   Suggestions starts after the feed + gap.
+*/
+
+.stories-bar {
+    width: 630px !important;
+    max-width: 530px !important;
+    height: 108px !important;
+    min-height: 108px !important;
+
+    margin-top: 18px !important;
+    margin-left: 252px !important;
+    margin-right: 0 !important;
+    margin-bottom: 14px !important;
+
+    padding: 12px 8px !important;
+
+    box-sizing: border-box !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+
+    gap: 18px !important;
+
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+
+    background: transparent !important;
+    border: none !important;
+
+    scrollbar-width: none !important;
+}
+
+.stories-bar::-webkit-scrollbar {
+    display: none !important;
+}
+
+
+/* Every story occupies exactly the same space */
+
+.stories-bar > .story-item,
+.stories-bar > .story-upload-form,
+.stories-bar > .story-upload-form > .story-item {
+    flex: 0 0 68px !important;
+    width: 68px !important;
+    min-width: 68px !important;
+    max-width: 68px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    box-sizing: border-box !important;
+}
+
+
+/* Upload form must behave exactly like a story */
+
+.stories-bar > .story-upload-form {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+
+    overflow: visible !important;
+}
+
+
+/* Story itself */
+
+.stories-bar .story-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    text-decoration: none !important;
+
+    overflow: visible !important;
+}
+
+
+/* ---------- STORY AVATARS ---------- */
+
+.stories-bar .story-avatar-wrapper {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+
+    margin: 0 auto !important;
+    padding: 3px !important;
+
+    box-sizing: border-box !important;
+
+    border-radius: 50% !important;
+
+    position: relative !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    overflow: visible !important;
+}
+
+.stories-bar .story-avatar {
+    width: 58px !important;
+    height: 58px !important;
+
+    min-width: 58px !important;
+    min-height: 58px !important;
+
+    border-radius: 50% !important;
+
+    object-fit: cover !important;
+
+    display: block !important;
+
+    box-sizing: border-box !important;
+}
+
+
+/* Story names */
+
+.stories-bar .story-username {
+    width: 68px !important;
+    max-width: 68px !important;
+
+    margin-top: 6px !important;
+
+    text-align: center !important;
+
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+
+    font-size: 12px !important;
+}
+
+
+/* Add-story button */
+
+.stories-bar .story-add-button {
+    position: absolute !important;
+    right: -2px !important;
+    bottom: 0 !important;
+
+    width: 20px !important;
+    height: 20px !important;
+
+    z-index: 30 !important;
+}
+
+
+/* ---------- MAIN CONTENT GRID ---------- */
+
+.frameup-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    margin-left: 0 !important;
+
+    display: grid !important;
+
+    grid-template-columns: 630px 280px !important;
+
+    column-gap: 42px !important;
+
+    justify-content: start !important;
+
+    padding-left: 252px !important;
+
+    box-sizing: border-box !important;
+
+    align-items: start !important;
+}
+
+
+/* Feed */
+
+.feed {
+    width: 630px !important;
+    min-width: 630px !important;
+    max-width: 630px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    grid-column: 1 !important;
+}
+
+
+/* ---------- RIGHT SIDEBAR ---------- */
+
+
+
+/*
+   Make the suggestion panel begin at the SAME vertical
+   level as the stories row.
+*/
+
+
+
+/* ---------- POST ---------- */
+
+.frame-post {
+    width: 630px !important;
+    max-width: 530px !important;
+
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+
+    box-sizing: border-box !important;
+}
+
+
+/* ---------- DESKTOP ALIGNMENT ---------- */
+
+@media (min-width: 1101px) {
+
+    .stories-bar {
+        margin-left: 252px !important;
+    }
+
+    .frameup-container {
+        padding-left: 252px !important;
+    }
+}
+
+
+/* ---------- TABLET ---------- */
+
+@media (max-width: 1100px) and (min-width: 701px) {
+
+    .stories-bar {
+        width: 630px !important;
+        max-width: calc(100vw - 110px) !important;
+
+        margin-left: 110px !important;
+    }
+
+    .frameup-container {
+        padding-left: 110px !important;
+        grid-template-columns: minmax(0, 630px) !important;
+    }
+
+}
+
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 700px) {
+
+    .sidebar {
+        width: 0 !important;
+        min-width: 0 !important;
+        display: none !important;
+    }
+
+    .stories-bar {
+        width: 100% !important;
+        max-width: 100% !important;
+
+        height: 100px !important;
+        min-height: 100px !important;
+
+        margin: 10px 0 12px !important;
+
+        padding: 10px 12px !important;
+
+        gap: 16px !important;
+    }
+
+    .frameup-container {
+        width: 100% !important;
+
+        padding: 0 10px !important;
+
+        display: block !important;
+    }
+
+    .feed,
+    .frame-post {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+}
+
+/* =========================================================
+   FRAMEUP — POST MORE MENU
+   ========================================================= */
+
+.post-header-right {
+    margin-left: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    position: relative !important;
+}
+
+.post-more-wrapper {
+    position: relative !important;
+}
+
+.post-more-button {
+    border: none !important;
+    background: transparent !important;
+    color: #111111 !important;
+    font-size: 24px !important;
+    line-height: 1 !important;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+    border-radius: 50% !important;
+}
+
+.post-more-button:hover {
+    background: #f0f0f0 !important;
+}
+
+.post-more-menu {
+    display: none !important;
+    position: absolute !important;
+    top: 38px !important;
+    right: 0 !important;
+    width: 150px !important;
+    background: #ffffff !important;
+    border: 1px solid #e5e5e5 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.15) !important;
+    padding: 6px !important;
+    z-index: 9999 !important;
+}
+
+.post-more-menu.show {
+    display: block !important;
+}
+
+.post-more-menu form {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.post-menu-item {
+    width: 100% !important;
+    border: none !important;
+    background: transparent !important;
+    color: #111111 !important;
+    text-align: left !important;
+    padding: 11px 12px !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    cursor: pointer !important;
+}
+
+.post-menu-item:hover {
+    background: #f2f2f2 !important;
+}
+
+/* ---------- DARK APPEARANCE ---------- */
+
+body.dark .post-more-button {
+    color: #ffffff !important;
+}
+
+body.dark .post-more-button:hover {
+    background: #1c1c1c !important;
+}
+
+body.dark .post-more-menu {
+    background: #111111 !important;
+    border-color: #292929 !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.55) !important;
+}
+
+body.dark .post-menu-item {
+    color: #ffffff !important;
+}
+
+body.dark .post-menu-item:hover {
+    background: #1d1d1d !important;
+}
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 700px) {
+    .post-more-menu {
+        right: 0 !important;
+    }
+}
+
+
+/* =========================================================
+   FRAMEUP — CLEAN HOME MEDIA
+   Instagram-style photo + video presentation
+   ========================================================= */
+
+.feed .frame-post-image,
+.feed .frame-post-video {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 670px !important;
+
+    margin: 0 !important;
+
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+
+    border-radius: 3px !important;
+
+    overflow: hidden !important;
+}
+
+
+/* Photos — Instagram-style responsive sizing */
+
+.feed .frame-post-image {
+    display: block !important;
+    width: 100% !important;
+    max-width: 530px !important;
+    height: auto !important;
+
+    object-fit: contain !important;
+
+    background: transparent !important;
+}
+
+
+/* Videos — Instagram-style responsive sizing */
+
+.feed .frame-post-video {
+    display: block !important;
+    width: 100% !important;
+    max-width: 530px !important;
+    height: auto !important;
+
+    object-fit: contain !important;
+
+    background: #000 !important;
+
+    vertical-align: middle !important;
+}
+
+
+/* Keep the media from touching the post edges awkwardly */
+
+.feed .frame-post > .frame-post-image,
+.feed .frame-post > .frame-post-video {
+    margin-top: 8px !important;
+}
+
+
+/* Mobile */
+
+@media (max-width: 700px) {
+
+    .feed .frame-post-image,
+    .feed .frame-post-video {
+        width: 100% !important;
+        max-width: 100% !important;
+
+        border-radius: 0 !important;
+    }
+
+    .feed .frame-post-video {
+        min-height: 0 !important;
+        max-height: 700px !important;
+    }
+}
+
+
+/* Dark mode */
+
+body.dark .feed .frame-post-video,
+body.dark-mode .feed .frame-post-video {
+    background: #000 !important;
+}
+
+
+/* =========================================================
+   FRAMEUP — INSTAGRAM STYLE VIDEO SOUND BUTTON
+   ========================================================= */
+
+.frameup-video-wrap {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 680px !important;
+    margin: 8px 0 0 !important;
+    padding: 0 !important;
+}
+
+.frameup-video-wrap .frame-post-video {
+    display: block !important;
+    width: 100% !important;
+    max-width: 530px !important;
+    margin: 0 !important;
+}
+
+.frameup-sound-button {
+    position: absolute !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    background: rgba(0, 0, 0, 0.65) !important;
+    color: white !important;
+    font-size: 17px !important;
+    line-height: 36px !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    z-index: 20 !important;
+    opacity: 0.95 !important;
+}
+
+.frameup-sound-button:hover {
+    opacity: 1 !important;
+    transform: scale(1.05);
+}
+
+@media (max-width: 700px) {
+    .frameup-video-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .frameup-sound-button {
+        right: 10px !important;
+        bottom: 10px !important;
+        width: 34px !important;
+        height: 34px !important;
+        line-height: 34px !important;
+        font-size: 16px !important;
+    }
+}
+
+
+
+/* =========================================================
+   FRAMEUP — INSTAGRAM STYLE VIDEO CONTROLS
+   ========================================================= */
+
+.frameup-video-wrap {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 530px !important;
+    margin: 8px 0 0 !important;
+    padding: 0 !important;
+}
+
+.frameup-video-wrap .frame-post-video {
+    display: block !important;
+    width: 100% !important;
+    max-width: 530px !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    background: #000 !important;
+}
+
+.frameup-video-sound-indicator {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+
+    width: 58px !important;
+    height: 58px !important;
+
+    margin-left: -29px !important;
+    margin-top: -29px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    border-radius: 50% !important;
+
+    background: rgba(0, 0, 0, 0.72) !important;
+    color: #fff !important;
+
+    font-size: 25px !important;
+
+    opacity: 0 !important;
+    transform: scale(0.7) !important;
+
+    pointer-events: none !important;
+
+    z-index: 30 !important;
+}
+
+.frameup-video-sound-indicator.show {
+    animation: frameupSoundPop 0.7s ease forwards !important;
+}
+
+@keyframes frameupSoundPop {
+
+    0% {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+
+    20% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    65% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.05);
+    }
+}
+
+@media (max-width: 700px) {
+
+    .frameup-video-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .frameup-video-wrap .frame-post-video {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+}
+
+/* =========================================================
+   FRAMEUP — FIX VIDEO SOUND INDICATOR VISIBILITY
+   ========================================================= */
+
+.frameup-video-wrap .frameup-video-sound-indicator {
+    display: flex !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 64px !important;
+    height: 64px !important;
+    margin: -32px 0 0 -32px !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: rgba(0, 0, 0, 0.80) !important;
+    color: #ffffff !important;
+
+    border-radius: 50% !important;
+    font-size: 28px !important;
+    line-height: 64px !important;
+
+    opacity: 0 !important;
+    visibility: hidden !important;
+
+    pointer-events: none !important;
+    z-index: 9999 !important;
+
+    transform: scale(0.7) !important;
+}
+
+.frameup-video-wrap .frameup-video-sound-indicator.show {
+    visibility: visible !important;
+    animation: frameupSoundPop 0.7s ease forwards !important;
+}
+
+@keyframes frameupSoundPop {
+
+    0% {
+        opacity: 0 !important;
+        visibility: visible !important;
+        transform: scale(0.7) !important;
+    }
+
+    15% {
+        opacity: 1 !important;
+        transform: scale(1.05) !important;
+    }
+
+    70% {
+        opacity: 1 !important;
+        transform: scale(1) !important;
+    }
+
+    100% {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transform: scale(1) !important;
+    }
+}
+
+/* FINAL FIX — SOUND INDICATOR MUST SHOW */
+.frameup-video-sound-indicator.show {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 99999 !important;
+    transform: scale(1) !important;
+}
+
+
+/* FRAMEUP — REMOVE BLACK VIDEO BACKGROUND */
+.frameup-video-wrap,
+.frameup-video-wrap .frame-post-video {
+    background: transparent !important;
+}
+
+.frameup-video-wrap .frame-post-video {
+    object-fit: contain !important;
+}
+
+
+
+
+/* =========================================================
+   FRAMEUP — FINAL INSTAGRAM-STYLE MEDIA POLISH
+   Preserve natural proportions — no cropping
+   ========================================================= */
+
+.feed .frame-post {
+    overflow: hidden !important;
+}
+
+.feed .frame-post-image,
+.feed .frame-post-video {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 530px !important;
+    max-height: 700px !important;
+    object-fit: contain !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    border: 0 !important;
+    outline: 0 !important;
+}
+
+.feed .frame-post-video {
+    vertical-align: middle !important;
+}
+
+/* Keep the feed column visually clean */
+.feed .frame-post + .frame-post {
+    margin-top: 16px !important;
+}
+
+@media (max-width: 700px) {
+    .feed .frame-post-image,
+    .feed .frame-post-video {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 700px !important;
+    }
+
+    .feed .frame-post + .frame-post {
+        margin-top: 10px !important;
+    }
+}
+
+/* =========================================================
+   FRAMEUP — REPOST ACTION
+   ========================================================= */
+
+.post-actions .repost-form {
+    display: inline-flex !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.post-actions .repost-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+}
+
+.post-actions .repost-button .frameup-svg-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.post-actions .repost-button .frameup-svg-icon svg {
+    width: 20px !important;
+    height: 20px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+
+.post-actions .repost-button.reposted {
+    font-weight: 600 !important;
+}
+
+/* =========================================================
+   FRAMEUP — REPOST PROFILE BADGE
+   ========================================================= */
+
+.frame-post-header {
+    position: relative !important;
+}
+
+.frame-post-header .repost-profile-badge {
+    position: absolute !important;
+
+    left: 14px !important;
+    top: 38px !important;
+
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    border-radius: 50% !important;
+    overflow: hidden !important;
+
+    background: #e5e5e5 !important;
+    border: 2px solid #ffffff !important;
+
+    box-sizing: content-box !important;
+
+    text-decoration: none !important;
+
+    z-index: 20 !important;
+}
+
+.frame-post-header .repost-profile-badge img {
+    display: block !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    max-width: none !important;
+    max-height: none !important;
+
+    object-fit: cover !important;
+}
+
+.frame-post-header .repost-profile-badge + .post-user {
+    margin-left: 0 !important;
+}
+
+/* =========================================================
+   FRAMEUP — REPOST AVATAR ON MEDIA
+   ========================================================= */
+
+.frameup-video-wrap,
+.frameup-image-wrap {
+    position: relative !important;
+}
+
+.frameup-video-wrap .repost-profile-badge,
+.frameup-image-wrap .repost-profile-badge {
+    position: absolute !important;
+
+    left: 12px !important;
+    bottom: 12px !important;
+
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    border-radius: 50% !important;
+    overflow: hidden !important;
+
+    background: #e5e5e5 !important;
+    border: 2px solid #ffffff !important;
+    box-sizing: content-box !important;
+
+    text-decoration: none !important;
+
+    z-index: 50 !important;
+}
+
+.frameup-video-wrap .repost-profile-badge img,
+.frameup-image-wrap .repost-profile-badge img {
+    display: block !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    max-width: none !important;
+    max-height: none !important;
+
+    object-fit: cover !important;
+}
+
+/* =========================================================
+   FRAMEUP — REPOST AVATAR ABOVE VIDEO
+   ========================================================= */
+
+.frameup-video-wrap {
+    position: relative !important;
+}
+
+.frameup-video-wrap video {
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+.frameup-video-wrap .repost-profile-badge {
+    position: absolute !important;
+    left: 12px !important;
+    bottom: 12px !important;
+    z-index: 100 !important;
+}
+
+/* Move repost avatar slightly right */
+.frameup-video-wrap .repost-profile-badge,
+.frameup-image-wrap .repost-profile-badge {
+    left: 30px !important;
+}
+
+/* Move repost avatar slightly right */
+.frameup-video-wrap .repost-profile-badge,
+.frameup-image-wrap .repost-profile-badge {
+    left: 30px !important;
+}
+
+/* Move repost avatar a little more right */
+.frameup-video-wrap .repost-profile-badge,
+.frameup-image-wrap .repost-profile-badge {
+    left: 38px !important;
+}
+
+.frameup-video-wrap .repost-profile-badge,
+.frameup-image-wrap .repost-profile-badge {
+    left: 46px !important;
+}
+
+.frameup-video-wrap .repost-profile-badge,
+.frameup-image-wrap .repost-profile-badge {
+    left: 54px !important;
+}
+
+.frameup-video-wrap .repost-profile-badge,
+.frameup-image-wrap .repost-profile-badge {
+    left: 62px !important;
+}
+
+/* ===== FINAL DARK MODE SIDEBAR FIX ===== */
+body.dark .sidebar,
+body.dark-mode .sidebar {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+body.dark .sidebar-item,
+body.dark-mode .sidebar-item {
+    color: #ffffff !important;
+}
+
+body.dark .sidebar-item:hover,
+body.dark-mode .sidebar-item:hover {
+    background: #1a1a1a !important;
+}
+
+/* =========================================================
+   FRAMEUP — DARK MODE POST MENU
+   ========================================================= */
+
+body.dark .post-more-menu {
+    background: #1c1c1c !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+}
+
+body.dark .post-more-button:hover {
+    background: #2a2a2a !important;
+}
+
+body.dark .post-more-menu button,
+body.dark .post-more-menu a,
+body.dark .post-more-menu label {
+    color: #ffffff !important;
+}
+
+
+/* =========================================================
+   FRAMEUP — INSTAGRAM-STYLE POST ACTION ROW
+   ========================================================= */
+
+.frame-post .post-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    width: 100% !important;
+    min-height: 42px !important;
+    padding: 8px 0 4px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+}
+
+.frame-post .post-actions form {
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.frame-post .post-actions button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #fff !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+}
+
+.frame-post .post-actions .frameup-svg-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 24px !important;
+    height: 24px !important;
+}
+
+.frame-post .post-actions .frameup-svg-icon svg {
+    width: 24px !important;
+    height: 24px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+
+.frame-post .post-actions .like-button.liked {
+    color: #ff3040 !important;
+}
+
+.frame-post .post-actions .like-button.liked .frameup-svg-icon svg {
+    fill: currentColor !important;
+}
+
+.frame-post .post-actions .comment-count,
+.frame-post .post-actions .repost-count {
+    font-size: 13px !important;
+    line-height: 1 !important;
+    color: #fff !important;
+}
+
+.frame-post .post-actions .post-share-button {
+    margin-left: 0 !important;
+}
+
+.frame-post .post-actions .post-share-button .frameup-svg-icon {
+    transform: rotate(0deg) !important;
+}
+
+.frame-post .post-actions .repost-button.reposted {
+    color: #fff !important;
+}
+
+
+
+

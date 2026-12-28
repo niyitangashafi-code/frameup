@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Profile • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        .frameup-profile-page {
+            min-height: 100vh;
+            padding: 32px 20px 60px;
+        }
+
+        .frameup-profile-shell {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+
+        .frameup-profile-top {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .frameup-profile-back {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .frameup-profile-title h1 {
+            margin: 0;
+            font-size: 24px;
+            line-height: 1.2;
+            font-weight: 750;
+        }
+
+        .frameup-profile-title p {
+            margin: 5px 0 0;
+            font-size: 13px;
+            opacity: .62;
+        }
+
+        /* PROFILE HEADER */
+
+        .frameup-profile-card {
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 16px;
+        }
+
+        .frameup-profile-main {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .frameup-profile-avatar {
+            width: 104px;
+            height: 104px;
+            min-width: 104px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            font-weight: 700;
+            background: #262626;
+        }
+
+        .frameup-profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .frameup-profile-identity {
+            min-width: 0;
+        }
+
+        .frameup-profile-username {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .frameup-profile-subtitle {
+            margin: 5px 0 14px;
+            font-size: 13px;
+            opacity: .62;
+        }
+
+        .frameup-photo-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            padding: 0 15px;
+            border-radius: 9px;
+            border: 1px solid rgba(127,127,127,.35);
+            background: transparent;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .frameup-photo-button:hover {
+            background: rgba(127,127,127,.08);
+        }
+
+        /* SECTIONS */
+
+        .frameup-edit-section {
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .frameup-section-heading {
+            padding: 20px 22px 10px;
+        }
+
+        .frameup-section-heading h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 750;
+        }
+
+        .frameup-section-heading p {
+            margin: 5px 0 0;
+            font-size: 12px;
+            opacity: .58;
+        }
+
+        .frameup-edit-field {
+            padding: 16px 22px;
+        }
+
+        .frameup-edit-field + .frameup-edit-field {
+            border-top: 1px solid rgba(127,127,127,.14);
+        }
+
+        .frameup-edit-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .frameup-edit-field input,
+        .frameup-edit-field textarea,
+        .frameup-edit-field select {
+            width: 100%;
+            border: 1px solid rgba(127,127,127,.28);
+            border-radius: 10px;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-size: 14px;
+            outline: none;
+            padding: 12px 13px;
+            transition: border-color .15s ease,
+                        background .15s ease;
+        }
+
+        .frameup-edit-field textarea {
+            min-height: 105px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .frameup-edit-field input:focus,
+        .frameup-edit-field textarea:focus,
+        .frameup-edit-field select:focus {
+            border-color: #777;
+            background: rgba(127,127,127,.05);
+        }
+
+        .frameup-field-help {
+            margin: 7px 0 0;
+            font-size: 11px;
+            opacity: .52;
+            line-height: 1.4;
+        }
+
+        /* TOGGLE */
+
+        .frameup-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 18px 22px;
+        }
+
+        .frameup-toggle-text {
+            min-width: 0;
+        }
+
+        .frameup-toggle-text strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .frameup-toggle-text span {
+            display: block;
+            font-size: 12px;
+            line-height: 1.45;
+            opacity: .58;
+        }
+
+        .frameup-toggle {
+            position: relative;
+            width: 48px;
+            min-width: 48px;
+            height: 28px;
+        }
+
+        .frameup-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+        .frameup-toggle-slider {
+            position: absolute;
+            inset: 0;
+            border-radius: 30px;
+            background: #777;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .frameup-toggle-slider::before {
+            content: "";
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            left: 3px;
+            top: 3px;
+            border-radius: 50%;
+            background: #fff;
+            transition: .2s ease;
+        }
+
+        .frameup-toggle input:checked + .frameup-toggle-slider {
+            background: #0095f6;
+        }
+
+        .frameup-toggle input:checked + .frameup-toggle-slider::before {
+            transform: translateX(20px);
+        }
+
+        /* ALERTS */
+
+        .frameup-profile-alert {
+            border-radius: 12px;
+            padding: 13px 15px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .frameup-profile-error {
+            background: rgba(220, 40, 50, .10);
+            border: 1px solid rgba(220, 40, 50, .25);
+            color: #e53945;
+        }
+
+        .frameup-profile-success {
+            background: rgba(30, 170, 90, .10);
+            border: 1px solid rgba(30, 170, 90, .25);
+            color: #1b9e58;
+        }
+
+        /* SAVE */
+
+        .frameup-profile-save {
+            width: 100%;
+            min-height: 48px;
+            border: 0;
+            border-radius: 11px;
+            background: #0095f6;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: opacity .15s ease,
+                        transform .1s ease;
+        }
+
+        .frameup-profile-save:hover {
+            opacity: .9;
+        }
+
+        .frameup-profile-save:active {
+            transform: scale(.99);
+        }
+
+        .frameup-profile-note {
+            margin: 14px 0 0;
+            text-align: center;
+            font-size: 11px;
+            opacity: .48;
+        }
+
+        /* LIGHT / DARK */
+
+        body.settings-page,
+        body {
+            background: var(--frameup-settings-bg, #f7f7f7);
+            color: var(--frameup-settings-text, #111);
+        }
+
+        .frameup-profile-card,
+        .frameup-edit-section {
+            background: var(--frameup-settings-card, #fff);
+            border: 1px solid var(--frameup-settings-border, #e5e5e5);
+        }
+
+        .frameup-profile-back {
+            color: inherit;
+        }
+
+        .frameup-profile-back:hover {
+            background: rgba(127,127,127,.08);
+        }
+
+        body.dark {
+            --frameup-settings-bg: #000;
+            --frameup-settings-text: #f5f5f5;
+            --frameup-settings-card: #111;
+            --frameup-settings-border: #262626;
+        }
+
+        body.dark .frameup-profile-card,
+        body.dark .frameup-edit-section {
+            border-color: #262626;
+        }
+
+        body.dark .frameup-profile-avatar {
+            background: #262626;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 600px) {
+
+            .frameup-profile-page {
+                padding: 18px 12px 40px;
+            }
+
+            .frameup-profile-top {
+                margin-bottom: 20px;
+            }
+
+            .frameup-profile-title h1 {
+                font-size: 21px;
+            }
+
+            .frameup-profile-card {
+                padding: 20px;
+                border-radius: 14px;
+            }
+
+            .frameup-profile-main {
+                gap: 17px;
+            }
+
+            .frameup-profile-avatar {
+                width: 82px;
+                height: 82px;
+                min-width: 82px;
+                font-size: 30px;
+            }
+
+            .frameup-profile-username {
+                font-size: 18px;
+            }
+
+            .frameup-section-heading {
+                padding: 18px 17px 9px;
+            }
+
+            .frameup-edit-field {
+                padding: 14px 17px;
+            }
+
+            .frameup-toggle-row {
+                padding: 16px 17px;
+            }
+        }
+
+        @media (max-width: 400px) {
+
+            .frameup-profile-main {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .frameup-profile-avatar {
+                width: 88px;
+                height: 88px;
+                min-width: 88px;
+            }
+
+        }
+    </style>
+</head>
+
+<body class="{{ theme|default('light') }}">
+
+<main class="frameup-profile-page">
+
+    <div class="frameup-profile-shell">
+
+        <!-- HEADER -->
+
+        <header class="frameup-profile-top">
+
+            <a
+                href="{{ url_for('settings') }}"
+                class="frameup-profile-back"
+                aria-label="Back to Settings"
+            >
+                ←
+            </a>
+
+            <div class="frameup-profile-title">
+                <h1>Edit profile</h1>
+                <p>Manage how your profile appears on FrameUp.</p>
+            </div>
+
+        </header>
+
+
+        <!-- ALERTS -->
+
+        {% if error %}
+            <div class="frameup-profile-alert frameup-profile-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if success %}
+            <div class="frameup-profile-alert frameup-profile-success">
+                {{ success }}
+            </div>
+        {% endif %}
+
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            <!-- PROFILE -->
+
+            <section class="frameup-profile-card">
+
+                <div class="frameup-profile-main">
+
+                    <div class="frameup-profile-avatar">
+
+                        {% if user["profile_picture"] %}
+
+                            <img
+                                src="{{ url_for(
+                                    'static',
+                                    filename='uploads/profile/' +
+                                    user['profile_picture']
+                                ) }}"
+                                alt="Profile picture"
+                            >
+
+                        {% else %}
+
+                            {{ user["username"][0].upper() }}
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="frameup-profile-identity">
+
+                        <h2 class="frameup-profile-username">
+                            {{ user["username"] }}
+                        </h2>
+
+                        <p class="frameup-profile-subtitle">
+                            Your public FrameUp profile
+                        </p>
+
+                        <label
+                            for="profile_picture"
+                            class="frameup-photo-button"
+                        >
+                            Change profile photo
+                        </label>
+
+                        <input
+                            type="file"
+                            id="profile_picture"
+                            name="profile_picture"
+                            accept="image/png,image/jpeg,image/webp"
+                            hidden
+                        >
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- BASIC INFORMATION -->
+
+            <section class="frameup-edit-section">
+
+                <div class="frameup-section-heading">
+
+                    <h2>Basic information</h2>
+
+                    <p>
+                        Information people can see on your profile.
+                    </p>
+
+                </div>
+
+
+                <div class="frameup-edit-field">
+
+                    <label for="name">
+                        Name
+                    </label>
+
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        value="{{ user['name'] or '' }}"
+                        placeholder="Your name"
+                        maxlength="80"
+                    >
+
+                </div>
+
+
+                <div class="frameup-edit-field">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <input
+                        id="username"
+                        type="text"
+                        name="username"
+                        value="{{ user['username'] }}"
+                        required
+                    >
+
+                    <p class="frameup-field-help">
+                        Your username is used to find and mention your account.
+                    </p>
+
+                </div>
+
+
+                <div class="frameup-edit-field">
+
+                    <label for="bio">
+                        Bio
+                    </label>
+
+                    <textarea
+                        id="bio"
+                        name="bio"
+                        maxlength="150"
+                        placeholder="Tell people about yourself..."
+                    >{{ user["bio"] or "" }}</textarea>
+
+                    <p class="frameup-field-help">
+                        Keep your bio short and personal.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- CONTACT INFORMATION -->
+
+            <section class="frameup-edit-section">
+
+                <div class="frameup-section-heading">
+
+                    <h2>Contact information</h2>
+
+                    <p>
+                        Manage the information connected to your account.
+                    </p>
+
+                </div>
+
+
+                <div class="frameup-edit-field">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ user['email'] }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="frameup-edit-field">
+
+                    <label for="website">
+                        Website
+                    </label>
+
+                    <input
+                        id="website"
+                        type="text"
+                        name="website"
+                        value="{{ user['website'] or '' }}"
+                        placeholder="https://yourwebsite.com"
+                        maxlength="200"
+                    >
+
+                </div>
+
+            </section>
+
+
+            <!-- PERSONAL INFORMATION -->
+
+            <section class="frameup-edit-section">
+
+                <div class="frameup-section-heading">
+
+                    <h2>Personal information</h2>
+
+                    <p>
+                        Choose how some personal information is displayed.
+                    </p>
+
+                </div>
+
+
+                <div class="frameup-edit-field">
+
+                    <label for="gender">
+                        Gender
+                    </label>
+
+                    <select id="gender" name="gender">
+
+                        <option value=""
+                            {% if not user["gender"] %}selected{% endif %}>
+                            Prefer not to say
+                        </option>
+
+                        <option value="Female"
+                            {% if user["gender"] == "Female" %}selected{% endif %}>
+                            Female
+                        </option>
+
+                        <option value="Male"
+                            {% if user["gender"] == "Male" %}selected{% endif %}>
+                            Male
+                        </option>
+
+                        <option value="Non-binary"
+                            {% if user["gender"] == "Non-binary" %}selected{% endif %}>
+                            Non-binary
+                        </option>
+
+                        <option value="Other"
+                            {% if user["gender"] == "Other" %}selected{% endif %}>
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </section>
+
+
+            <!-- DISCOVERY -->
+
+            <section class="frameup-edit-section">
+
+                <div class="frameup-section-heading">
+
+                    <h2>Profile discovery</h2>
+
+                    <p>
+                        Control whether FrameUp can recommend your account.
+                    </p>
+
+                </div>
+
+
+                <div class="frameup-toggle-row">
+
+                    <div class="frameup-toggle-text">
+
+                        <strong>
+                            Show account suggestions
+                        </strong>
+
+                        <span>
+                            Allow FrameUp to suggest your account
+                            to people who may know you.
+                        </span>
+
+                    </div>
+
+                    <label class="frameup-toggle">
+
+                        <input
+                            type="checkbox"
+                            name="show_account_suggestions"
+                            {% if user["show_account_suggestions"] %}
+                                checked
+                            {% endif %}
+                        >
+
+                        <span class="frameup-toggle-slider"></span>
+
+                    </label>
+
+                </div>
+
+            </section>
+
+
+            <p
+                id="frameupAutoSaveStatus"
+                class="frameup-profile-note"
+                aria-live="polite"
+            ></p>
+
+        </form>
+
+    </div>
+
+</main>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.querySelector(".frameup-profile-form")
+        || document.querySelector("form");
+
+    const status = document.getElementById(
+        "frameupAutoSaveStatus"
+    );
+
+    if (!form) return;
+
+    let timers = {};
+
+    function showStatus(message, error = false) {
+        if (!status) return;
+
+        status.textContent = message;
+        status.style.color = error
+            ? "#d93025"
+            : "var(--text-secondary, #777)";
+    }
+
+    async function saveField(field, value) {
+
+        showStatus("Saving…");
+
+        const data = new FormData();
+
+        data.append("field", field);
+        data.append("value", value);
+
+        try {
+
+            const response = await fetch(
+                "{{ url_for('update_profile_field') }}",
+                {
+                    method: "POST",
+                    body: data,
+                    credentials: "same-origin"
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.error || "Could not save this change."
+                );
+            }
+
+            showStatus("Saved");
+
+            clearTimeout(window.frameupSavedStatusTimer);
+
+            window.frameupSavedStatusTimer = setTimeout(function () {
+                if (status) {
+                    status.textContent = "";
+                }
+            }, 1800);
+
+        } catch (error) {
+
+            showStatus(
+                error.message || "Could not save this change.",
+                true
+            );
+        }
+    }
+
+    form.querySelectorAll(
+        'input[name="name"],' +
+        'input[name="username"],' +
+        'input[name="email"],' +
+        'input[name="website"],' +
+        'textarea[name="bio"]'
+    ).forEach(function (input) {
+
+        input.addEventListener("change", function () {
+
+            const field = input.name;
+            const value = input.value;
+
+            saveField(field, value);
+        });
+
+    });
+
+    const gender = form.querySelector(
+        'select[name="gender"]'
+    );
+
+    if (gender) {
+        gender.addEventListener("change", function () {
+            saveField("gender", gender.value);
+        });
+    }
+
+    const suggestions = form.querySelector(
+        'input[name="show_account_suggestions"]'
+    );
+
+    if (suggestions) {
+
+        suggestions.addEventListener("change", function () {
+
+            saveField(
+                "show_account_suggestions",
+                suggestions.checked ? "1" : "0"
+            );
+
+        });
+
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+    });
+
+});
+</script>
+
+</body>
+</html>

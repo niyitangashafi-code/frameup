@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* =====================================================
+           FRAMEUP SETTINGS
+           ===================================================== */
+
+        body.settings-page {
+            margin: 0;
+            background: #000;
+            color: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .frameup-settings-page {
+            width: min(900px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 28px 0 70px;
+        }
+
+        .frameup-settings-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 8px 0 30px;
+        }
+
+        .frameup-settings-back {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 28px;
+        }
+
+        .frameup-settings-back:hover {
+            background: #181818;
+        }
+
+        .frameup-settings-header h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .frameup-settings-header p {
+            margin: 5px 0 0;
+            color: #8e8e8e;
+            font-size: 14px;
+        }
+
+        .frameup-settings-card {
+            background: #111;
+            border: 1px solid #262626;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+
+        .frameup-settings-card-header {
+            padding: 22px 24px 12px;
+        }
+
+        .frameup-settings-card-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .frameup-settings-card-header p {
+            margin: 6px 0 0;
+            color: #8e8e8e;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        /* PROFILE */
+
+        .frameup-settings-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+        }
+
+        .frameup-settings-avatar {
+            width: 74px;
+            height: 74px;
+            min-width: 74px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #262626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .frameup-settings-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .frameup-settings-profile h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .frameup-settings-profile p {
+            margin: 5px 0 12px;
+            color: #8e8e8e;
+            font-size: 14px;
+        }
+
+        .frameup-settings-edit {
+            color: #3797f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* SECTION ROWS */
+
+        .frameup-settings-row {
+            min-height: 68px;
+            padding: 13px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-sizing: border-box;
+        }
+
+        .frameup-settings-row + .frameup-settings-row {
+            border-top: 1px solid #262626;
+        }
+
+        .frameup-settings-row-link {
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .frameup-settings-row-link:hover {
+            background: #181818;
+        }
+
+        .frameup-settings-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 50%;
+            background: #1c1c1c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .frameup-settings-row-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .frameup-settings-row-text strong {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .frameup-settings-row-text small {
+            display: block;
+            margin-top: 4px;
+            color: #8e8e8e;
+            font-size: 12px;
+            line-height: 1.35;
+        }
+
+        .frameup-settings-arrow {
+            color: #8e8e8e;
+            font-size: 25px;
+        }
+
+        /* TOGGLES */
+
+        .frameup-settings-toggle-row {
+            cursor: default;
+        }
+
+        .frameup-settings-toggle {
+            position: relative;
+            width: 48px;
+            height: 28px;
+            min-width: 48px;
+        }
+
+        .frameup-settings-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+        .frameup-settings-slider {
+            position: absolute;
+            inset: 0;
+            background: #393939;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .frameup-settings-slider::before {
+            content: "";
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: .2s;
+        }
+
+        .frameup-settings-toggle input:checked + .frameup-settings-slider {
+            background: #3797f0;
+        }
+
+        .frameup-settings-toggle input:checked + .frameup-settings-slider::before {
+            transform: translateX(20px);
+        }
+
+        /* SUBHEAD */
+
+        .frameup-settings-subhead {
+            padding: 18px 24px 10px;
+            color: #8e8e8e;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        /* THEME */
+
+        .frameup-settings-select {
+            margin-left: auto;
+            background: #1c1c1c;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 14px;
+        }
+
+        /* ADMIN / DANGER */
+
+        .frameup-settings-admin {
+            color: #3797f0;
+        }
+
+        .frameup-settings-danger {
+            border-color: #402020;
+        }
+
+        .frameup-settings-danger .frameup-settings-row-text strong {
+            color: #ed4956;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 650px) {
+            .frameup-settings-page {
+                width: 100%;
+                padding: 12px 0 50px;
+            }
+
+            .frameup-settings-header {
+                padding: 10px 16px 24px;
+            }
+
+            .frameup-settings-card {
+                border-radius: 0;
+                border-left: 0;
+                border-right: 0;
+            }
+
+            .frameup-settings-row,
+            .frameup-settings-profile,
+            .frameup-settings-card-header {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body class="settings-page {{ user['theme'] }}">
+
+<main class="frameup-settings-page">
+
+    <!-- HEADER -->
+
+    <header class="frameup-settings-header">
+
+        <a href="/profile/{{ user['username'] }}"
+           class="frameup-settings-back"
+           aria-label="Back">
+            ‹
+        </a>
+
+        <div>
+            <h1>Settings</h1>
+            <p>Manage your FrameUp account</p>
+        </div>
+
+    </header>
+
+
+    <!-- PROFILE -->
+
+    <section class="frameup-settings-card">
+
+        <div class="frameup-settings-profile">
+
+            <div class="frameup-settings-avatar">
+
+                {% if user["profile_picture"] %}
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' + user['profile_picture']
+                        ) }}"
+                        alt="{{ user['username'] }}"
+                    >
+
+                {% else %}
+
+                    {{ user["username"][0].upper() }}
+
+                {% endif %}
+
+            </div>
+
+            <div>
+                <h2>{{ user["username"] }}</h2>
+                <p>{{ user["email"] }}</p>
+
+                <a href="/edit-profile"
+                   class="frameup-settings-edit">
+                    Edit profile
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ACCOUNT -->
+
+    <section class="frameup-settings-card">
+
+        <div class="frameup-settings-card-header">
+            <h2>Your account</h2>
+            <p>Manage your profile, security and account activity.</p>
+        </div>
+
+        <a href="/edit-profile"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">👤</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Personal details</strong>
+                <small>Manage your name, bio and profile information.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+
+        <a href="/security"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">🔒</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Password and security</strong>
+                <small>Manage your password and account security.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+
+        <a href="/login-activity"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">🖥️</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Login activity</strong>
+                <small>Review recent activity on your account.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+    </section>
+
+
+    <!-- FOR PROFESSIONALS -->
+
+    <section class="frameup-settings-card">
+
+        <div class="frameup-settings-card-header">
+            <h2>For professionals</h2>
+            <p>Build your presence and manage professional features.</p>
+        </div>
+
+
+        <a href="/account-type"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">💼</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Account type</strong>
+                <small>Choose between Personal, Creator and Business.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+
+        <a href="/professional-tools"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">🛠️</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Professional tools</strong>
+                <small>Manage tools and features for your professional account.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+
+        <a href="/verified"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">✓</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Verified</strong>
+                <small>View your verification status and verification options.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+    </section>
+
+
+    <!-- PRIVACY -->
+
+    <section class="frameup-settings-card">
+
+        <div class="frameup-settings-card-header">
+            <h2>Privacy</h2>
+            <p>Control who can interact with you on FrameUp.</p>
+        </div>
+
+
+        <label class="frameup-settings-row frameup-settings-toggle-row">
+
+            <span class="frameup-settings-icon">🔒</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Private account</strong>
+                <small>Only approved followers can see your posts.</small>
+            </span>
+
+            <span class="frameup-settings-toggle">
+                <input
+                    type="checkbox"
+                    name="is_private"
+                    {% if user["is_private"] %}checked{% endif %}
+                >
+                <span class="frameup-settings-slider"></span>
+            </span>
+
+        </label>
+
+
+        <a href="/blocked"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">🚫</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Blocked accounts</strong>
+                <small>Manage people you've blocked.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+
+        <label class="frameup-settings-row frameup-settings-toggle-row">
+
+            <span class="frameup-settings-icon">💬</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Allow messages</strong>
+                <small>Let other users send you messages.</small>
+            </span>
+
+            <span class="frameup-settings-toggle">
+                <input
+                    type="checkbox"
+                    name="allow_messages"
+                    {% if user["allow_messages"] %}checked{% endif %}
+                >
+                <span class="frameup-settings-slider"></span>
+            </span>
+
+        </label>
+
+
+        <label class="frameup-settings-row frameup-settings-toggle-row">
+
+            <span class="frameup-settings-icon">💭</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Allow comments</strong>
+                <small>Let people comment on your posts.</small>
+            </span>
+
+            <span class="frameup-settings-toggle">
+                <input
+                    type="checkbox"
+                    name="allow_comments"
+                    {% if user["allow_comments"] %}checked{% endif %}
+                >
+                <span class="frameup-settings-slider"></span>
+            </span>
+
+        </label>
+
+
+        <label class="frameup-settings-row frameup-settings-toggle-row">
+
+            <span class="frameup-settings-icon">🏷️</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Allow mentions</strong>
+                <small>Choose whether people can mention you.</small>
+            </span>
+
+            <span class="frameup-settings-toggle">
+                <input
+                    type="checkbox"
+                    name="allow_mentions"
+                    {% if user["allow_mentions"] %}checked{% endif %}
+                >
+                <span class="frameup-settings-slider"></span>
+            </span>
+
+        </label>
+
+
+        <label class="frameup-settings-row frameup-settings-toggle-row">
+
+            <span class="frameup-settings-icon">🏷️</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Allow tags</strong>
+                <small>Choose whether people can tag you.</small>
+            </span>
+
+            <span class="frameup-settings-toggle">
+                <input
+                    type="checkbox"
+                    name="allow_tags"
+                    {% if user["allow_tags"] %}checked{% endif %}
+                >
+                <span class="frameup-settings-slider"></span>
+            </span>
+
+        </label>
+
+    </section>
+
+
+    <!-- NOTIFICATIONS -->
+
+    <section class="frameup-settings-card">
+
+        <div class="frameup-settings-card-header">
+            <h2>Notifications</h2>
+            <p>Choose which FrameUp notifications you receive.</p>
+        </div>
+
+
+        <div class="frameup-settings-subhead">
+            General
+        </div>
+
+
+        <label class="frameup-settings-row frameup-settings-toggle-row">
+
+            <span class="frameup-settings-icon">✉️</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Email notifications</strong>
+                <small>Receive important account notifications by email.</small>
+            </span>
+
+            <span class="frameup-settings-toggle">
+                <input
+                    type="checkbox"
+                    name="email_notifications"
+                    {% if user["email_notifications"] %}checked{% endif %}
+                >
+                <span class="frameup-settings-slider"></span>
+            </span>
+
+        </label>
+
+
+        <label class="frameup-settings-row frameup-settings-toggle-row">
+
+            <span class="frameup-settings-icon">🔔</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Push notifications</strong>
+                <small>Receive notifications from FrameUp.</small>
+            </span>
+
+            <span class="frameup-settings-toggle">
+                <input
+                    type="checkbox"
+                    name="push_notifications"
+                    {% if user["push_notifications"] %}checked{% endif %}
+                >
+                <span class="frameup-settings-slider"></span>
+            </span>
+
+        </label>
+
+
+        <div class="frameup-settings-subhead">
+            Activity
+        </div>
+
+
+        {% set notifications = [
+            ("notify_likes", "❤️", "Likes", "Notify me when someone likes my post."),
+            ("notify_comments", "💬", "Comments", "Notify me when someone comments on my post."),
+            ("notify_followers", "👤", "New followers", "Notify me when someone follows me."),
+            ("notify_follow_requests", "🔔", "Follow requests", "Notify me when someone requests to follow me."),
+            ("notify_messages", "✉️", "Messages", "Notify me when I receive a new message."),
+            ("notify_mentions", "@", "Mentions", "Notify me when someone mentions me."),
+            ("notify_tags", "🏷️", "Tags", "Notify me when someone tags me."),
+            ("notify_stories", "📖", "Story interactions", "Notify me about interactions with my stories."),
+            ("notify_reposts", "🔄", "Reposts", "Notify me when someone reposts my post."),
+            ("notify_announcements", "📣", "FrameUp announcements", "Receive important FrameUp updates.")
+        ] %}
+
+
+        {% for setting, icon, title, description in notifications %}
+
+        <label class="frameup-settings-row frameup-settings-toggle-row">
+
+            <span class="frameup-settings-icon">{{ icon }}</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>{{ title }}</strong>
+                <small>{{ description }}</small>
+            </span>
+
+            <span class="frameup-settings-toggle">
+                <input
+                    type="checkbox"
+                    name="{{ setting }}"
+                    {% if user[setting] %}checked{% endif %}
+                >
+                <span class="frameup-settings-slider"></span>
+            </span>
+
+        </label>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- APPEARANCE -->
+
+    <section class="frameup-settings-card">
+
+        <div class="frameup-settings-card-header">
+            <h2>Appearance</h2>
+            <p>Customize how FrameUp looks for you.</p>
+        </div>
+
+        <label class="frameup-settings-row">
+
+            <span class="frameup-settings-icon">🎨</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Theme</strong>
+                <small>Choose between light and dark appearance.</small>
+            </span>
+
+            <select name="theme"
+                    class="frameup-settings-select"
+                    onchange="saveTheme(this.value)">
+
+                <option value="light"
+                    {% if user["theme"] == "light" %}selected{% endif %}>
+                    Light
+                </option>
+
+                <option value="dark"
+                    {% if user["theme"] == "dark" %}selected{% endif %}>
+                    Dark
+                </option>
+
+            </select>
+
+        </label>
+
+    </section>
+
+
+    <!-- ACCOUNT CENTER -->
+
+    <section class="frameup-settings-card">
+
+        <div class="frameup-settings-card-header">
+            <h2>Account Center</h2>
+            <p>Manage connected accounts and FrameUp experiences.</p>
+        </div>
+
+
+        <a href="/connected-experiences"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">🔗</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Connected experiences</strong>
+                <small>Manage connected FrameUp experiences.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+
+        <a href="/manage-accounts"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">👥</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Manage accounts</strong>
+                <small>Manage accounts connected to FrameUp.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+
+        <a href="/your-information"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">📋</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Your information and permissions</strong>
+                <small>Manage your information and permissions.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+
+        <a href="/ad-preferences"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">📢</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Ad preferences</strong>
+                <small>Manage your advertising preferences.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+    </section>
+
+
+    {% if user["is_admin"] %}
+
+    <section class="frameup-settings-card">
+
+        <a href="/admin"
+           class="frameup-settings-row frameup-settings-row-link frameup-settings-admin">
+
+            <span class="frameup-settings-icon">🛡️</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Admin Panel</strong>
+                <small>Manage FrameUp administration.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- DANGER ZONE -->
+
+    <section class="frameup-settings-card frameup-settings-danger">
+
+        <div class="frameup-settings-card-header">
+            <h2>Danger Zone</h2>
+            <p>Actions that affect your FrameUp account.</p>
+        </div>
+
+
+        <a href="/blocked"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">⚠️</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Deactivate account</strong>
+                <small>Temporarily deactivate your account.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+
+        <a href="/blocked"
+           class="frameup-settings-row frameup-settings-row-link">
+
+            <span class="frameup-settings-icon">🗑️</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Delete account</strong>
+                <small>Permanently remove your FrameUp account.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+    </section>
+
+
+    <!-- LOG OUT -->
+
+    <section class="frameup-settings-card frameup-settings-logout-card">
+
+        <a href="/logout"
+           class="frameup-settings-row frameup-settings-row-link frameup-settings-logout">
+
+            <span class="frameup-settings-icon">↪</span>
+
+            <span class="frameup-settings-row-text">
+                <strong>Log out</strong>
+                <small>Sign out of your FrameUp account.</small>
+            </span>
+
+            <span class="frameup-settings-arrow">›</span>
+
+        </a>
+
+    </section>
+
+
+</main>
+
+
+<script>
+async function saveTheme(theme) {
+    try {
+        const response = await fetch("/settings", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                theme: theme
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Theme save failed");
+        }
+
+        window.location.reload();
+
+    } catch (error) {
+        console.error("Could not save theme:", error);
+    }
+}
+document.querySelectorAll(
+    'input[type="checkbox"][name^="notify_"],' +
+    'input[type="checkbox"][name="email_notifications"],' +
+    'input[type="checkbox"][name="push_notifications"],' +
+    'input[type="checkbox"][name="is_private"],' +
+    'input[type="checkbox"][name="allow_messages"],' +
+    'input[type="checkbox"][name="allow_comments"],' +
+    'input[type="checkbox"][name="allow_mentions"],' +
+    'input[type="checkbox"][name="allow_tags"]'
+).forEach(function(toggle) {
+
+    toggle.addEventListener("change", async function() {
+
+        const setting = this.name;
+        const value = this.checked;
+
+        const privacySettings = [
+            "is_private",
+            "allow_messages",
+            "allow_comments",
+            "allow_mentions",
+            "allow_tags"
+        ];
+
+        const endpoint = privacySettings.includes(setting)
+            ? "/update-privacy-setting"
+            : "/update-notification-setting";
+
+        try {
+
+            const response = await fetch(
+                endpoint,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        setting: setting,
+                        value: value
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!data.success) {
+                this.checked = !value;
+                console.error(data.error);
+            }
+
+        } catch (error) {
+
+            this.checked = !value;
+
+            console.error(
+                "Could not save setting:",
+                error
+            );
+
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>

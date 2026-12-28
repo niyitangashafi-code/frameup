@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ad preferences • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="settings-page {{ user['theme'] }}">
+
+<main class="settings-container">
+
+    <div class="settings-header">
+
+        <a href="/settings" class="back-button">←</a>
+
+        <div>
+            <h1>Ad preferences</h1>
+            <p>Control how ads and recommendations are personalized.</p>
+        </div>
+
+    </div>
+
+
+    <section class="settings-card">
+
+        <h2>Ad personalization</h2>
+
+        <label class="setting-row">
+
+            <div>
+                <strong>Personalized ads</strong>
+
+                <p>
+                    Allow FrameUp to use your activity to make
+                    advertisements more relevant.
+                </p>
+            </div>
+
+            <input
+                type="checkbox"
+                checked
+                disabled
+            >
+
+        </label>
+
+    </section>
+
+
+    <section class="settings-card">
+
+        <h2>Recommendations</h2>
+
+        <label class="setting-row">
+
+            <div>
+                <strong>Recommended content</strong>
+
+                <p>
+                    Show content and accounts that may be interesting
+                    to you.
+                </p>
+            </div>
+
+            <input
+                type="checkbox"
+                checked
+                disabled
+            >
+
+        </label>
+
+    </section>
+
+
+    <section class="settings-card">
+
+        <h2>About ads on FrameUp</h2>
+
+        <p class="settings-subtitle">
+            FrameUp may eventually use advertising to support the
+            platform. You will be able to control your advertising
+            preferences here.
+        </p>
+
+    </section>
+
+</main>
+
+</body>
+</html>

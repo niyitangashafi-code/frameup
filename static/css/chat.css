@@ -1,0 +1,1666 @@
+/* =========================================================
+   FRAMEUP CHAT — CLEAN SOCIAL MEDIA DESIGN
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, Helvetica, Arial, sans-serif;
+    background: #fff;
+    color: #262626;
+}
+
+.frameup-dm {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    background: #fff;
+}
+
+
+/* =========================================================
+   LEFT SIDEBAR
+   ========================================================= */
+
+.frameup-dm-sidebar {
+    width: 397px;
+    min-width: 397px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-right: 1px solid #dbdbdb;
+}
+
+.frameup-dm-sidebar-top {
+    height: 76px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.frameup-dm-logo img {
+    width: 115px;
+    height: auto;
+    display: block;
+}
+
+.frameup-dm-sidebar-top h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+
+.frameup-dm-search {
+    height: 38px;
+    margin: 4px 20px 18px;
+    padding: 0 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9px;
+    background: #efefef;
+}
+
+.frameup-dm-search span {
+    font-size: 19px;
+    color: #737373;
+}
+
+.frameup-dm-search input {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #262626;
+    font-size: 14px;
+}
+
+.frameup-dm-search input::placeholder {
+    color: #737373;
+}
+
+
+/* =========================================================
+   USERS
+   ========================================================= */
+
+.frameup-dm-users {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 10px;
+}
+
+.frameup-dm-user {
+    min-height: 76px;
+    margin: 1px 8px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+    transition: background .15s ease;
+}
+
+.frameup-dm-user:hover {
+    background: #f5f5f5;
+}
+
+.frameup-dm-user.selected {
+    background: #efefef;
+}
+
+
+/* =========================================================
+   AVATARS
+   ========================================================= */
+
+.frameup-dm-avatar {
+    position: relative;
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
+}
+
+.frameup-dm-avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.frameup-online {
+    position: absolute;
+    right: 1px;
+    bottom: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #35c759;
+    border: 2px solid #fff;
+}
+
+
+/* =========================================================
+   USER INFO
+   ========================================================= */
+
+.frameup-dm-user-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.frameup-dm-username {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.frameup-dm-username strong {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.frameup-blue-tick {
+    color: #0095f6;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.frameup-dm-note,
+.frameup-dm-status {
+    display: block;
+    color: #737373;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* =========================================================
+   CHAT MAIN
+   ========================================================= */
+
+.frameup-chat-main {
+    flex: 1;
+    min-width: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+}
+
+
+/* =========================================================
+   CHAT HEADER
+   ========================================================= */
+
+.frameup-chat-header {
+    height: 76px;
+    min-height: 76px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border-bottom: 1px solid #dbdbdb;
+    background: #fff;
+}
+
+.frameup-chat-back {
+    display: none;
+    color: #262626;
+    text-decoration: none;
+    font-size: 25px;
+}
+
+.frameup-chat-profile-pic {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+}
+
+.frameup-chat-profile-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}
+
+.frameup-chat-profile-pic .frameup-online {
+    width: 12px;
+    height: 12px;
+    right: 0;
+    bottom: 0;
+}
+
+.frameup-chat-user-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.frameup-chat-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.frameup-chat-name strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+}
+
+.frameup-chat-user-info > span {
+    display: block;
+    margin-top: 1px;
+    color: #737373;
+    font-size: 11px;
+    line-height: 15px;
+}
+
+
+/* =========================================================
+   CALL / PROFILE ACTIONS
+   ========================================================= */
+
+.frameup-chat-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.frameup-chat-action {
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #262626;
+    cursor: pointer;
+    transition: background .15s ease, transform .12s ease;
+}
+
+.frameup-chat-action:hover {
+    background: #f2f2f2;
+    transform: scale(1.05);
+}
+
+.frameup-chat-action svg {
+    width: 19px;
+    height: 19px;
+    display: block;
+    fill: currentColor;
+}
+
+.frameup-view-profile {
+    margin-left: 5px;
+    color: #262626;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.frameup-view-profile:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   CHAT CONTENT
+   ========================================================= */
+
+.frameup-chat-main > * {
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+body.dark {
+    background: #000;
+    color: #f5f5f5;
+}
+
+body.dark .frameup-dm,
+body.dark .frameup-dm-sidebar,
+body.dark .frameup-chat-main,
+body.dark .frameup-chat-header {
+    background: #000;
+}
+
+body.dark .frameup-dm-sidebar,
+body.dark .frameup-chat-header {
+    border-color: #262626;
+}
+
+body.dark .frameup-dm-search {
+    background: #262626;
+}
+
+body.dark .frameup-dm-search input {
+    color: #f5f5f5;
+}
+
+body.dark .frameup-dm-search input::placeholder,
+body.dark .frameup-dm-note,
+body.dark .frameup-dm-status,
+body.dark .frameup-chat-user-info > span {
+    color: #a8a8a8;
+}
+
+body.dark .frameup-dm-user:hover {
+    background: #1a1a1a;
+}
+
+body.dark .frameup-dm-user.selected {
+    background: #262626;
+}
+
+body.dark .frameup-online {
+    border-color: #000;
+}
+
+body.dark .frameup-chat-action,
+body.dark .frameup-chat-back,
+body.dark .frameup-view-profile {
+    color: #f5f5f5;
+}
+
+body.dark .frameup-chat-action:hover {
+    background: #1a1a1a;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    .frameup-dm-sidebar {
+        width: 330px;
+        min-width: 330px;
+    }
+
+    .frameup-view-profile {
+        display: none;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .frameup-dm-sidebar {
+        display: none;
+    }
+
+    .frameup-chat-back {
+        display: block;
+    }
+
+    .frameup-chat-header {
+        padding: 0 14px;
+    }
+
+}
+
+/* =========================================================
+   FRAMEUP — CHAT MESSAGES
+   ========================================================= */
+
+.frameup-chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px 28px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #ffffff;
+    scroll-behavior: smooth;
+}
+
+/* Message row */
+
+.frameup-message-row {
+    width: 100%;
+    display: flex;
+    margin: 1px 0;
+}
+
+.frameup-message-row.mine {
+    justify-content: flex-end;
+}
+
+.frameup-message-row.theirs {
+    justify-content: flex-start;
+}
+
+/* Message bubble */
+
+.frameup-message-bubble {
+    max-width: min(340px, 50%);
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.35;
+    letter-spacing: -0.05px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    transition: transform .12s ease;
+}
+
+.frameup-message-row.mine .frameup-message-bubble {
+    background: #3797f0;
+    color: #ffffff;
+    border-bottom-right-radius: 6px;
+}
+
+.frameup-message-row.theirs .frameup-message-bubble {
+    background: #efefef;
+    color: #262626;
+    border-bottom-left-radius: 6px;
+}
+
+.frameup-message-bubble:hover {
+    transform: translateY(-1px);
+}
+
+/* Dark mode */
+
+body.dark .frameup-chat-messages {
+    background: #000000;
+}
+
+body.dark .frameup-message-row.mine .frameup-message-bubble {
+    background: #3797f0;
+    color: #ffffff;
+}
+
+body.dark .frameup-message-row.theirs .frameup-message-bubble {
+    background: #262626;
+    color: #f5f5f5;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .frameup-chat-messages {
+        padding: 18px 14px 14px;
+        gap: 5px;
+    }
+
+    .frameup-message-bubble {
+        max-width: 64%;
+        padding: 2px 6px;
+        font-size: 13px;
+        border-radius: 9px;
+    }
+}
+
+
+/* =========================================================
+   SHARED REEL
+   ========================================================= */
+
+.shared-reel-card {
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #eeeeee;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.shared-reel-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .10);
+}
+
+.shared-reel-preview {
+    position: relative;
+    width: 100%;
+    height: 270px;
+    overflow: hidden;
+    background: #111;
+}
+
+.shared-reel-preview video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.shared-reel-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 38px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.5);
+}
+
+.shared-reel-info {
+    padding: 9px 10px 10px;
+}
+
+.shared-reel-creator {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.shared-reel-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.shared-reel-avatar-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ddd;
+}
+
+.shared-reel-caption {
+    margin-top: 7px;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.shared-reel-watch {
+    margin-top: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0095f6;
+}
+
+
+/* =========================================================
+   VOICE NOTE
+   ========================================================= */
+
+.frameup-voice-note {
+    width: 260px;
+    max-width: 100%;
+    height: 38px;
+}
+
+.frameup-message-row.mine .frameup-voice-note {
+    filter: none;
+}
+
+
+/* =========================================================
+   EMPTY CHAT — POLISHED
+   ========================================================= */
+
+.frameup-empty-chat {
+    margin: auto;
+    width: min(100%, 360px);
+    padding: 20px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.frameup-empty-avatar {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #f2f2f2;
+}
+
+.frameup-empty-avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.frameup-empty-chat h2 {
+    margin: 0;
+    color: #262626;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+}
+
+.frameup-empty-chat p {
+    margin: 6px 0 18px;
+    color: #737373;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.frameup-empty-chat a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: #0095f6;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background .15s ease, transform .12s ease;
+}
+
+.frameup-empty-chat a:hover {
+    background: #1877f2;
+    transform: translateY(-1px);
+}
+
+body.dark .frameup-empty-chat h2 {
+    color: #f5f5f5;
+}
+
+body.dark .frameup-empty-chat p {
+    color: #a8a8a8;
+}
+
+body.dark .frameup-empty-avatar {
+    background: #1c1c1c;
+}
+
+@media (max-width: 700px) {
+    .frameup-empty-chat {
+        padding: 16px;
+    }
+
+    .frameup-empty-avatar {
+        width: 84px;
+        height: 84px;
+    }
+
+    .frameup-empty-chat h2 {
+        font-size: 18px;
+        line-height: 24px;
+    }
+}
+
+
+/* =========================================================
+   MESSAGE COMPOSER
+   ========================================================= */
+
+.frameup-message-form {
+    min-height: 64px;
+    margin: 0 22px 20px;
+    padding: 7px 8px 7px 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid #dbdbdb;
+    border-radius: 25px;
+    background: #fff;
+}
+
+.frameup-message-form input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #262626;
+    font-size: 14px;
+}
+
+.frameup-message-form input::placeholder {
+    color: #737373;
+}
+
+.frameup-voice-button {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    font-size: 19px;
+}
+
+.frameup-voice-button:hover {
+    background: #f2f2f2;
+}
+
+.frameup-send-button {
+    height: 38px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 20px;
+    background: #0095f6;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.frameup-send-button:hover {
+    background: #0077cc;
+}
+
+
+/* =========================================================
+   VOICE STATUS / PREVIEW
+   ========================================================= */
+
+.frameup-voice-status {
+    margin: -13px 40px 10px;
+    color: #737373;
+    font-size: 11px;
+}
+
+.frameup-send-voice {
+    margin: 0 22px 15px;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 8px;
+    background: #0095f6;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   DARK MODE — MESSAGES
+   ========================================================= */
+
+body.dark .frameup-chat-messages {
+    background: #000;
+}
+
+body.dark .frameup-message-row.theirs .frameup-message-bubble {
+    background: #262626;
+    color: #f5f5f5;
+}
+
+body.dark .frameup-message-form {
+    background: #000;
+    border-color: #3a3a3a;
+}
+
+body.dark .frameup-message-form input {
+    color: #f5f5f5;
+}
+
+body.dark .frameup-message-form input::placeholder {
+    color: #a8a8a8;
+}
+
+body.dark .frameup-voice-button {
+    color: #f5f5f5;
+}
+
+body.dark .frameup-voice-button:hover {
+    background: #1a1a1a;
+}
+
+body.dark .frameup-voice-status,
+body.dark .frameup-empty-chat p {
+    color: #a8a8a8;
+}
+
+body.dark .shared-reel-card {
+    background: #1c1c1c;
+    border-color: #303030;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+
+body.dark .shared-reel-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+}
+
+
+/* =========================================================
+   SMALL SCREENS
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .frameup-chat-messages {
+        padding: 18px 14px 12px;
+    }
+
+    .frameup-message-bubble {
+        max-width: 82%;
+    }
+
+    .frameup-message-form {
+        margin: 0 10px 10px;
+    }
+
+}
+
+/* =========================================================
+   FRAMEUP — POLISHED CHAT HEADER
+   ========================================================= */
+
+.frameup-chat-header {
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+.frameup-chat-profile-pic {
+    border-radius: 50%;
+}
+
+.frameup-chat-user-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.frameup-chat-name strong {
+    line-height: 18px;
+}
+
+.frameup-chat-actions {
+    margin-left: auto;
+}
+
+.frameup-chat-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.frameup-view-profile {
+    padding: 7px 10px;
+    border-radius: 7px;
+}
+
+.frameup-view-profile:hover {
+    background: #f2f2f2;
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   DARK HEADER
+   ========================================================= */
+
+body.dark .frameup-chat-header {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+body.dark .frameup-view-profile:hover {
+    background: #1a1a1a;
+}
+
+
+/* =========================================================
+   CHAT SCROLLBAR
+   ========================================================= */
+
+.frameup-chat-messages::-webkit-scrollbar,
+.frameup-dm-users::-webkit-scrollbar {
+    width: 6px;
+}
+
+.frameup-chat-messages::-webkit-scrollbar-thumb,
+.frameup-dm-users::-webkit-scrollbar-thumb {
+    background: #c7c7c7;
+    border-radius: 10px;
+}
+
+.frameup-chat-messages::-webkit-scrollbar-track,
+.frameup-dm-users::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+body.dark .frameup-chat-messages::-webkit-scrollbar-thumb,
+body.dark .frameup-dm-users::-webkit-scrollbar-thumb {
+    background: #3a3a3a;
+}
+
+/* =========================================================
+   FRAMEUP — POLISHED CONVERSATION LIST
+   ========================================================= */
+
+.frameup-dm-users {
+    scroll-behavior: smooth;
+}
+
+.frameup-dm-user {
+    position: relative;
+    cursor: pointer;
+}
+
+.frameup-dm-user.selected::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 13px;
+    bottom: 13px;
+    width: 3px;
+    border-radius: 4px;
+    background: #0095f6;
+}
+
+.frameup-dm-user.selected:hover {
+    background: #efefef;
+}
+
+.frameup-dm-user-info {
+    overflow: hidden;
+}
+
+.frameup-dm-username {
+    min-width: 0;
+}
+
+.frameup-dm-note {
+    max-width: 220px;
+}
+
+.frameup-dm-status {
+    max-width: 220px;
+}
+
+
+/* =========================================================
+   SEARCH FOCUS
+   ========================================================= */
+
+.frameup-dm-search {
+    transition: box-shadow .15s ease, background .15s ease;
+}
+
+.frameup-dm-search:focus-within {
+    box-shadow: 0 0 0 1px #c7c7c7;
+}
+
+body.dark .frameup-dm-search:focus-within {
+    box-shadow: 0 0 0 1px #555;
+}
+
+
+/* =========================================================
+   AVATAR HOVER
+   ========================================================= */
+
+.frameup-dm-user:hover .frameup-dm-avatar img {
+    transform: scale(1.02);
+}
+
+.frameup-dm-avatar img {
+    transition: transform .15s ease;
+}
+
+
+/* =========================================================
+   ONLINE INDICATOR
+   ========================================================= */
+
+.frameup-online {
+    box-shadow: 0 0 0 1px rgba(255,255,255,.25);
+}
+
+
+/* =========================================================
+   EMPTY SEARCH STATE
+   ========================================================= */
+
+.frameup-dm-users .fu-no-results {
+    padding: 30px 20px;
+    text-align: center;
+    color: #737373;
+    font-size: 14px;
+}
+
+body.dark .frameup-dm-users .fu-no-results {
+    color: #a8a8a8;
+}
+
+/* Search empty state */
+
+.fu-no-results {
+    padding: 35px 20px;
+    text-align: center;
+    color: #737373;
+    font-size: 14px;
+}
+
+body.dark .fu-no-results {
+    color: #a8a8a8;
+}
+
+/* =========================================================
+   FRAMEUP — MODERN DM COMPOSER
+   ========================================================= */
+
+.frameup-message-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 18px 16px;
+    background: var(--page-bg, #ffffff);
+    border-top: 1px solid #efefef;
+}
+
+.frameup-message-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    max-height: 120px;
+    border: 1px solid #dbdbdb;
+    border-radius: 22px;
+    padding: 10px 16px;
+    background: #ffffff;
+    color: #262626;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    outline: none;
+    resize: none;
+    overflow-y: auto;
+    box-sizing: border-box;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.frameup-message-input::placeholder {
+    color: #8e8e8e;
+}
+
+.frameup-message-input:focus {
+    border-color: #bcbcbc;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, .03);
+}
+
+.frameup-composer-icon,
+.frameup-send-button {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    cursor: pointer;
+    font-size: 20px;
+    transition: transform .12s ease, background .12s ease, opacity .12s ease;
+}
+
+.frameup-composer-icon:hover {
+    background: #f2f2f2;
+    transform: scale(1.05);
+}
+
+.frameup-voice-button {
+    font-size: 19px;
+}
+
+.frameup-send-button {
+    color: #0095f6;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.frameup-send-button:not(:disabled):hover {
+    background: #f2f2f2;
+    transform: scale(1.08);
+}
+
+.frameup-send-button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+/* Dark mode */
+
+body.dark .frameup-message-form {
+    background: #000000;
+    border-top-color: #262626;
+}
+
+body.dark .frameup-message-input {
+    background: #121212;
+    border-color: #363636;
+    color: #f5f5f5;
+}
+
+body.dark .frameup-message-input::placeholder {
+    color: #8e8e8e;
+}
+
+body.dark .frameup-message-input:focus {
+    border-color: #555555;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .04);
+}
+
+body.dark .frameup-composer-icon:hover,
+body.dark .frameup-send-button:not(:disabled):hover {
+    background: #1f1f1f;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .frameup-message-form {
+        padding: 10px 10px 12px;
+        gap: 4px;
+    }
+
+    .frameup-composer-icon,
+    .frameup-send-button {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+    }
+
+    .frameup-message-input {
+        min-height: 40px;
+        padding: 9px 14px;
+        border-radius: 20px;
+    }
+}
+
+
+/* =========================================================
+   FRAMEUP — MESSAGE GROUPING POLISH
+   ========================================================= */
+
+.frameup-message-row {
+    margin: 1px 0;
+}
+
+.frameup-message-row.mine + .frameup-message-row.mine,
+.frameup-message-row.theirs + .frameup-message-row.theirs {
+    margin-top: 0;
+}
+
+.frameup-message-row.mine:not(:first-child),
+.frameup-message-row.theirs:not(:first-child) {
+    margin-bottom: 1px;
+}
+
+.frameup-message-row.mine + .frameup-message-row.theirs,
+.frameup-message-row.theirs + .frameup-message-row.mine {
+    margin-top: 7px;
+}
+
+
+/* =========================================================
+   FRAMEUP — POLISHED VOICE NOTE
+   ========================================================= */
+
+.frameup-message-bubble:has(.frameup-voice-note) {
+    padding: 5px 7px;
+    border-radius: 14px;
+}
+
+.frameup-voice-note {
+    display: block;
+    width: 230px;
+    max-width: 100%;
+    height: 34px;
+    margin: 0;
+}
+
+body.dark .frameup-message-bubble:has(.frameup-voice-note) {
+    background: #262626;
+}
+
+@media (max-width: 600px) {
+    .frameup-voice-note {
+        width: 200px;
+    }
+}
+
+
+/* =========================================================
+   FRAMEUP — FINAL CONVERSATION LIST POLISH
+   ========================================================= */
+
+.frameup-dm-user {
+    min-height: 72px;
+    margin: 2px 8px;
+    padding: 8px 12px;
+    gap: 12px;
+    border-radius: 12px;
+    transition:
+        background .15s ease,
+        transform .12s ease;
+}
+
+.frameup-dm-user:hover {
+    background: #f7f7f7;
+}
+
+.frameup-dm-user.selected {
+    background: #f0f0f0;
+}
+
+.frameup-dm-user.selected:hover {
+    background: #ededed;
+}
+
+/* Avatar */
+
+.frameup-dm-avatar {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+}
+
+.frameup-dm-avatar img {
+    transition: transform .15s ease;
+}
+
+.frameup-dm-user:hover .frameup-dm-avatar img {
+    transform: scale(1.03);
+}
+
+/* Online dot */
+
+.frameup-online {
+    width: 13px;
+    height: 13px;
+    right: 0;
+    bottom: 1px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.04);
+}
+
+/* User information */
+
+.frameup-dm-username {
+    margin-bottom: 3px;
+    gap: 4px;
+}
+
+.frameup-dm-username strong {
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 600;
+}
+
+.frameup-blue-tick {
+    font-size: 12px;
+}
+
+.frameup-dm-note,
+.frameup-dm-status {
+    font-size: 12px;
+    line-height: 17px;
+    color: #737373;
+}
+
+/* Selected conversation indicator */
+
+.frameup-dm-user.selected::before {
+    left: 3px;
+    top: 12px;
+    bottom: 12px;
+    width: 3px;
+    border-radius: 4px;
+    background: #0095f6;
+}
+
+/* Dark mode */
+
+body.dark .frameup-dm-user:hover {
+    background: #181818;
+}
+
+body.dark .frameup-dm-user.selected,
+body.dark .frameup-dm-user.selected:hover {
+    background: #222222;
+}
+
+body.dark .frameup-online {
+    border-color: #000;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.05);
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+    .frameup-dm-user {
+        min-height: 68px;
+        margin: 2px 5px;
+        padding: 7px 10px;
+    }
+
+    .frameup-dm-avatar {
+        flex-basis: 52px;
+        width: 52px;
+        height: 52px;
+    }
+}
+
+
+/* =========================================================
+   FRAMEUP — FINAL CHAT MESSAGE AREA POLISH
+   ========================================================= */
+
+.frameup-chat-messages {
+    padding: 22px 30px 20px;
+    gap: 4px;
+    overscroll-behavior: contain;
+}
+
+/* Keep individual messages compact */
+
+.frameup-message-row {
+    margin: 1px 0;
+}
+
+/* Give separated conversations a little breathing room */
+
+.frameup-message-row.mine + .frameup-message-row.theirs,
+.frameup-message-row.theirs + .frameup-message-row.mine {
+    margin-top: 8px;
+}
+
+/* Keep grouped messages visually connected */
+
+.frameup-message-row.mine + .frameup-message-row.mine,
+.frameup-message-row.theirs + .frameup-message-row.theirs {
+    margin-top: 0;
+}
+
+/* Smooth message bubble interaction */
+
+.frameup-message-bubble {
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+
+/* Cleaner scrollbar */
+
+.frameup-chat-messages::-webkit-scrollbar {
+    width: 5px;
+}
+
+.frameup-chat-messages::-webkit-scrollbar-thumb {
+    background: #d0d0d0;
+    border-radius: 10px;
+}
+
+.frameup-chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+body.dark .frameup-chat-messages::-webkit-scrollbar-thumb {
+    background: #3a3a3a;
+}
+
+/* Dark mode */
+
+body.dark .frameup-chat-messages {
+    background: #000;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .frameup-chat-messages {
+        padding: 18px 12px 14px;
+        gap: 4px;
+    }
+
+    .frameup-message-row.mine + .frameup-message-row.theirs,
+    .frameup-message-row.theirs + .frameup-message-row.mine {
+        margin-top: 7px;
+    }
+
+    .frameup-message-bubble {
+        max-width: 68%;
+    }
+}
+
+/* FRAMEUP — MESSAGE TIMESTAMPS */
+
+.frameup-message-time {
+    margin-top: 2px;
+    padding: 0 4px;
+    color: #8e8e8e;
+    font-size: 10px;
+    line-height: 14px;
+    white-space: nowrap;
+    opacity: .9;
+}
+
+.frameup-message-row.mine {
+    align-items: flex-end;
+}
+
+.frameup-message-row.theirs {
+    align-items: flex-start;
+}
+
+body.dark .frameup-message-time {
+    color: #737373;
+}
+
+/* FRAMEUP — MESSAGE META + READ STATUS */
+
+.frameup-message-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    padding: 0 4px;
+    line-height: 14px;
+}
+
+.frameup-message-time,
+.frameup-message-status {
+    color: #8e8e8e;
+    font-size: 10px;
+    line-height: 14px;
+    white-space: nowrap;
+}
+
+.frameup-message-status {
+    font-weight: 500;
+}
+
+body.dark .frameup-message-time,
+body.dark .frameup-message-status {
+    color: #737373;
+}
+
+
+/* FRAMEUP — TIMESTAMP + STATUS UNDER MESSAGE */
+
+.frameup-message-row {
+    flex-direction: column;
+}
+
+.frameup-message-row.mine {
+    align-items: flex-end;
+}
+
+.frameup-message-row.theirs {
+    align-items: flex-start;
+}
+
+.frameup-message-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    padding: 0 4px;
+}
+
+
+/* FRAMEUP — INSTAGRAM-STYLE COMPACT MESSAGE BUBBLES */
+
+.frameup-message-bubble {
+    max-width: min(300px, 50%);
+    padding: 7px 12px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 18px;
+}
+
+.frameup-message-row.mine .frameup-message-bubble {
+    border-bottom-right-radius: 6px;
+}
+
+.frameup-message-row.theirs .frameup-message-bubble {
+    border-bottom-left-radius: 6px;
+}
+
+.frameup-message-meta {
+    margin-top: 3px;
+    padding: 0 5px;
+}
+
+@media (max-width: 600px) {
+    .frameup-message-bubble {
+        max-width: 72%;
+        padding: 7px 11px;
+        font-size: 14px;
+        line-height: 18px;
+    }
+}
+
+
+/* FRAMEUP — COMPACT INSTAGRAM-STYLE MESSAGE BUBBLES */
+
+.frameup-message-bubble {
+    width: fit-content;
+    max-width: min(300px, 60%);
+    padding: 7px 12px;
+    margin: 0;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 400;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    box-sizing: border-box;
+}
+
+.frameup-message-row.mine .frameup-message-bubble {
+    background: #3797f0;
+    color: #fff;
+    border-bottom-right-radius: 6px;
+}
+
+.frameup-message-row.theirs .frameup-message-bubble {
+    background: #efefef;
+    color: #262626;
+    border-bottom-left-radius: 6px;
+}
+
+/* Tight grouping */
+.frameup-message-row {
+    margin: 1px 0;
+}
+
+.frameup-message-row.mine + .frameup-message-row.mine,
+.frameup-message-row.theirs + .frameup-message-row.theirs {
+    margin-top: 0;
+}
+
+/* More breathing room when the sender changes */
+.frameup-message-row.mine + .frameup-message-row.theirs,
+.frameup-message-row.theirs + .frameup-message-row.mine {
+    margin-top: 8px;
+}
+
+/* Timestamp + Sent/Seen directly underneath */
+.frameup-message-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+    padding: 0 5px;
+}
+
+.frameup-message-time,
+.frameup-message-status {
+    font-size: 10px;
+    line-height: 13px;
+    color: #8e8e8e;
+    white-space: nowrap;
+}
+
+.frameup-message-status {
+    font-weight: 500;
+}
+
+/* Dark mode */
+body.dark .frameup-message-row.theirs .frameup-message-bubble {
+    background: #262626;
+    color: #f5f5f5;
+}
+
+body.dark .frameup-message-time,
+body.dark .frameup-message-status {
+    color: #737373;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .frameup-message-bubble {
+        max-width: 72%;
+        padding: 7px 11px;
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+    .frameup-message-row.mine + .frameup-message-row.theirs,
+    .frameup-message-row.theirs + .frameup-message-row.mine {
+        margin-top: 7px;
+    }
+}
+

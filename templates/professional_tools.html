@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Professional tools • FrameUp</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+        .frameup-pro-page {
+            min-height: 100vh;
+            padding: 28px 20px 60px;
+        }
+
+        .frameup-pro-shell {
+            width: min(760px, 100%);
+            margin: 0 auto;
+        }
+
+        .frameup-pro-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .frameup-pro-back {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            text-decoration: none;
+            color: inherit;
+            background: rgba(127,127,127,.12);
+            font-size: 25px;
+        }
+
+        .frameup-pro-header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .frameup-pro-header p {
+            margin: 4px 0 0;
+            opacity: .62;
+            font-size: 14px;
+        }
+
+        .frameup-pro-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(127,127,127,.18);
+            border-radius: 18px;
+            background: rgba(127,127,127,.06);
+        }
+
+        .frameup-pro-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(127,127,127,.15);
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .frameup-pro-profile strong {
+            display: block;
+            font-size: 16px;
+        }
+
+        .frameup-pro-profile span {
+            display: block;
+            margin-top: 3px;
+            font-size: 13px;
+            opacity: .6;
+            text-transform: capitalize;
+        }
+
+        .frameup-pro-card {
+            border: 1px solid rgba(127,127,127,.18);
+            border-radius: 18px;
+            overflow: hidden;
+            background: rgba(127,127,127,.04);
+        }
+
+        .frameup-pro-card-title {
+            padding: 20px 20px 10px;
+        }
+
+        .frameup-pro-card-title h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .frameup-pro-card-title p {
+            margin: 5px 0 0;
+            font-size: 13px;
+            opacity: .6;
+        }
+
+        .frameup-pro-tool {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 20px;
+            border-top: 1px solid rgba(127,127,127,.14);
+        }
+
+        .frameup-pro-tool-icon {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            background: rgba(127,127,127,.11);
+        }
+
+        .frameup-pro-tool-text {
+            flex: 1;
+        }
+
+        .frameup-pro-tool-text strong {
+            display: block;
+            font-size: 15px;
+        }
+
+        .frameup-pro-tool-text span {
+            display: block;
+            margin-top: 4px;
+            font-size: 13px;
+            line-height: 1.4;
+            opacity: .6;
+        }
+
+        .frameup-pro-tool-arrow {
+            font-size: 25px;
+            opacity: .4;
+        }
+
+        .frameup-pro-note {
+            margin: 18px 4px 0;
+            font-size: 12px;
+            opacity: .5;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .frameup-pro-page {
+                padding: 18px 12px 40px;
+            }
+
+            .frameup-pro-header h1 {
+                font-size: 22px;
+            }
+
+            .frameup-pro-tool {
+                padding: 16px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body class="{{ theme|default('light') }}">
+
+<main class="frameup-pro-page">
+
+    <div class="frameup-pro-shell">
+
+        <header class="frameup-pro-header">
+
+            <a
+                href="{{ url_for('settings') }}"
+                class="frameup-pro-back"
+                aria-label="Back to settings"
+            >
+                ‹
+            </a>
+
+            <div>
+                <h1>Professional tools</h1>
+                <p>Manage your professional presence on FrameUp.</p>
+            </div>
+
+        </header>
+
+
+        <section class="frameup-pro-profile">
+
+            <div class="frameup-pro-avatar">
+                {{ (user["name"] or user["username"])[0].upper() }}
+            </div>
+
+            <div>
+                <strong>
+                    {{ user["name"] or user["username"] }}
+                </strong>
+
+                <span>
+                    {{ user["account_type"] or "personal" }} account
+                </span>
+            </div>
+
+        </section>
+
+
+        <section class="frameup-pro-card">
+
+            <div class="frameup-pro-card-title">
+                <h2>Tools</h2>
+                <p>Features to help you manage your account.</p>
+            </div>
+
+
+            <a href="{{ url_for('professional_insights') }}"
+               class="frameup-pro-tool">
+
+                <span class="frameup-pro-tool-icon">📊</span>
+
+                <span class="frameup-pro-tool-text">
+                    <strong>Insights</strong>
+                    <span>
+                        View how people interact with your content.
+                    </span>
+                </span>
+
+                <span class="frameup-pro-tool-arrow">›</span>
+
+            </a>
+
+
+            <a href="{{ url_for('professional_promotions') }}"
+               class="frameup-pro-tool">
+
+                <span class="frameup-pro-tool-icon">📣</span>
+
+                <span class="frameup-pro-tool-text">
+                    <strong>Promotions</strong>
+                    <span>
+                        Manage promotional content and campaigns.
+                    </span>
+                </span>
+
+                <span class="frameup-pro-tool-arrow">›</span>
+
+            </a>
+
+
+            <a href="#"
+               class="frameup-pro-tool"
+               onclick="return false;">
+
+                <span class="frameup-pro-tool-icon">💬</span>
+
+                <span class="frameup-pro-tool-text">
+                    <strong>Messages and contacts</strong>
+                    <span>
+                        Manage how customers and people can contact you.
+                    </span>
+                </span>
+
+                <span class="frameup-pro-tool-arrow">›</span>
+
+            </a>
+
+
+            <a href="#"
+               class="frameup-pro-tool"
+               onclick="return false;">
+
+                <span class="frameup-pro-tool-icon">👥</span>
+
+                <span class="frameup-pro-tool-text">
+                    <strong>Audience</strong>
+                    <span>
+                        Learn more about the people who follow you.
+                    </span>
+                </span>
+
+                <span class="frameup-pro-tool-arrow">›</span>
+
+            </a>
+
+        </section>
+
+
+        <p class="frameup-pro-note">
+            Some professional tools may become available when your
+            account is switched to Creator or Business.
+        </p>
+
+    </div>
+
+</main>
+
+</body>
+</html>

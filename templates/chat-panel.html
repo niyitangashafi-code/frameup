@@ -1,0 +1,392 @@
+<main
+    class="frameup-chat-main"
+    data-user-id="{{ other_user['id'] }}">
+
+    <!-- CHAT HEADER -->
+
+    <header class="frameup-chat-header">
+
+        <div class="frameup-chat-profile-pic">
+
+            {% if other_user["profile_picture"] %}
+
+                <img
+                    src="{{ url_for(
+                        'static',
+                        filename='uploads/profile/' + other_user['profile_picture']
+                    ) }}"
+                    alt="{{ other_user['username'] }}"
+                >
+
+            {% else %}
+
+                <div class="fu-avatar-placeholder" aria-label="Default profile picture">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4.5 21c.7-4.1 3.4-6.5 7.5-6.5s6.8 2.4 7.5 6.5"></path>
+                    </svg>
+                </div>
+
+            {% endif %}
+
+            {% if other_user["is_online"] %}
+                <i class="frameup-online"></i>
+            {% endif %}
+
+        </div>
+
+
+        <div class="frameup-chat-user-info">
+
+            <div class="frameup-chat-name">
+
+                <strong>
+                    {{ other_user["username"] }}
+                </strong>
+
+                {% if other_user["is_blue_verified"] %}
+                    <span class="frameup-blue-tick">✓</span>
+                {% endif %}
+
+            </div>
+
+
+            {% if other_user["is_online"] %}
+
+                <span>Active now</span>
+
+            {% else %}
+
+                <span>Offline</span>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="frameup-chat-actions">
+
+            <button
+                type="button"
+                id="voiceCallButton"
+                class="frameup-chat-action"
+                title="Voice call"
+                aria-label="Voice call">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6.6 10.8c1.5 3 3.6 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.4.7 3.6.7.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.2 21 3 12.8 3 2.9c0-.6.4-1 1-1h3.3c.6 0 1 .4 1 1 0 1.2.2 2.4.7 3.6.1.4.1.8-.2 1.1l-2.2 2.2z"/>
+                </svg>
+
+            </button>
+
+
+            <button
+                type="button"
+                id="videoCallButton"
+                class="frameup-chat-action"
+                title="Video call"
+                aria-label="Video call">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 5h11c1.1 0 2 .9 2 2v2.2l3.2-2.1c.8-.5 1.8.1 1.8 1v7.8c0 .9-1 1.5-1.8 1l-3.2-2.1V17c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V7c0-1.1.9-2 2-2z"/>
+                </svg>
+
+            </button>
+
+
+            <a
+                href="/profile/{{ other_user['username'] }}"
+                class="frameup-view-profile">
+
+                View profile
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- MESSAGES -->
+
+    <section
+        class="frameup-chat-messages"
+        id="chatMessages">
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="
+                    frameup-message-row
+                    {% if message['sender_id'] == session['user_id'] %}
+                        mine
+                    {% else %}
+                        theirs
+                    {% endif %}
+                ">
+
+                    <div class="frameup-message-bubble">
+
+                        {% if message["shared_reel"] %}
+
+                            <a
+                                href="/reels?reel={{ message['shared_reel']['id'] }}"
+                                class="shared-reel-card">
+
+                                <div class="shared-reel-preview">
+
+                                    <video
+                                        src="{{ url_for(
+                                            'static',
+                                            filename='uploads/reels/' + message['shared_reel']['video_filename']
+                                        ) }}"
+                                        {% if message['shared_reel']['cover_filename'] %}
+                                        poster="{{ url_for(
+                                            'static',
+                                            filename='uploads/reels/covers/' + message['shared_reel']['cover_filename']
+                                        ) }}"
+                                        {% endif %}
+                                        muted
+                                        playsinline
+                                        preload="metadata">
+                                    </video>
+
+                                    <div class="shared-reel-play">
+                                        ▶
+                                    </div>
+
+                                </div>
+
+
+                                <div class="shared-reel-info">
+
+                                    <div class="shared-reel-creator">
+
+                                        {% if message["shared_reel"]["profile_picture"] %}
+
+                                            <img
+                                                src="{{ url_for(
+                                                    'static',
+                                                    filename='uploads/profile/' + message['shared_reel']['profile_picture']
+                                                ) }}"
+                                                class="shared-reel-avatar"
+                                                alt="">
+
+                                        {% else %}
+
+                                            <div class="shared-reel-avatar shared-reel-avatar-empty">
+                                                {{ message["shared_reel"]["username"][0]|upper }}
+                                            </div>
+
+                                        {% endif %}
+
+
+                                        <strong>
+
+                                            @{{ message["shared_reel"]["username"] }}
+
+                                            {% if message["shared_reel"]["is_blue_verified"] or message["shared_reel"]["is_verified"] %}
+                                                <span class="verified-badge">✓</span>
+                                            {% endif %}
+
+                                        </strong>
+
+                                    </div>
+
+
+                                    {% if message["shared_reel"]["caption"] %}
+
+                                        <div class="shared-reel-caption">
+                                            {{ message["shared_reel"]["caption"] }}
+                                        </div>
+
+                                    {% else %}
+
+                                        <div class="shared-reel-caption">
+                                            Shared a Reel
+                                        </div>
+
+                                    {% endif %}
+
+
+                                    <div class="shared-reel-watch">
+                                        ▶ Watch Reel
+                                    </div>
+
+                                </div>
+
+                            </a>
+
+
+                        {% elif message["audio_filename"] %}
+
+                            <audio
+                                class="frameup-voice-note"
+                                controls
+                                preload="metadata"
+                                src="{{ url_for(
+                                    'static',
+                                    filename='uploads/voice_notes/' + message['audio_filename']
+                                ) }}">
+                            </audio>
+
+
+                        {% else %}
+
+                            {{ message["content"] }}
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="frameup-message-meta">
+
+                        <span class="frameup-message-time">
+                            {{ message_local_time(message["created_at"]) }}
+                        </span>
+
+                        {% if message["sender_id"] == session["user_id"] %}
+
+                            <span class="frameup-message-status">
+
+                                {% if message["is_read"] %}
+                                    Seen
+                                {% else %}
+                                    Sent
+                                {% endif %}
+
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <div class="frameup-empty-chat">
+
+                <div class="frameup-empty-avatar">
+
+                    {% if other_user["profile_picture"] %}
+
+                        <img
+                            src="{{ url_for(
+                                'static',
+                                filename='uploads/profile/' + other_user['profile_picture']
+                            ) }}"
+                            alt="{{ other_user['username'] }}"
+                        >
+
+                    {% else %}
+
+                        <img
+                            src="{{ url_for(
+                                'static',
+                                filename='images/default-avatar.png'
+                            ) }}"
+                            alt="Default avatar">
+
+                    {% endif %}
+
+                </div>
+
+
+                <h2>
+                    {{ other_user["username"] }}
+                </h2>
+
+
+                {% if other_user["is_blue_verified"] %}
+                    <span class="frameup-blue-tick">✓</span>
+                {% endif %}
+
+
+                <p>
+                    Start a conversation with {{ other_user["username"] }}.
+                </p>
+
+
+                <a href="/profile/{{ other_user['username'] }}">
+                    View profile
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- MESSAGE INPUT -->
+
+    <form
+        method="POST"
+        class="frameup-message-form"
+        id="frameupMessageForm">
+
+        <button
+            type="button"
+            id="emojiButton"
+            class="frameup-composer-icon"
+            title="Add emoji"
+            aria-label="Add emoji">
+            😊
+        </button>
+
+
+        <textarea
+            name="content"
+            id="messageInput"
+            class="frameup-message-input"
+            placeholder="Message..."
+            maxlength="1000"
+            autocomplete="off"
+            rows="1"></textarea>
+
+
+        <button
+            type="button"
+            id="recordVoice"
+            class="frameup-composer-icon frameup-voice-button"
+            title="Record voice note"
+            aria-label="Record voice note">
+            🎤
+        </button>
+
+
+        <button
+            type="submit"
+            id="frameupSendButton"
+            class="frameup-send-button"
+            aria-label="Send message"
+            disabled>
+            ➤
+        </button>
+
+    </form>
+<div class="frameup-voice-status" id="voiceStatus">
+    Tap 🎤 to record a voice note
+</div>
+
+<audio
+    id="voicePreview"
+    controls
+    style="display:none;">
+</audio>
+
+<button
+    type="button"
+    id="sendVoice"
+    class="frameup-send-voice"
+    style="display:none;">
+    Send voice note
+</button>
+
+</main>

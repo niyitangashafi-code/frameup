@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Reel · FrameUp</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #000;
+            color: #fff;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .create-reel-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .create-reel-header {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            border-bottom: 1px solid #262626;
+        }
+
+        .create-reel-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .create-reel-close {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            background: transparent;
+            color: #fff;
+            font-size: 30px;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        .create-reel-close:hover {
+            background: #1f1f1f;
+        }
+
+        .create-reel-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 20px;
+        }
+
+        .reel-creator {
+            width: min(100%, 1050px);
+            min-height: 620px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            border: 1px solid #292929;
+            border-radius: 18px;
+            background: #111;
+        }
+
+        .reel-upload-side {
+            min-height: 620px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px;
+            background: #0b0b0b;
+            border-right: 1px solid #292929;
+        }
+
+        .upload-box {
+            width: 100%;
+            min-height: 540px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px dashed #444;
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .upload-icon {
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-radius: 50%;
+            background: #262626;
+        }
+
+        .upload-icon svg {
+            width: 34px;
+            height: 34px;
+            fill: none;
+            stroke: #fff;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .upload-box h2 {
+            margin: 0 0 10px;
+            font-size: 24px;
+        }
+
+        .upload-box p {
+            margin: 0 0 24px;
+            color: #a8a8a8;
+            font-size: 14px;
+        }
+
+        .select-video {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border: 0;
+            border-radius: 8px;
+            background: #0095f6;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .select-video:hover {
+            background: #1877f2;
+        }
+
+        #reelVideoInput {
+            display: none;
+        }
+
+        .creator-preview-side {
+            display: flex;
+            flex-direction: column;
+            padding: 28px;
+        }
+
+        .preview-title {
+            margin: 0 0 18px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .video-preview {
+            width: min(100%, 340px);
+            aspect-ratio: 9 / 16;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 14px;
+            background: #050505;
+            border: 1px solid #292929;
+        }
+
+        .video-preview video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        .empty-preview {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .reel-caption {
+            width: min(100%, 340px);
+            margin: 22px auto 0;
+        }
+
+        .reel-caption label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .reel-caption textarea {
+            width: 100%;
+            min-height: 90px;
+            resize: vertical;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            outline: none;
+            background: #181818;
+            color: #fff;
+            font: inherit;
+        }
+
+        .reel-caption textarea:focus {
+            border-color: #555;
+        }
+        
+        .creator-actions {
+            width: min(100%, 340px);
+            margin: 18px auto 0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .creator-actions button {
+            flex: 1;
+            height: 42px;
+            border: 0;
+            border-radius: 9px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .back-button {
+            background: #292929;
+            color: #fff;
+        }
+
+        .next-button {
+            background: #0095f6;
+            color: #fff;
+        }
+
+        .next-button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 800px) {
+            .reel-creator {
+                grid-template-columns: 1fr;
+            }
+
+            .reel-upload-side {
+                min-height: 430px;
+                border-right: 0;
+                border-bottom: 1px solid #292929;
+            }
+
+            .upload-box {
+                min-height: 360px;
+            }
+
+            .creator-preview-side {
+                padding-top: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="create-reel-page">
+
+    <header class="create-reel-header">
+        <h1 class="create-reel-title">Create reel</h1>
+
+        <button
+            type="button"
+            class="create-reel-close"
+            aria-label="Close"
+            onclick="window.location.href='/reels'"
+        >
+            ×
+        </button>
+    </header>
+
+    <main class="create-reel-main">
+
+        <section class="reel-creator">
+
+            <div class="reel-upload-side">
+
+                <div class="upload-box">
+
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+                            <path d="M8 5l2-2h4l2 2"></path>
+                            <circle cx="12" cy="12" r="4"></circle>
+                        </svg>
+                    </div>
+
+                    <h2>Create a reel</h2>
+
+                    <p>
+                        Choose a video from your device to get started.
+                    </p>
+
+                    <label class="select-video" for="reelVideoInput">
+                        Select video
+                    </label>
+
+                    <input
+                        id="reelVideoInput"
+                        type="file"
+                        accept="video/*"
+                    >
+
+                </div>
+
+            </div>
+
+            <div class="creator-preview-side">
+
+                <h2 class="preview-title">Preview</h2>
+
+                <div class="video-preview">
+    <div class="empty-preview" id="emptyPreview">
+        Your video preview will appear here.
+    </div>
+
+    <video
+        id="reelPreview"
+        controls
+        playsinline
+        style="display:none;"
+    ></video>
+</div>
+
+<div
+    id="coverControls"
+    class="reel-cover-controls"
+    hidden
+>
+    <div class="reel-cover-header">
+        <strong>Choose cover</strong>
+        <span id="coverTimeLabel">0:00</span>
+    </div>
+
+    <input
+        type="range"
+        id="coverRange"
+        min="0"
+        max="100"
+        value="0"
+        step="0.1"
+    >
+
+    <canvas
+        id="coverCanvas"
+        hidden
+    ></canvas>
+
+    <div class="reel-cover-preview">
+        <img
+            id="coverImage"
+            alt="Selected Reel cover"
+        >
+    </div>
+
+    <button
+        type="button"
+        id="coverPreviewButton"
+        class="cover-preview-button"
+    >
+        Choose this frame
+    </button>
+</div>
+
+                <div class="reel-caption">
+
+                    <label for="reelCaption">
+                        Caption
+                    </label>
+
+                    <textarea
+                        id="reelCaption"
+                        maxlength="2200"
+                        placeholder="Write a caption..."
+                    ></textarea>
+                <button
+    type="button"
+    id="musicButton"
+    class="reel-music-button"
+>
+    🎵 Add music
+</button>
+<div
+    id="musicPicker"
+    class="reel-music-picker"
+    hidden
+>
+    <div class="reel-music-search">
+        <input
+            type="text"
+            id="musicSearch"
+            placeholder="Search music"
+            autocomplete="off"
+        >
+    </div>
+
+    <div class="reel-music-list">
+
+        <button
+            type="button"
+            class="reel-music-option"
+            data-music-name=""
+        >
+            <strong>No music</strong>
+            <small>Original audio</small>
+        </button>
+
+        {% for name, music in music_library.items() %}
+            <button
+                type="button"
+                class="reel-music-option"
+                data-music-name="{{ name }}"
+                data-music-file="{{ music.filename }}"
+            >
+                <strong>{{ name }}</strong>
+                <small>{{ music.artist }}</small>
+            </button>
+        {% endfor %}
+
+    </div>
+</div>
+
+<audio id="musicPreview" controls hidden></audio>
+
+<div
+    id="musicTrimControls"
+    class="music-trim-controls"
+    hidden
+>
+    <div class="music-trim-title">
+        Choose the part of the song
+    </div>
+
+    <div class="music-trim-info">
+        <span>
+            Start: <strong id="musicStartTime">0:00</strong>
+        </span>
+
+        <span>
+            End: <strong id="musicEndTime">0:00</strong>
+        </span>
+    </div>
+
+    <input
+        type="range"
+        id="musicStartRange"
+        min="0"
+        max="100"
+        value="0"
+        step="0.1"
+    >
+
+    <input
+        type="range"
+        id="musicEndRange"
+        min="0"
+        max="100"
+        value="100"
+        step="0.1"
+    >
+
+    <button
+        type="button"
+        id="musicTrimPreview"
+    >
+        ▶ Preview selected part
+    </button>
+</div>
+<div
+    id="audioControls"
+    class="reel-audio-controls"
+    hidden
+>
+    <div class="reel-audio-title">
+        Audio controls
+    </div>
+
+    <label for="originalAudioVolume">
+        Original audio
+        <strong id="originalAudioValue">100%</strong>
+    </label>
+
+    <input
+        type="range"
+        id="originalAudioVolume"
+        min="0"
+        max="100"
+        value="100"
+    >
+
+    <label for="musicVolume">
+        Music
+        <strong id="musicVolumeValue">100%</strong>
+    </label>
+
+    <input
+        type="range"
+        id="musicVolume"
+        min="0"
+        max="100"
+        value="100"
+    >
+</div>
+
+</div>
+ 
+                                
+                </div>
+
+                <div class="creator-actions">
+
+                    <button
+                        type="button"
+                        class="back-button"
+                        onclick="window.location.href='/reels'"
+                    >
+                        Back
+                    </button>
+
+                    <button
+                        type="button"
+                        class="next-button"
+                        id="nextButton"
+                        disabled
+                    >
+                        Next
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+const videoInput = document.getElementById("reelVideoInput");
+const preview = document.getElementById("reelPreview");
+const emptyPreview = document.getElementById("emptyPreview");
+const nextButton = document.getElementById("nextButton");
+
+const coverControls = document.getElementById("coverControls");
+const coverRange = document.getElementById("coverRange");
+const coverCanvas = document.getElementById("coverCanvas");
+const coverImage = document.getElementById("coverImage");
+const coverTimeLabel = document.getElementById("coverTimeLabel");
+const coverPreviewButton = document.getElementById("coverPreviewButton");
+
+let selectedCoverData = "";
+
+let selectedVideo = null;
+
+videoInput.addEventListener("change", () => {
+    const file = videoInput.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    selectedVideo = file;
+
+    const videoUrl = URL.createObjectURL(file);
+
+    preview.src = videoUrl;
+    preview.style.display = "block";
+    emptyPreview.style.display = "none";
+    
+    preview.addEventListener(
+    "loadedmetadata",
+    () => {
+        audioControls.hidden = false;
+        coverRange.min = 0;
+        coverRange.max = preview.duration;
+        coverRange.value = 0;
+        coverControls.hidden = false;
+    },
+    { once: true }
+);
+
+nextButton.disabled = false;
+});
+coverRange.addEventListener("input", () => {
+    const selectedTime = Number(coverRange.value);
+
+    preview.currentTime = selectedTime;
+
+    const seconds = Math.floor(selectedTime);
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
+
+    coverTimeLabel.textContent =
+        `${minutes}:${String(remaining).padStart(2, "0")}`;
+});
+
+preview.addEventListener("seeked", () => {
+    if (coverControls.hidden) {
+        return;
+    }
+
+    if (!preview.videoWidth || !preview.videoHeight) {
+        return;
+    }
+
+    coverCanvas.width = preview.videoWidth;
+    coverCanvas.height = preview.videoHeight;
+
+    const context = coverCanvas.getContext("2d");
+
+    context.drawImage(
+        preview,
+        0,
+        0,
+        coverCanvas.width,
+        coverCanvas.height
+    );
+
+    selectedCoverData =
+        coverCanvas.toDataURL("image/jpeg", 0.9);
+
+    coverImage.src = selectedCoverData;
+});
+    
+nextButton.addEventListener("click", async () => {
+    if (!selectedVideo) {
+        return;
+    }
+
+    nextButton.disabled = true;
+    nextButton.textContent = "Uploading...";
+
+    const formData = new FormData();
+
+    formData.append("video", selectedVideo);
+    formData.append(
+    "cover_data",
+    selectedCoverData
+    );
+
+    const captionInput = document.getElementById("reelCaption");
+
+    formData.append(
+    "caption",
+    captionInput ? captionInput.value.trim() : ""
+    );
+   const selectedMusic = document.querySelector(
+    ".reel-music-option.selected"
+   );
+
+   formData.append(
+   "music_name",
+   selectedMusic ? selectedMusic.dataset.musicName : ""
+   );
+
+   formData.append(
+       "music_start",
+       selectedMusic && musicTrimControls && !musicTrimControls.hidden
+           ? musicStartRange.value
+           : ""
+   );
+
+   formData.append(
+       "music_end",
+       selectedMusic && musicTrimControls && !musicTrimControls.hidden
+           ? musicEndRange.value
+           : ""
+   );
+   formData.append(
+    "original_volume",
+    originalAudioVolume.value
+   );
+
+   formData.append(
+    "music_volume",
+    musicVolume.value
+   );
+    try {
+        const response = await fetch("/reels/draft", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Upload failed.");
+        }
+
+        console.log("Draft saved:", data);
+
+const publishResponse = await fetch(
+    `/reels/draft/${data.draft_id}/publish`,
+    {
+        method: "POST"
+    }
+);
+
+if (!publishResponse.ok) {
+    throw new Error("Could not publish the Reel.");
+}
+
+window.location.href = "/reels";
+
+    } catch (error) {
+        console.error("Reel upload error:", error);
+
+        alert(error.message || "Something went wrong.");
+
+        nextButton.disabled = false;
+        nextButton.textContent = "Next";
+    }
+});
+
+const musicButton = document.getElementById("musicButton");
+const musicPicker = document.getElementById("musicPicker");
+const musicPreview = document.getElementById("musicPreview");
+const audioControls =
+    document.getElementById("audioControls");
+
+const originalAudioVolume =
+    document.getElementById("originalAudioVolume");
+
+const musicVolume =
+    document.getElementById("musicVolume");
+
+const originalAudioValue =
+    document.getElementById("originalAudioValue");
+
+const musicVolumeValue =
+    document.getElementById("musicVolumeValue");
+function updateAudioVolumes() {
+    const originalVolume =
+        Number(originalAudioVolume.value) / 100;
+
+    const selectedMusicVolume =
+        Number(musicVolume.value) / 100;
+
+    preview.volume = originalVolume;
+    musicPreview.volume = selectedMusicVolume;
+
+    originalAudioValue.textContent =
+        `${originalAudioVolume.value}%`;
+
+    musicVolumeValue.textContent =
+        `${musicVolume.value}%`;
+}
+
+originalAudioVolume.addEventListener(
+    "input",
+    updateAudioVolumes
+);
+
+musicVolume.addEventListener(
+    "input",
+    updateAudioVolumes
+);
+
+updateAudioVolumes();
+const musicOptions = document.querySelectorAll(".reel-music-option");
+
+const musicSearch = document.getElementById("musicSearch");
+
+if (musicSearch) {
+    const updateMusicList = () => {
+        const searchTerm = musicSearch.value.toLowerCase().trim();
+        let visibleCount = 0;
+        const maxInitialSongs = 10;
+
+        musicOptions.forEach((option) => {
+            const musicName =
+                option.dataset.musicName.toLowerCase();
+
+            const artist =
+                option.querySelector("small")?.textContent.toLowerCase() || "";
+
+            const matches =
+                !searchTerm ||
+                musicName.includes(searchTerm) ||
+                artist.includes(searchTerm);
+
+            if (!matches) {
+                option.hidden = true;
+                return;
+            }
+
+            if (searchTerm || visibleCount < maxInitialSongs) {
+                option.hidden = false;
+                visibleCount++;
+            } else {
+                option.hidden = true;
+            }
+        });
+    };
+
+    updateMusicList();
+
+    musicSearch.addEventListener("input", updateMusicList);
+}
+
+const musicTrimControls = document.getElementById("musicTrimControls");
+const musicStartRange = document.getElementById("musicStartRange");
+const musicEndRange = document.getElementById("musicEndRange");
+const musicStartTime = document.getElementById("musicStartTime");
+const musicEndTime = document.getElementById("musicEndTime");
+const musicTrimPreview = document.getElementById("musicTrimPreview");
+
+let musicTrimTimer = null;
+
+function formatMusicTime(seconds) {
+    if (!Number.isFinite(seconds)) {
+        return "0:00";
+    }
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+
+    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
+function updateMusicTrimLabels() {
+    musicStartTime.textContent =
+        formatMusicTime(Number(musicStartRange.value));
+
+    musicEndTime.textContent =
+        formatMusicTime(Number(musicEndRange.value));
+}
+
+musicOptions.forEach((option) => {
+    option.addEventListener("click", () => {
+        const musicName = option.dataset.musicName;
+        const musicFile = option.dataset.musicFile;
+
+        musicOptions.forEach((item) => {
+            item.classList.remove("selected");
+        });
+
+        option.classList.add("selected");
+
+        if (!musicName) {
+            musicPreview.pause();
+            musicPreview.removeAttribute("src");
+            musicPreview.hidden = true;
+
+            musicTrimControls.hidden = true;
+            return;
+        }
+
+        const musicUrl =
+            `/static/uploads/story_music/${encodeURIComponent(musicFile)}`;
+
+        musicPreview.src = musicUrl;
+        musicPreview.hidden = false;
+
+        musicPreview.addEventListener(
+            "loadedmetadata",
+            () => {
+                const duration = musicPreview.duration;
+
+                musicStartRange.min = 0;
+                musicStartRange.max = duration;
+                musicStartRange.value = 0;
+
+                musicEndRange.min = 0;
+                musicEndRange.max = duration;
+                musicEndRange.value = duration;
+
+                updateMusicTrimLabels();
+
+                musicTrimControls.hidden = false;
+            },
+            { once: true }
+        );
+
+        musicPreview.play();
+    });
+});
+
+musicStartRange.addEventListener("input", () => {
+    let start = Number(musicStartRange.value);
+    const end = Number(musicEndRange.value);
+
+    if (start >= end) {
+        start = Math.max(0, end - 0.1);
+        musicStartRange.value = start;
+    }
+
+    updateMusicTrimLabels();
+});
+
+musicEndRange.addEventListener("input", () => {
+    let end = Number(musicEndRange.value);
+    const start = Number(musicStartRange.value);
+
+    if (end <= start) {
+        end = Math.min(
+            musicPreview.duration,
+            start + 0.1
+        );
+
+        musicEndRange.value = end;
+    }
+
+    updateMusicTrimLabels();
+});
+
+musicTrimPreview.addEventListener("click", () => {
+    const start = Number(musicStartRange.value);
+    const end = Number(musicEndRange.value);
+
+    clearInterval(musicTrimTimer);
+
+    musicPreview.currentTime = start;
+    musicPreview.play();
+
+    musicTrimTimer = setInterval(() => {
+        if (musicPreview.currentTime >= end) {
+            musicPreview.pause();
+            clearInterval(musicTrimTimer);
+        }
+    }, 50);
+});
+
+if (musicButton && musicPicker) {
+    musicButton.addEventListener("click", () => {
+        musicPicker.hidden = !musicPicker.hidden;
+    });
+}
+
+</script>
+
+</body>
+</html>

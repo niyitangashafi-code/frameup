@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reel Drafts • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* FRAMEUP — REEL DRAFTS PAGE */
+
+        .frameup-drafts-page {
+            margin-left: 245px;
+            min-height: 100vh;
+            padding: 42px 50px;
+            background: var(--bg, #fff);
+        }
+
+        .frameup-drafts-header {
+            max-width: 1100px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .frameup-drafts-title {
+            margin: 0;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .frameup-drafts-subtitle {
+            margin: 7px 0 0;
+            opacity: .65;
+        }
+
+        .frameup-drafts-create {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            background: #111;
+            color: #fff;
+        }
+
+        .frameup-drafts-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fill, minmax(230px, 1fr));
+            gap: 24px;
+        }
+
+        .frameup-draft-card {
+            overflow: hidden;
+            border-radius: 16px;
+            background: rgba(128, 128, 128, .08);
+            border: 1px solid rgba(128, 128, 128, .18);
+        }
+
+        .frameup-draft-media {
+            position: relative;
+            aspect-ratio: 9 / 16;
+            background: #111;
+            overflow: hidden;
+        }
+
+        .frameup-draft-media video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        .frameup-draft-label {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(0,0,0,.72);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .frameup-draft-info {
+            padding: 15px;
+        }
+
+        .frameup-draft-caption {
+            margin: 0 0 8px;
+            font-weight: 650;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .frameup-draft-meta {
+            margin: 0;
+            font-size: 12px;
+            opacity: .6;
+        }
+
+        .frameup-draft-actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 14px;
+        }
+
+        .frameup-draft-open,
+        .frameup-draft-delete {
+            flex: 1;
+            border: 0;
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .frameup-draft-open {
+            background: #111;
+            color: #fff;
+        }
+
+        .frameup-draft-delete {
+            background: rgba(220, 50, 50, .12);
+            color: #c62828;
+        }
+
+        .frameup-drafts-empty {
+            max-width: 520px;
+            margin: 100px auto;
+            text-align: center;
+        }
+
+        .frameup-drafts-empty-icon {
+            font-size: 58px;
+            margin-bottom: 18px;
+        }
+
+        .frameup-drafts-empty h2 {
+            margin: 0 0 8px;
+        }
+
+        .frameup-drafts-empty p {
+            margin: 0 0 22px;
+            opacity: .65;
+        }
+
+        @media (max-width: 800px) {
+            .frameup-drafts-page {
+                margin-left: 0;
+                padding: 25px 16px 90px;
+            }
+
+            .frameup-drafts-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .frameup-drafts-create {
+                width: 100%;
+            }
+
+            .frameup-drafts-grid {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calls.css') }}">
+</head>
+
+<body class="{{ theme }}">
+
+{% include "sidebar.html" %}
+
+<main class="frameup-drafts-page">
+
+    <header class="frameup-drafts-header">
+        <div>
+            <h1 class="frameup-drafts-title">Reel Drafts</h1>
+            <p class="frameup-drafts-subtitle">
+                Your unfinished Reels are saved here.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('create_reel') }}"
+            class="frameup-drafts-create"
+        >
+            + Create Reel
+        </a>
+    </header>
+
+    {% if drafts %}
+
+    <section class="frameup-drafts-grid">
+
+        {% for draft in drafts %}
+
+        <article class="frameup-draft-card">
+
+            <div class="frameup-draft-media">
+
+                <video
+                    src="{{ url_for(
+                        'static',
+                        filename='uploads/reels/drafts/' +
+                        draft['video_filename']
+                    ) }}"
+                    {% if draft['cover_filename'] %}
+                    poster="{{ url_for(
+                        'static',
+                        filename='uploads/reels/covers/' +
+                        draft['cover_filename']
+                    ) }}"
+                    {% endif %}
+                    muted
+                    playsinline
+                    preload="metadata"
+                    controls
+                ></video>
+
+                <span class="frameup-draft-label">
+                    Draft
+                </span>
+
+            </div>
+
+            <div class="frameup-draft-info">
+
+                {% if draft['caption'] %}
+                    <p class="frameup-draft-caption">
+                        {{ draft['caption'] }}
+                    </p>
+                {% else %}
+                    <p class="frameup-draft-caption">
+                        Untitled Reel
+                    </p>
+                {% endif %}
+
+                <p class="frameup-draft-meta">
+                    Saved {{ draft['updated_at'] or draft['created_at'] }}
+                </p>
+
+                {% if draft['music_filename'] %}
+                    <p class="frameup-draft-meta">
+                        ♪ Music selected
+                    </p>
+                {% else %}
+                    <p class="frameup-draft-meta">
+                        ♪ Original audio
+                    </p>
+                {% endif %}
+
+                <div class="frameup-draft-actions">
+
+                    <a
+                        href="{{ url_for(
+                            'open_reel_draft',
+                            draft_id=draft['id']
+                        ) }}"
+                        class="frameup-draft-open"
+                    >
+                        Continue
+                    </a>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'delete_reel_draft',
+                            draft_id=draft['id']
+                        ) }}"
+                        onsubmit="return confirm('Delete this Reel draft?');"
+                    >
+                        <button
+                            type="submit"
+                            class="frameup-draft-delete"
+                        >
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </section>
+
+    {% else %}
+
+    <section class="frameup-drafts-empty">
+
+        <div class="frameup-drafts-empty-icon">
+            📝
+        </div>
+
+        <h2>No Reel drafts yet</h2>
+
+        <p>
+            Save an unfinished Reel and it will appear here.
+        </p>
+
+        <a
+            href="{{ url_for('create_reel') }}"
+            class="frameup-drafts-create"
+        >
+            Create your first Reel
+        </a>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+{% include "global_call.html" %}
+    <script src="{{ url_for('static', filename='js/calls.js') }}"></script>
+</body>
+</html>

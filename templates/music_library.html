@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FrameUp Music</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            color: #111;
+        }
+
+        .music-page {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .music-header {
+            margin-bottom: 25px;
+        }
+
+        .music-header h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .music-header p {
+            margin: 0;
+            color: #777;
+        }
+
+        .music-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .music-card {
+            background: white;
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .music-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 14px;
+            background: #111;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            flex-shrink: 0;
+        }
+
+        .music-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .music-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .music-artist {
+            color: #777;
+            font-size: 14px;
+        }
+
+        audio {
+            width: 280px;
+            max-width: 100%;
+        }
+
+        .empty {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            color: #777;
+        }
+
+        @media (max-width: 700px) {
+            .music-card {
+                flex-wrap: wrap;
+            }
+
+            .music-info {
+                width: calc(100% - 75px);
+            }
+
+            audio {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="music-page">
+
+    <div class="music-header">
+        <h1>🎵 FrameUp Music</h1>
+        <p>Choose music for your FrameUp Stories.</p>
+    </div>
+
+    <div class="music-list">
+
+        {% if music_library %}
+
+            {% for music_name, music_info in music_library.items() %}
+
+                <div class="music-card">
+
+                    <div class="music-icon">
+                        🎵
+                    </div>
+
+                    <div class="music-info">
+
+                        <div class="music-name">
+                            {{ music_name }}
+                        </div>
+
+                        <div class="music-artist">
+                            {{ music_info.artist }}
+                        </div>
+
+                    </div>
+
+                    <audio
+                        controls
+                        preload="none"
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/story_music/' + music_info.filename
+                        ) }}">
+                    </audio>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                No music has been added to FrameUp yet.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

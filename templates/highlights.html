@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story Archive • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile.css') }}?v=3">
+</head>
+
+<body class="{{ theme }}">
+
+<div class="frameup-archive-page">
+
+    <div class="frameup-archive-panel">
+
+        <header class="frameup-archive-header">
+
+            <a href="/profile/{{ username }}" class="frameup-archive-back">
+                ←
+            </a>
+
+            <h1>Story Archive</h1>
+
+            <button type="button"
+                    class="frameup-archive-next"
+                    id="archiveNext"
+                    disabled>
+                Next
+            </button>
+
+        </header>
+
+        <main class="frameup-archive-content">
+
+            {% if stories %}
+
+                <div class="frameup-archive-grid">
+
+                    {% for story in stories %}
+
+                    <label class="frameup-archive-item">
+
+                        <input
+                            type="checkbox"
+                            name="story_ids"
+                            value="{{ story['id'] }}"
+                        >
+
+                        <div class="frameup-archive-media">
+
+                            {% if story["media_type"] == "video" %}
+
+                                <video
+                                    muted
+                                    preload="metadata"
+                                    playsinline>
+                                    <source src="{{ url_for(
+                                        'static',
+                                        filename='uploads/stories/' + story['media_filename']
+                                    ) }}">
+                                </video>
+
+                                <span class="frameup-archive-video-icon">
+                                    ▶
+                                </span>
+
+                            {% else %}
+
+                                <img
+                                    src="{{ url_for(
+                                        'static',
+                                        filename='uploads/stories/' + story['media_filename']
+                                    ) }}"
+                                    alt="Story"
+                                >
+
+                            {% endif %}
+
+                            <span class="frameup-archive-check">
+                                ✓
+                            </span>
+
+                        </div>
+
+                        <span class="frameup-archive-date">
+                            {{ story["created_at"][:10] }}
+                        </span>
+
+                    </label>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="frameup-archive-empty">
+
+                    <h2>Your Story Archive</h2>
+
+                    <p>
+                        Stories you share will appear here after they expire.
+                    </p>
+
+                    <a href="/stories">
+                        Create a Story
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+const checkboxes = Array.from(
+    document.querySelectorAll(
+        '.frameup-archive-item input[type="checkbox"]'
+    )
+);
+
+const nextButton = document.getElementById("archiveNext");
+
+function updateSelection() {
+    const selected = checkboxes.filter(
+        checkbox => checkbox.checked
+    );
+
+    nextButton.disabled = selected.length === 0;
+}
+
+checkboxes.forEach(checkbox => {
+    checkbox.addEventListener("change", updateSelection);
+});
+
+nextButton?.addEventListener("click", function () {
+
+    const selected = checkboxes
+        .filter(checkbox => checkbox.checked)
+        .map(checkbox => checkbox.value);
+
+    if (!selected.length) return;
+
+    const params = new URLSearchParams();
+
+    selected.forEach(id => {
+        params.append("story_ids", id);
+    });
+
+    window.location.href =
+        "/highlights/create?" + params.toString();
+
+});
+</script>
+
+</body>
+</html>

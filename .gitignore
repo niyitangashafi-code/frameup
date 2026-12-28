@@ -1,0 +1,76 @@
+# Private environment settings
+.env
+.env.*
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Databases and backups
+*.db
+*.sqlite3
+*.bak
+
+# Uploaded user media
+static/uploads/
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+
+# Development backups
+*.backup*
+*.before-*
+*.save*
+app-before-*
+app_before*
+*-before-*
+
+# Temporary files
+*.tmp
+*.swp
+*backup*.py
+
+# SSL certificates and private keys
+certs/
+*.pem
+*.key
+
+# Accidental environment file
+,env
+
+# Official website development backups
+website/*.before-*
+
+# Accidental empty files
+.arrow,
+.story-button,
+.story-reply-bar
+.story-slide,
+a
+a.profile-stat-link
+database.db
+div,
+frameup.db
+h2
+span
+span:first-child
+users.db
+
+# Python app development backups
+app.py.before_*
+
+# Development backup files
+*_before_*
+*.before_*
+*_backup*
+*.old*
+*.BROKEN*
+*.bad*
+*.backup*
+*-backup*
+*backup*
+templates/messages-empty-*.html

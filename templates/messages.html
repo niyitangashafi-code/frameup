@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Messages • FrameUp</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/messages.css') }}">
+</head>
+
+<body class="{{ theme }}">
+
+    <div class="frameup-messages-page">
+
+        <aside class="frameup-messages-sidebar">
+
+            <div class="frameup-messages-header">
+                <h1>Messages</h1>
+
+                <button type="button"
+                        class="frameup-compose-button"
+                        id="frameupNewGroupButton"
+                        aria-label="New group">
+                    ✎
+                </button>
+            </div>
+
+            <div class="frameup-messages-search">
+                <span class="frameup-search-icon">⌕</span>
+                <input
+                    id="frameupMessageSearch"
+                    type="search"
+                    placeholder="Search"
+                    aria-label="Search messages"
+                    autocomplete="off">
+            </div>
+
+            <section class="frameup-notes">
+
+    <div class="frameup-notes-heading">
+        <span>Notes</span>
+        <button type="button" id="frameupYourNoteButton">Your note</button>
+    </div>
+
+    <div class="frameup-notes-list">
+
+        <!-- YOUR PROFILE — ALWAYS FIRST -->
+
+        <div class="frameup-note-item frameup-your-note-item">
+
+            {% if current_user['note'] %}
+                <div class="frameup-note-bubble">
+                    {{ current_user['note'] }}
+                </div>
+            {% endif %}
+
+            <div class="frameup-note-avatar">
+
+                {% if current_user['profile_picture'] %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/profile/' + current_user['profile_picture']) }}"
+                        alt="{{ current_user['username'] }}">
+                {% else %}
+                    <span class="frameup-default-avatar" aria-hidden="true">
+                        <span class="frameup-default-avatar-head"></span>
+                        <span class="frameup-default-avatar-body"></span>
+                    </span>
+                {% endif %}
+
+            </div>
+
+            <div class="frameup-note-info">
+                <strong>Your note</strong>
+            </div>
+
+        </div>
+
+
+        <!-- OTHER USERS' NOTES -->
+
+        {% for note in notes %}
+
+            {% if note['username'] != current_user['username'] %}
+
+                <div class="frameup-note-item">
+
+                    <div class="frameup-note-bubble">
+                        {{ note['note'] }}
+                    </div>
+
+                    <div class="frameup-note-avatar">
+
+                        {% if note['profile_picture'] %}
+                            <img
+                                src="{{ url_for('static', filename='uploads/profile/' + note['profile_picture']) }}"
+                                alt="{{ note['username'] }}">
+                        {% else %}
+                            <span class="frameup-default-avatar" aria-hidden="true">
+                                <span class="frameup-default-avatar-head"></span>
+                                <span class="frameup-default-avatar-body"></span>
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="frameup-note-info">
+                        <strong>{{ note['username'] }}</strong>
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<div class="frameup-new-message-modal" id="frameupNewMessageModal" aria-hidden="true">
+    <div class="frameup-new-message-backdrop" id="frameupNewMessageBackdrop"></div>
+
+    <div class="frameup-new-message-dialog" role="dialog" aria-modal="true">
+
+        <div class="frameup-new-message-header">
+            <button type="button" id="frameupNewMessageCancel">Cancel</button>
+            <strong>Choose FrameUp users to talk to</strong>
+            <span></span>
+        </div>
+
+        <div class="frameup-new-message-search">
+            <strong>To:</strong>
+            <input
+                type="search"
+                id="frameupNewMessageSearch"
+                placeholder="Search FrameUp users..."
+                autocomplete="off">
+        </div>
+
+        <div class="frameup-new-message-results" id="frameupNewMessageResults">
+            <div class="frameup-new-message-empty">
+                Search for people to message
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="frameup-note-modal" id="frameupNoteModal" aria-hidden="true">
+    <div class="frameup-note-backdrop" id="frameupNoteBackdrop"></div>
+
+    <div class="frameup-note-dialog" role="dialog" aria-modal="true">
+
+        <div class="frameup-note-dialog-header">
+            <button type="button" id="frameupNoteCancel">Cancel</button>
+            <strong>New note</strong>
+            <button type="submit" form="frameupNoteForm" id="frameupNoteShare">
+                Share
+            </button>
+        </div>
+
+        <form id="frameupNoteForm" method="POST" action="{{ url_for('update_note') }}">
+
+            <div class="frameup-note-dialog-user">
+                <div class="frameup-note-dialog-avatar">
+                    {% if current_user['profile_picture'] %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/profile/' + current_user['profile_picture']) }}"
+                            alt="{{ current_user['username'] }}">
+                    {% else %}
+                        <span class="frameup-default-avatar" aria-hidden="true">
+                            <span class="frameup-default-avatar-head"></span>
+                            <span class="frameup-default-avatar-body"></span>
+                        </span>
+                    {% endif %}
+                </div>
+
+                <strong>{{ current_user['username'] }}</strong>
+            </div>
+
+            <textarea
+                id="frameupNoteInput"
+                name="note"
+                maxlength="60"
+                placeholder="Share a thought..."
+                autocomplete="off"></textarea>
+
+            <div class="frameup-note-counter">
+                <span id="frameupNoteCount">0</span>/60
+            </div>
+
+        </form>
+
+    </div>
+</div>
+            <section class="frameup-conversations">
+
+                <div class="frameup-conversations-title">
+                    Messages
+                </div>
+
+                {% for group in groups %}
+                    <a href="{{ url_for('chat_group', group_id=group['id']) }}"
+                       class="frameup-conversation frameup-group-conversation">
+
+                        <div class="frameup-conversation-avatar-wrap frameup-group-avatar-wrap">
+                            <div class="frameup-group-avatar">
+                                <span>{{ group['name'][0]|upper }}</span>
+                            </div>
+                        </div>
+
+                        <div class="frameup-conversation-content">
+                            <strong>
+                                {{ group['name'] }}
+                            </strong>
+
+                            {% if group['last_message_content'] %}
+                                <span>{{ group['last_message_content'] }}</span>
+                            {% else %}
+                                <span>Start the group conversation</span>
+                            {% endif %}
+                        </div>
+
+                        {% if group['last_message_at'] %}
+                            <time>{{ group['last_message_at'][:10] }}</time>
+                        {% endif %}
+
+                    </a>
+                {% endfor %}
+
+                {% for user in users %}
+                    <a href="{{ url_for('chat', user_id=user['id']) }}"
+                       class="frameup-conversation{% if user['unread_count'] %} is-unread{% endif %}">
+
+                        <div class="frameup-conversation-avatar-wrap">
+                            <div class="frameup-conversation-avatar">
+                                {% if user['profile_picture'] %}
+                                    <img src="{{ url_for('static', filename='uploads/profile/' + user['profile_picture']) }}"
+                                         alt="{{ user['username'] }}">
+                                {% else %}
+                                    <span class="frameup-default-avatar" aria-hidden="true">
+                                        <span class="frameup-default-avatar-head"></span>
+                                        <span class="frameup-default-avatar-body"></span>
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if user['is_online'] %}
+                                <span class="frameup-online-dot"
+                                      aria-label="Online"></span>
+                            {% endif %}
+                        </div>
+
+                        <div class="frameup-conversation-content">
+                            <strong>
+                                {{ user['username'] }}
+                            </strong>
+
+                            {% if user['story_reply_count'] %}
+                            <span>Replied to your story</span>
+                            {% elif user['unread_count'] %}
+                            <span>{{ user['last_message_content'] or 'New message' }}</span>
+                            {% elif user['last_message_content'] %}
+                            <span>{{ user['last_message_content'] }}</span>
+                            {% else %}
+                            <span>start a conversation</span>
+                            {% endif %}
+                        </div>
+
+                        {% if user['is_online'] %}
+                            <time>Active now</time>
+                        {% elif user['last_message_at'] %}
+                            <time>{{ user['last_message_at'][:10] }}</time>
+                        {% endif %}
+
+                    </a>
+                {% endfor %}
+
+
+
+            </section>
+
+        </aside>
+
+        <main class="frameup-messages-main">
+
+            <div class="frameup-empty-chat">
+
+                <div class="frameup-empty-chat-icon">
+                    <span>➤</span>
+                </div>
+
+                <h2>Your Messages</h2>
+
+                <p>
+                    Send private messages to people on FrameUp.
+                </p>
+
+                <a href="{{ url_for('chat', user_id=users[0]['id']) }}" class="frameup-start-message">
+                    Send message
+                </a>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const search = document.getElementById("frameupMessageSearch");
+    const conversations = document.querySelectorAll(".frameup-conversation");
+
+    if (!search) return;
+
+    search.addEventListener("input", function () {
+        const query = search.value.trim().toLowerCase();
+
+        conversations.forEach(function (conversation) {
+            const username =
+                conversation
+                    .querySelector(".frameup-conversation-content strong")
+                    ?.textContent
+                    .trim()
+                    .toLowerCase() || "";
+
+            conversation.style.display =
+                !query || username.includes(query)
+                    ? "flex"
+                    : "none";
+        });
+    });
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const composeButton =
+        document.querySelector(".frameup-compose-button");
+
+    const search =
+        document.getElementById("frameupMessageSearch");
+
+    if (!composeButton || !search) return;
+
+    const newMessageModal =
+        document.getElementById("frameupNewMessageModal");
+
+    const newMessageCancel =
+        document.getElementById("frameupNewMessageCancel");
+
+    const newMessageBackdrop =
+        document.getElementById("frameupNewMessageBackdrop");
+
+    function openNewMessageModal() {
+        if (!newMessageModal) return;
+
+        newMessageModal.classList.add("is-open");
+        newMessageModal.setAttribute("aria-hidden", "false");
+
+        const newMessageSearch =
+            document.getElementById("frameupNewMessageSearch");
+
+        if (newMessageSearch) {
+            newMessageSearch.value = "";
+            newMessageSearch.focus();
+        }
+
+        selectedNewMessageUsers.clear();
+        updateNewMessageNextButton();
+    }
+
+    function closeNewMessageModal() {
+        if (!newMessageModal) return;
+
+        newMessageModal.classList.remove("is-open");
+        newMessageModal.setAttribute("aria-hidden", "true");
+    }
+
+    composeButton.addEventListener("click", function () {
+        openNewMessageModal();
+    });
+
+    if (newMessageCancel) {
+        newMessageCancel.addEventListener("click", closeNewMessageModal);
+    }
+
+    if (newMessageBackdrop) {
+        newMessageBackdrop.addEventListener("click", closeNewMessageModal);
+    }
+
+    const newMessageSearch =
+        document.getElementById("frameupNewMessageSearch");
+
+    const newMessageResults =
+        document.getElementById("frameupNewMessageResults");
+
+    let newMessageSearchTimer = null;
+    let selectedNewMessageUsers = new Set();
+
+    function updateNewMessageNextButton() {
+        let button = document.getElementById("frameupNewMessageNext");
+
+        if (!button) {
+            const header = document.querySelector(".frameup-new-message-header");
+            if (!header) return;
+
+            button = document.createElement("button");
+            button.type = "button";
+            button.id = "frameupNewMessageNext";
+            button.textContent = "Next";
+            button.style.cssText =
+                "border:0;background:none;color:#0095f6;font-weight:600;font-size:14px;cursor:pointer;";
+
+            header.appendChild(button);
+        }
+
+        button.style.visibility =
+            selectedNewMessageUsers.size ? "visible" : "hidden";
+
+        button.textContent =
+            selectedNewMessageUsers.size
+                ? "Next (" + selectedNewMessageUsers.size + ")"
+                : "Next";
+    }
+
+    function renderNewMessageResults(users) {
+        if (!newMessageResults) return;
+
+        if (!users.length) {
+            newMessageResults.innerHTML =
+                '<div class="frameup-new-message-empty">No users found</div>';
+            return;
+        }
+
+        newMessageResults.innerHTML = users.map(function (user) {
+            const initial = (user.username || "?").charAt(0).toUpperCase();
+            const selected = selectedNewMessageUsers.has(String(user.id));
+
+            return `
+                <button type="button"
+                        class="frameup-new-message-user${selected ? " is-selected" : ""}"
+                        data-user-id="${user.id}"
+                        style="width:100%;border:0;background:none;text-align:left;cursor:pointer;">
+                    <span class="frameup-new-message-check"
+                          aria-hidden="true"
+                          style="margin-left:auto;order:3;width:22px;height:22px;border:1.5px solid #777;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        ${selected ? "✓" : ""}
+                    </span>
+                    <div class="frameup-new-message-avatar">
+                        ${user.profile_picture
+                            ? `<img src="/static/uploads/profile/${user.profile_picture}" alt="">`
+                            : `<span>${initial}</span>`}
+                    </div>
+
+                    <div class="frameup-new-message-user-info">
+                        <strong>
+                            ${user.username}
+                            ${user.is_verified || user.is_blue_verified
+                                ? '<span class="frameup-new-message-verified">✓</span>'
+                                : ''}
+                        </strong>
+
+                        ${user.name
+                            ? `<span>${user.name}</span>`
+                            : ''}
+                    </div>
+                </button>
+            `;
+        }).join("");
+
+        newMessageResults.querySelectorAll(".frameup-new-message-user").forEach(function (button) {
+            button.addEventListener("click", function () {
+                const userId = String(button.dataset.userId);
+
+                if (selectedNewMessageUsers.has(userId)) {
+                    selectedNewMessageUsers.delete(userId);
+                } else {
+                    selectedNewMessageUsers.add(userId);
+                }
+
+                const isSelected =
+                    selectedNewMessageUsers.has(userId);
+
+                button.classList.toggle("is-selected", isSelected);
+
+                const check = button.querySelector(".frameup-new-message-check");
+                if (check) {
+                    check.textContent = isSelected ? "✓" : "";
+                    check.style.background = isSelected ? "#0095f6" : "transparent";
+                    check.style.color = isSelected ? "#fff" : "inherit";
+                    check.style.borderColor = isSelected ? "#0095f6" : "#777";
+                }
+
+                updateNewMessageNextButton();
+            });
+        });
+
+        updateNewMessageNextButton();
+    }
+
+    function createSelectedNewMessageGroup() {
+        if (!selectedNewMessageUsers.size) return;
+
+        const button =
+            document.getElementById("frameupNewMessageNext");
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Creating...";
+        }
+
+        fetch("/create-chat-group", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                user_ids: Array.from(selectedNewMessageUsers)
+            })
+        })
+        .then(function (response) {
+            return response.json().then(function (data) {
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error || "Unable to create group."
+                    );
+                }
+
+                return data;
+            });
+        })
+        .then(function (data) {
+            window.location.href =
+                "/chat-group/" + data.group_id;
+        })
+        .catch(function (error) {
+            console.error(error);
+
+            if (button) {
+                button.disabled = false;
+                button.textContent =
+                    "Next (" + selectedNewMessageUsers.size + ")";
+            }
+
+            alert(error.message || "Unable to create group.");
+        });
+    }
+
+    document.addEventListener("click", function (event) {
+        if (event.target && event.target.id === "frameupNewMessageNext") {
+            createSelectedNewMessageGroup();
+        }
+    });
+
+    function searchNewMessageUsers() {
+        if (!newMessageSearch || !newMessageResults) return;
+
+        const q = newMessageSearch.value.trim();
+
+        if (!q) {
+            newMessageResults.innerHTML =
+                '<div class="frameup-new-message-empty">Search for people to message</div>';
+            return;
+        }
+
+        fetch("/search_users?q=" + encodeURIComponent(q))
+            .then(function (response) {
+                if (!response.ok) throw new Error("Search failed");
+                return response.json();
+            })
+            .then(function (data) {
+                renderNewMessageResults(data.users || data || []);
+            })
+            .catch(function () {
+                newMessageResults.innerHTML =
+                    '<div class="frameup-new-message-empty">Unable to search right now</div>';
+            });
+    }
+
+    if (newMessageSearch) {
+        newMessageSearch.addEventListener("input", function () {
+            clearTimeout(newMessageSearchTimer);
+
+            newMessageSearchTimer = setTimeout(
+                searchNewMessageUsers,
+                200
+            );
+        });
+    }
+
+});
+    const noteButton = document.getElementById("frameupYourNoteButton");
+    const noteModal = document.getElementById("frameupNoteModal");
+    const noteBackdrop = document.getElementById("frameupNoteBackdrop");
+    const noteCancel = document.getElementById("frameupNoteCancel");
+    const noteInput = document.getElementById("frameupNoteInput");
+    const noteCount = document.getElementById("frameupNoteCount");
+
+    function openFrameUpNoteEditor() {
+        if (!noteModal) return;
+
+        noteModal.classList.add("is-open");
+        noteModal.setAttribute("aria-hidden", "false");
+
+        if (noteInput) {
+            noteInput.focus();
+        }
+
+        updateFrameUpNoteCount();
+    }
+
+    function closeFrameUpNoteEditor() {
+        if (!noteModal) return;
+
+        noteModal.classList.remove("is-open");
+        noteModal.setAttribute("aria-hidden", "true");
+    }
+
+    function updateFrameUpNoteCount() {
+        if (!noteInput || !noteCount) return;
+
+        noteCount.textContent = noteInput.value.length;
+    }
+
+    if (noteButton) {
+        noteButton.addEventListener("click", openFrameUpNoteEditor);
+    }
+
+    if (noteCancel) {
+        noteCancel.addEventListener("click", closeFrameUpNoteEditor);
+    }
+
+    if (noteBackdrop) {
+        noteBackdrop.addEventListener("click", closeFrameUpNoteEditor);
+    }
+
+    if (noteInput) {
+        noteInput.addEventListener("input", updateFrameUpNoteCount);
+    }
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && noteModal?.classList.contains("is-open")) {
+            closeFrameUpNoteEditor();
+        }
+    });
+</script>
+
